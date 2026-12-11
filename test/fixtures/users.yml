@@ -1,12 +1,18 @@
-# password: "secret"
+<% salt = BCrypt::Engine.generate_salt %>
+<% hash = BCrypt::Engine.hash_secret("secret", salt) %>
+
 foo:
   username: foo
   email: foo@example.com
-  password_hash: 3488f5f7efecab14b91eb96169e5e1ee518a569f
-  password_salt: bef65e058905c379436d80d1a32e7374b139e7b0
+  comercio: "Tienda Foo"
+  nombre: "Usuario Foo"
+  password_salt: <%= salt %>
+  password_hash: <%= hash %>
 
 bar:
   username: bar
   email: bar@example.com
-  password_hash: 3488f5f7efecab14b91eb96169e5e1ee518a569f
-  password_salt: bef65e058905c379436d80d1a32e7374b139e7b0
+  comercio: "Tienda Bar"
+  nombre: "Usuario Bar"
+  password_salt: <%= salt %>
+  password_hash: <%= hash %>

@@ -1,4 +1,4 @@
-class AddNombreUsuarioToUser < ActiveRecord::Migration
+class AddNombreUsuarioToUser < ActiveRecord::Migration[4.2]
   def self.up
     add_column :users, :nombre, :string
   end

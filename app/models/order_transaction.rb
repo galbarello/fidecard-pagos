@@ -1,7 +1,7 @@
-class OrderTransaction < ActiveRecord::Base
-belongs_to :order
-  serialize :params
-  
+class OrderTransaction < ApplicationRecord
+  belongs_to :order
+  serialize :params, coder: YAML
+
   def response=(response)
     self.success       = response.success?
     self.authorization = response.authorization

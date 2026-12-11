@@ -5,19 +5,19 @@ Transaccion Aprobada
 
 Imprimiendo...
 <ul>
-  Tienda: <%= current_user.comercio%><br/>
+  Tienda: <%= current_user.comercio %><br/>
 ==============================================
 <% @order.transactions.each do |transaction| %>
-  <li>Estado:<%=transaction.message%></li>
-  <li>Orden:<%=transaction.order_id%></li>
-  <li>Tipo Operacion:<%=transaction.action%></li>
-  <li>Monto en centavos:<%=transaction.amount%></li>
-  <li>Autorización:<%=transaction.authorization%></li>
+  <li>Estado:<%= transaction.message %></li>
+  <li>Orden:<%= transaction.order_id %></li>
+  <li>Tipo Operacion:<%= transaction.action %></li>
+  <li>Monto en centavos:<%= transaction.amount %></li>
+  <li>Autorización:<%= transaction.authorization %></li>
   <li>Data:
-  <%=transaction.params.each do |p|%>
-    <li><%=p.to_s%></li>
-  <%end %>
-<%end%>
+  <% (transaction.params || {}).each do |p| %>
+    <li><%= p.to_s %></li>
+  <% end %>
+<% end %>
 </ul>
 </div>
-<%= button_to "Nueva Compra", root_path %>
+<%= button_to "Nueva Compra", root_path, method: :get %>

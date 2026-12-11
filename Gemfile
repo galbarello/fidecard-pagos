@@ -1,36 +1,37 @@
-source 'http://rubygems.org'
+source "https://rubygems.org"
 
-gem 'rails', '3.2.17'
+# Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
+gem "rails", "~> 8.1.4"
 
-# Bundle edge Rails instead:
-# gem 'rails', :git => 'git://github.com/rails/rails.git'
+# The modern asset pipeline for Rails [https://github.com/rails/propshaft]
+gem "propshaft"
 
-gem 'sqlite3-ruby', :require => 'sqlite3'
-gem 'nifty-generators'
-gem 'jquery-rails'
-gem 'activemerchant'
+# Use sqlite3 as the database for Active Record
+gem "sqlite3", ">= 2.1"
 
-# Use unicorn as the web server
-# gem 'unicorn'
+# Use the Puma web server [https://github.com/puma/puma]
+gem "puma", ">= 5.0"
 
-# Deploy with Capistrano
-# gem 'capistrano'
+# Reduces boot times through caching; required in config/boot.rb
+gem "bootsnap", require: false
 
-# To use debugger (ruby-debug for Ruby 1.8.7+, ruby-debug19 for Ruby 1.9.2+)
-# gem 'ruby-debug'
-# gem 'ruby-debug19'
+# Password hashing
+gem "bcrypt", "~> 3.1.7"
 
-# Bundle the extra gems:
-# gem 'bj'
-# gem 'nokogiri'
-# gem 'sqlite3-ruby', :require => 'sqlite3'
-# gem 'aws-s3', :require => 'aws/s3'
+# Payment gateway integration
+gem "activemerchant"
+# Standard library gems extracted in Ruby 4.0 required by activemerchant
+gem "benchmark"
+gem "cgi"
+gem "ostruct"
 
-# Bundle gems for the local environment. Make sure to
-# put test-only gems in this group so their generators
-# and rake tasks are available in development mode:
-# group :development, :test do
-#   gem 'webrat'
-# end
-gem "mocha", :group => :test
-gem "bcrypt-ruby", :require => "bcrypt"
+# Windows does not include zoneinfo files, so bundle the tzinfo-data gem
+gem "tzinfo-data", platforms: %i[ windows jruby ]
+
+group :development, :test do
+  gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+end
+
+group :test do
+  gem "mocha"
+end

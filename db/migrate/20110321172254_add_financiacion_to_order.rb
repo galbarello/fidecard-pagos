@@ -1,4 +1,4 @@
-class AddFinanciacionToOrder < ActiveRecord::Migration
+class AddFinanciacionToOrder < ActiveRecord::Migration[4.2]
   def self.up
     add_column :orders, :finana, :integer
     rename_column :orders, :cart_id, :amount

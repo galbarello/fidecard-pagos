@@ -1,4 +1,4 @@
-class CreateOrderTransactions < ActiveRecord::Migration
+class CreateOrderTransactions < ActiveRecord::Migration[4.2]
   def self.up
     create_table :order_transactions do |t|
       t.integer :order_id
