@@ -1,4 +1,4 @@
-class AddComercioToUser < ActiveRecord::Migration
+class AddComercioToUser < ActiveRecord::Migration[4.2]
   def self.up
     add_column :users, :comercio, :string
   end

@@ -1,15 +1,19 @@
 one:
-  cart_id: 1
-  ip_address: MyString
-  first_name: MyString
-  last_name: MyString
-  card_type: MyString
-  card_expires_on: 2011-03-21
+  amount: 100
+  ip_address: "127.0.0.1"
+  first_name: "Juan"
+  last_name: "Perez"
+  card_type: "visa"
+  card_expires_on: <%= 2.years.from_now.to_date %>
+  finana: 1
+  description: "Compra 1"
 
 two:
-  cart_id: 1
-  ip_address: MyString
-  first_name: MyString
-  last_name: MyString
-  card_type: MyString
-  card_expires_on: 2011-03-21
+  amount: 250
+  ip_address: "127.0.0.1"
+  first_name: "Maria"
+  last_name: "Gomez"
+  card_type: "master"
+  card_expires_on: <%= 3.years.from_now.to_date %>
+  finana: 3
+  description: "Compra 2"

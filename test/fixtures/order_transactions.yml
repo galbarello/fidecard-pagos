@@ -1,19 +1,18 @@
-# Read about fixtures at http://ar.rubyonrails.org/classes/Fixtures.html
-
 one:
-  order_id: 1
-  action: MyString
-  amount: 1
-  success: false
-  authorization: MyString
-  message: MyString
-  params: MyText
+  order: one
+  action: "purchase"
+  amount: 10000
+  success: true
+  authorization: "53433"
+  message: "Bogus Gateway: Forced success"
+  params:
+    authorized_amount: "10000"
 
 two:
-  order_id: 1
-  action: MyString
-  amount: 1
+  order: two
+  action: "purchase"
+  amount: 25000
   success: false
-  authorization: MyString
-  message: MyString
-  params: MyText
+  authorization: ""
+  message: "Bogus Gateway: Forced failure"
+  params: {}

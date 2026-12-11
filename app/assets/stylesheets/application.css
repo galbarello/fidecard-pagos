@@ -94,7 +94,7 @@ body {
 @font-face {
   font-family: 'Digital7';
   src: url('font/digital-7_italic-webfont.eot');
-  src: url('font/digital-7_italic-webfont?iefix') format('eot'),
+  src: url('font/digital-7_italic-webfont.eot?iefix') format('eot'),
   url('font/digital-7_italic-webfont.woff') format('woff'),
   url('font/digital-7_italic-webfont.ttf') format('truetype'),
   url('font/digital-7_italic-webfont.svg#webfontdF2RayaJ') format('svg');

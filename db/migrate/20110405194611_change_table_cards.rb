@@ -1,4 +1,4 @@
-class ChangeTableCards < ActiveRecord::Migration
+class ChangeTableCards < ActiveRecord::Migration[4.2]
   def self.up
     change_column :cards, :card_number, :string
   end

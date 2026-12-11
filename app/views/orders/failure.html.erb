@@ -5,14 +5,14 @@ Error en el proceso
 Imprimiendo Error
 
 <% @order.transactions.each do |transaction| %>
-  Estado:<%=transaction.message%><br/>
-  Orden:<%=transaction.order_id%><br/>
-  Tipo Operacion:<%=transaction.action%><br/>
-  Monto en centavos:<%=transaction.amount%><br/>
-  Autorización:<%=transaction.authorization%><br/>
-  Data:<%=transaction.params.each do |p|%>
-    <%=p.to_s%><br/>
-  <%end %>
-<%end%>
+  Estado:<%= transaction.message %><br/>
+  Orden:<%= transaction.order_id %><br/>
+  Tipo Operacion:<%= transaction.action %><br/>
+  Monto en centavos:<%= transaction.amount %><br/>
+  Autorización:<%= transaction.authorization %><br/>
+  Data:<% (transaction.params || {}).each do |p| %>
+    <%= p.to_s %><br/>
+  <% end %>
+<% end %>
 </div>
-<%= button_to "Nueva Compra", root_path  %>
+<%= button_to "Nueva Compra", root_path, method: :get %>
