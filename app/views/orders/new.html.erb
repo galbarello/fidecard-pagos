@@ -1,42 +1,191 @@
 <% title "Pago Electrónico" %>
 
-<%= form_for @order do |f| %>
-  <%= f.error_messages %>
-  <fieldset class="container_12">
-    <div class="grid_2"><%= f.label :card_number,'Numero Tarjeta' %></div>
-    <div class="grid_8"><%= f.text_field :card_number ,:class=>"auto-focus" %></div>
-    <div class="grid_2"><%= submit_tag "Validar"%></div>
-  </fieldset>
-  <fieldset class="container_12">
-    <div class="grid_2"><%= f.label :first_name,'Nombres' %></div>
-    <div class="grid_5"><%= f.text_field :first_name %></div>
-    <div class="grid_5"><%= f.text_field :last_name %></div>
-  </fieldset>
-  <div data-role="fieldcontain">
-    <%= f.label :amount,'Monto Compra' %>
-    <%= f.text_field :amount  %>
-  </div>
-    <div data-role="fieldcontain">
-    <%= f.label :card_type, 'Tarjeta' %>
-    <%= f.select :card_type, [["PortaCash","visa"],["Visa", "visa"], ["MasterCard", "master"], ["Discover", "discover"], ["American Express", "american_express"]] %>
-  </div>
-   <div data-role="fieldcontain">
-    <%= f.label :finana,'Cuotas'%> 
-    <%= f.range_field :finana ,:value=>1, :in => 1..36 %>
-  </div>
-  <div data-role="fieldcontain">
-      <%= f.label :card_verification, "Digitos de control (PIN)" %>
-      <%= f.password_field :card_verification, :size => 4 %>
-  </div>
-  <div class="ui-block-b"><%= f.hidden_field :card_expires_on%></div>
-  <div class="ui-body ui-body-b">
-      <fieldset class="ui-grid-a">
-        <div class="ui-block-a">
-          <button id="btnCancel" data-theme="d" type="reset" data-icon="delete">Cancelar</button>
-          </div>
-          <div class="ui-block-b">
-            <button id="btnLogin" type="submit" data-theme="a" data-icon="check">Procesar</button>       
-          </div>
-        </fieldset>
+<%= turbo_frame_tag "pos_terminal" do %>
+<section data-controller="keypad" class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+  <%= form_for @order, html: { class: "space-y-5" } do |f| %>
+    <%= f.error_messages %>
+
+    <div>
+      <%= f.label :card_number, "Número de Tarjeta", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <%= f.text_field :card_number,
+              autofocus: true,
+              inputmode: "numeric",
+              autocomplete: "cc-number",
+              placeholder: "Ingrese el número de tarjeta",
+              class: "auto-focus w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+        <%= submit_tag "Validar",
+              class: "min-h-[48px] shrink-0 cursor-pointer rounded-xl border border-blue-200 bg-blue-50 px-5 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-100 active:bg-blue-200 transition" %>
       </div>
-    <% end %>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div>
+        <%= f.label :first_name, "Nombre", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+        <%= f.text_field :first_name,
+              autocomplete: "given-name",
+              placeholder: "Nombre del titular",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+      </div>
+      <div>
+        <%= f.label :last_name, "Apellido", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+        <%= f.text_field :last_name,
+              autocomplete: "family-name",
+              placeholder: "Apellido del titular",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :amount, "Monto Compra", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <div class="flex gap-2">
+        <%= f.text_field :amount,
+              inputmode: "decimal",
+              placeholder: "0.00",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-lg font-semibold text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+        <button type="button"
+                data-action="keypad#open"
+                data-keypad-input-selector="#order_amount"
+                data-keypad-decimal="true"
+                data-keypad-title="Monto Compra"
+                aria-label="Abrir teclado numérico para monto"
+                class="min-h-[48px] min-w-[48px] shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M12 7h.01M17 7h.01M7 12h.01M12 12h.01M17 12h.01M7 17h.01M12 17h.01M17 17h.01"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :card_type, "Tarjeta", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= f.select :card_type,
+            [["PortaCash", "visa"], ["Visa", "visa"], ["MasterCard", "master"], ["Discover", "discover"], ["American Express", "american_express"]],
+            {},
+            class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+    </div>
+
+    <div data-controller="range" class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div class="flex items-center justify-between mb-2">
+        <%= f.label :finana, "Cuotas", class: "text-sm font-semibold text-slate-700" %>
+        <span data-range-target="output" class="rounded-full bg-blue-100 px-3 py-0.5 text-xs font-bold text-blue-800">
+          <%= (@order.finana || 1) == 1 ? "1 cuota" : "#{@order.finana} cuotas" %>
+        </span>
+      </div>
+      <%= f.range_field :finana,
+            value: @order.finana || 1,
+            in: 1..36,
+            data: { range_target: "input", action: "input->range#update" },
+            class: "w-full h-2 accent-blue-600 cursor-pointer" %>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <% [1, 3, 6, 12, 24, 36].each do |installments| %>
+          <button type="button"
+                  data-range-target="chip"
+                  data-value="<%= installments %>"
+                  data-action="range#select"
+                  class="min-h-[36px] min-w-[44px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-blue-400 transition">
+            <%= installments %>x
+          </button>
+        <% end %>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :card_verification, "Dígitos de control (PIN)", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <div class="flex gap-2">
+        <%= f.password_field :card_verification,
+              size: 4,
+              maxlength: 4,
+              inputmode: "numeric",
+              autocomplete: "cc-csc",
+              placeholder: "•••",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base tracking-widest text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+        <button type="button"
+                data-action="keypad#open"
+                data-keypad-input-selector="#order_card_verification"
+                data-keypad-decimal="false"
+                data-keypad-max-length="4"
+                data-keypad-title="PIN / CVV"
+                aria-label="Abrir teclado numérico para PIN"
+                class="min-h-[48px] min-w-[48px] shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M12 7h.01M17 7h.01M7 12h.01M12 12h.01M17 12h.01M7 17h.01M12 17h.01M17 17h.01"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <%= f.hidden_field :card_expires_on %>
+
+    <div class="grid grid-cols-2 gap-3 pt-2">
+      <button id="btnCancel"
+              type="reset"
+              class="min-h-[52px] cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition">
+        Cancelar
+      </button>
+      <button id="btnLogin"
+              type="submit"
+              class="min-h-[52px] cursor-pointer rounded-xl bg-blue-600 px-4 py-3 text-base font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 transition">
+        Procesar
+      </button>
+    </div>
+  <% end %>
+
+  <!-- Optional POS On-Screen Numeric Keypad Drawer -->
+  <div data-keypad-target="drawer"
+       data-action="click->keypad#backdropClose"
+       aria-hidden="true"
+       class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 p-3 sm:p-4 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900 p-4 text-white shadow-2xl border border-slate-700 safe-bottom">
+      <div class="flex items-center justify-between mb-3">
+        <span data-keypad-target="label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Teclado numérico</span>
+        <button type="button" data-action="keypad#close" class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-800">Cerrar</button>
+      </div>
+      <div data-keypad-target="display" class="mb-4 rounded-xl bg-slate-950 px-4 py-3 text-right font-mono text-2xl font-bold tracking-wider text-emerald-400">
+        0
+      </div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <% %w[7 8 9 4 5 6 1 2 3].each do |digit| %>
+          <button type="button"
+                  data-key="<%= digit %>"
+                  data-action="keypad#press"
+                  class="min-h-[56px] rounded-xl bg-slate-800 text-xl font-bold text-white hover:bg-slate-700 active:bg-blue-600 transition">
+            <%= digit %>
+          </button>
+        <% end %>
+        <button type="button"
+                data-keypad-target="decimalKey"
+                data-key="."
+                data-action="keypad#press"
+                class="min-h-[56px] rounded-xl bg-slate-800 text-xl font-bold text-white hover:bg-slate-700 active:bg-blue-600 transition">
+          .
+        </button>
+        <button type="button"
+                data-key="0"
+                data-action="keypad#press"
+                class="min-h-[56px] rounded-xl bg-slate-800 text-xl font-bold text-white hover:bg-slate-700 active:bg-blue-600 transition">
+          0
+        </button>
+        <button type="button"
+                data-action="keypad#backspace"
+                aria-label="Borrar dígito"
+                class="min-h-[56px] rounded-xl bg-amber-600/90 text-base font-bold text-white hover:bg-amber-600 active:bg-amber-700 transition">
+          ⌫
+        </button>
+      </div>
+      <div class="mt-2.5 grid grid-cols-2 gap-2.5">
+        <button type="button"
+                data-action="keypad#clear"
+                class="min-h-[48px] rounded-xl bg-slate-700 text-sm font-semibold text-slate-200 hover:bg-slate-600 transition">
+          Limpiar
+        </button>
+        <button type="button"
+                data-action="keypad#close"
+                class="min-h-[48px] rounded-xl bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-500 transition">
+          Aceptar
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+<% end %>

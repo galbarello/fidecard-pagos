@@ -1,55 +1,93 @@
 <!DOCTYPE html>
-<html>
+<html lang="es" class="h-full bg-slate-100">
 <head>
-  <title>Fidecard Pagos</title>
-  <%= stylesheet_link_tag "application" %>
-  <link rel="stylesheet" href="https://code.jquery.com/mobile/1.0a3/jquery.mobile-1.0a3.min.css" />
-  <link rel="stylesheet" href="https://jeromeetienne.github.io/jquery-mobile-960/css/jquery-mobile-960.min.css" />
-  <%= javascript_include_tag "jquery", "rails", "jquery.keypad.min" %>
-  <script type="text/javascript">
-    jQuery(document).bind("mobileinit", function(){ jQuery.extend(jQuery.mobile, { ajaxFormsEnabled: false }); });
-  </script>
-  <script type="text/javascript" src="https://code.jquery.com/mobile/1.0a3/jquery.mobile-1.0a3.min.js"></script>
-  <script>
-    $(document).ready(function(){
-      // Focus auto-focus fields
-      $('.auto-focus:first').focus();
-    });
-    $(function () {
-      $('#order_amount').keypad({ keyclass: 'midnightKeypad', layout: ['789' + $.keypad.CLOSE, '456' + $.keypad.CLEAR, '123' + $.keypad.BACK, '.0'] });
-      $('#order_card_verification').keypad();
-    });
-  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <title><%= content_for?(:title) ? "#{yield(:title)} · Fidecard Pagos" : "Fidecard Pagos" %></title>
+
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
+
+  <link rel="manifest" href="<%= pwa_manifest_path %>">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icon.png">
+
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
 </head>
-<body>
-  <div data-role="page" data-theme="b">
-    <div data-role="header">
-      <h1><%= content_for?(:title) ? yield(:title) : "Untitled" %></h1>
+<body class="min-h-full flex flex-col text-slate-900 antialiased selection:bg-blue-100">
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md safe-top">
+    <div class="mx-auto max-w-2xl px-4 py-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <%= link_to root_path, class: "flex items-center gap-2.5 min-w-0" do %>
+          <img src="/icon.svg" alt="Fidecard Pagos" class="h-8 w-8 rounded-lg shrink-0">
+          <div class="min-w-0">
+            <p class="text-xs font-medium uppercase tracking-wider text-blue-300 leading-none">Fidecard Pagos</p>
+            <h1 class="truncate text-base font-semibold leading-tight text-white">
+              <%= content_for?(:title) ? yield(:title) : "Terminal POS" %>
+            </h1>
+          </div>
+        <% end %>
+
+        <nav aria-label="Navegación principal" class="flex items-center gap-1.5 overflow-x-auto sm:shrink-0">
+          <% if logged_in? %>
+            <%= link_to "Cobrar", root_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+            <%= link_to "Tarjetas", cards_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+            <%= link_to "Perfil", edit_current_user_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+            <%= link_to "Salir", logout_path, class: "ml-auto sm:ml-0 rounded-lg bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 transition whitespace-nowrap" %>
+          <% else %>
+            <%= link_to "Crear Usuario", signup_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+            <%= link_to "Ingresar", login_path, class: "ml-auto sm:ml-0 rounded-lg bg-blue-600 px-3 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500 transition whitespace-nowrap" %>
+          <% end %>
+        </nav>
+      </div>
+
       <% if logged_in? %>
-        <div align="center">Bienvenido <%= current_user.nombre %></div>
-        <%= link_to "Ver Perfil", edit_current_user_path %>
-        <%= link_to "Salir", logout_path, class: "ui-btn-right" %>
-      <% else %>
-        <%= link_to "Crear Usuario", signup_path %>
-        <%= link_to "Ingresar", login_path, class: "ui-btn-right" %>
+        <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-xs text-slate-300">
+          <span>Bienvenido, <strong class="text-white"><%= current_user.nombre %></strong></span>
+          <span class="truncate text-blue-300 font-medium"><%= current_user.comercio %></span>
+        </div>
       <% end %>
     </div>
-    <%= image_tag "encabezado_1.jpg", width: "960" %>
-    <div data-role="content">
-      <% flash.each do |name, msg| %>
-        <%= content_tag :div, msg, id: "flash_#{name}", class: "ui-body ui-body-e" %>
-      <% end %>
-      <%= yield %>
+  </header>
+
+  <main class="flex-1 mx-auto w-full max-w-2xl px-4 py-5 space-y-4">
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <%= image_tag "encabezado_1.jpg", alt: "Fidecard Pagos", class: "w-full h-auto max-h-28 object-cover" %>
     </div>
-    <div data-role="footer">
+
+    <% flash.each do |name, msg| %>
+      <% is_alert = name.to_s == "alert" || name.to_s == "error" %>
+      <div id="flash_<%= name %>"
+           data-controller="flash"
+           role="status"
+           class="flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-xs <%= is_alert ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900' %>">
+        <span><%= msg %></span>
+        <button type="button"
+                data-action="flash#dismiss"
+                aria-label="Cerrar notificación"
+                class="shrink-0 rounded-md px-1.5 py-0.5 text-current/70 hover:bg-black/5 hover:text-current">
+          &times;
+        </button>
+      </div>
+    <% end %>
+
+    <%= yield %>
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white safe-bottom">
+    <div class="mx-auto max-w-2xl px-4 py-3 text-center text-xs font-medium text-slate-500">
       <% if logged_in? %>
-        <h4><%= current_user.comercio %></h4>
+        <h4><%= current_user.comercio %> · Terminal Electrónico</h4>
       <% else %>
-        <h4>Fidecard Pagos</h4>
+        <h4>Fidecard Pagos · Terminal Electrónico</h4>
       <% end %>
-    </div><!-- /footer -->
-  </div>
+    </div>
+  </footer>
 </body>
 </html>
