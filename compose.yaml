@@ -1,0 +1,27 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fidecard-pagos:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:80"
+    environment:
+      RAILS_ENV: production
+      RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE (e.g. bin/rails secret)}
+      paypal_login: ${paypal_login:-}
+      paypal_pass: ${paypal_pass:-}
+      paypal_signature: ${paypal_signature:-}
+    volumes:
+      - fidecard_storage:/rails/storage
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:80/up"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  fidecard_storage:
