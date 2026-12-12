@@ -1,0 +1,53 @@
+# Name of your application. Used to uniquely configure containers.
+service: fidecard-pagos
+
+# Name of the container image (use your-user/fidecard-pagos on external registries).
+image: galbarello/fidecard-pagos
+
+# Deploy to these servers (replace with your target host IP or domain).
+servers:
+  web:
+    - 192.168.0.1
+
+# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
+# Using an SSL proxy requires enabling config.assume_ssl and config.force_ssl in config/environments/production.rb.
+# proxy:
+#   ssl: true
+#   host: pagos.example.com
+
+# Where you keep your container images.
+registry:
+  # Alternatives: hub.docker.com / ghcr.io / registry.digitalocean.com / ...
+  server: ghcr.io
+  username: galbarello
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Inject ENV variables into containers (secrets come from .kamal/secrets).
+env:
+  secret:
+    - SECRET_KEY_BASE
+    - paypal_login
+    - paypal_pass
+    - paypal_signature
+  clear:
+    RAILS_LOG_LEVEL: info
+    WEB_CONCURRENCY: auto
+
+# Aliases are triggered with "bin/kamal <alias>".
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
+
+# Persistent storage volume for SQLite database and Active Storage files.
+volumes:
+  - "fidecard_pagos_storage:/rails/storage"
+
+# Bridge fingerprinted assets between deployments to prevent 404s on in-flight requests.
+asset_path: /rails/public/assets
+
+# Configure the image builder.
+builder:
+  arch: amd64

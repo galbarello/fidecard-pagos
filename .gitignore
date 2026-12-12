@@ -7,4 +7,5 @@
 /tmp/*
 !/tmp/.keep
 /config/master.key
+/.env
 *.swp
