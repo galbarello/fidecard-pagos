@@ -6,6 +6,18 @@ gem "rails", "~> 8.1.4"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
 
+# Use Tailwind CSS for mobile-first styling [https://github.com/rails/tailwindcss-rails]
+gem "tailwindcss-rails"
+
+# Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
+gem "importmap-rails"
+
+# Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
+gem "turbo-rails"
+
+# Hotwire's modest JavaScript framework [https://stimulus.hotwired.dev]
+gem "stimulus-rails"
+
 # Use sqlite3 as the database for Active Record
 gem "sqlite3", ">= 2.1"
 

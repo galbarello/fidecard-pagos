@@ -6,6 +6,9 @@
 !/storage/.keep
 /tmp/*
 !/tmp/.keep
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/public/assets
 /config/master.key
 /.env
 *.swp

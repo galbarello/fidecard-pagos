@@ -28,6 +28,8 @@
 /db/*.sqlite3*
 
 # Ignore precompiled assets (built inside the Docker image).
+/app/assets/builds/*
+!/app/assets/builds/.keep
 /public/assets
 
 # Ignore test suite and misc archives.

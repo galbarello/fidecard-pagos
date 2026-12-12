@@ -8,9 +8,9 @@
 
 ```mermaid
 flowchart TD
-    subgraph Client["Client Layer"]
-        UI["ERB Views + jQuery Mobile"]
-        Keypad["jQuery On-Screen Keypad"]
+    subgraph Client["Client Layer (Installable PWA)"]
+        UI["ERB Views + Tailwind CSS v4 (Mobile-First)"]
+        Hotwire["Hotwire (Turbo + Stimulus POS Keypad & Cuotas Slider)"]
         Fonts["LCDDotRegular / Digital7 Webfonts"]
     end
 
@@ -35,7 +35,7 @@ flowchart TD
     end
 
     UI --> Thruster
-    Keypad --> UI
+    Hotwire --> UI
     Fonts --> UI
     Thruster --> Puma
     Puma --> Router
@@ -61,18 +61,21 @@ flowchart TD
 
 ---
 
-## Frontend & Asset Pipeline (Propshaft)
+## Frontend, Hotwire & PWA (Propshaft + Tailwind CSS)
 
-Static assets live under `app/assets/` and are digested and served by **Propshaft**:
+Static assets live under `app/assets/` and `app/javascript/`, compiled without Node.js via **tailwindcss-rails** and served by **Propshaft** and **importmap-rails**:
 
-- **Stylesheets (`app/assets/stylesheets/`):**
-  - `application.css` — Base styling, flash banners, `.lcddisplay` dot-matrix receipt box, `@font-face` declarations for `LCDDotRegular` and `Digital7` webfonts (`app/assets/stylesheets/font/`), and keypad styles.
-  - `keyboard.css`, `scaffold.css` — Supporting UI styles.
-- **JavaScript (`app/assets/javascripts/`):**
-  - `jquery.js` / `jquery.min.js`, `rails.js` (jQuery UJS), `jquery.keypad.min.js` (touch keypad attached to `#order_amount` and `#order_card_verification`), `keyboard.js`, `application.js`.
+- **Stylesheets (`app/assets/tailwind/application.css` → `app/assets/builds/tailwind.css`):**
+  - Tailwind CSS v4 mobile-first responsive utilities, safe-area inset helpers, `.lcddisplay` dot-matrix receipt styling, and `@font-face` declarations for `LCDDotRegular` and `Digital7` (`app/assets/stylesheets/font/`).
+- **JavaScript (`app/javascript/` via Importmap):**
+  - `@hotwired/turbo-rails` (SPA-like transitions, Turbo confirm dialogs) and `@hotwired/stimulus`.
+  - `keypad_controller.js` — Optional touch-friendly POS numeric keypad drawer (mobile devices default to native `inputmode="decimal"` / `"numeric"` keyboards).
+  - `range_controller.js` — Live installments (`1–36 cuotas`) counter and quick-select buttons.
+  - `flash_controller.js` — Dismissible flash notifications.
+- **PWA (`app/views/pwa/` & `public/icon.{svg,png}`):**
+  - `GET /manifest` and `GET /service-worker` enable fullscreen home-screen installation on iOS, Android, and POS tablets while keeping all payment POST requests network-only.
 - **Images (`app/assets/images/`):**
-  - `encabezado_1.jpg` (merchant portal header banner) and `keyboard.png`.
-- **External UI Assets:** The layout loads jQuery Mobile `1.0a3` and `jquery-mobile-960` grid CSS for mobile/POS form styling and disables jQuery Mobile AJAX form hijacking (`ajaxFormsEnabled: false`) so standard Rails redirects and status codes work reliably.
+  - `encabezado_1.jpg` (responsive merchant portal header banner).
 
 ---
 

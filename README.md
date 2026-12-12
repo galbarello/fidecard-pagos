@@ -8,11 +8,11 @@
 
 ```mermaid
 flowchart LR
-    Client["Merchant Browser / Mobile POS (jQuery Mobile + Touch Keypad)"]
+    Client["Mobile / Tablet / POS Browser (PWA · Hotwire · Tailwind CSS)"]
     Thruster["Thruster HTTP/2 Proxy (Port 80 · Asset Cache)"]
     Puma["Puma Application Server (Port 3000 · Rails 8.1)"]
     Auth["ControllerAuthentication (BCrypt + Cookie Session)"]
-    Propshaft["Propshaft Asset Pipeline (CSS · JS · LCD Fonts · Images)"]
+    Propshaft["Propshaft + Tailwind CSS + Importmap (Turbo · Stimulus · LCD Fonts)"]
     DB[("SQLite 3 Database (storage/production.sqlite3)")]
     Gateway["ActiveMerchant Gateway (PayPal / BogusGateway in Test)"]
 
@@ -143,9 +143,9 @@ erDiagram
 | Database | SQLite 3 (`sqlite3` gem) |
 | Payment Gateway | ActiveMerchant (`1.138.0`) |
 | Password Hashing | BCrypt (`bcrypt`) |
-| Asset Pipeline | Propshaft (`1.3.2`) |
+| Asset Pipeline | Propshaft (`1.3.2`) + Tailwind CSS (`tailwindcss-rails`) + Importmap |
 | Application Server | Puma (`8.2`) + Thruster (`0.1`) |
-| UI | ERB, jQuery Mobile, jQuery Keypad, LCD Dot-Matrix Fonts |
+| UI & Device Support | ERB, Hotwire (Turbo + Stimulus), Installable PWA, LCD Dot-Matrix Fonts |
 | Testing | Minitest + Mocha (`ActionDispatch::IntegrationTest`) |
 | Deployment | Docker, Docker Compose, Kamal |
 
@@ -162,8 +162,8 @@ bundle install
 # 2. Create and migrate the SQLite database
 bin/rails db:prepare
 
-# 3. Start the development server
-bin/rails server
+# 3. Start the development server + Tailwind watcher
+bin/dev
 ```
 
 Open `http://localhost:3000`. Unauthenticated requests redirect to `/login`; create a merchant account at `/signup`.

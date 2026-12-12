@@ -1,23 +1,40 @@
 <% title "Ingreso" %>
-<%= form_tag sessions_path do %>
-  <div data-role="fieldcontain">
-    <%= label_tag :login, "Usuario o Email" %>
-    <%= text_field_tag :login, params[:login] ,:class=>"auto-focus"%>
+
+<section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+  <div class="mb-5">
+    <h2 class="text-lg font-bold text-slate-900">Iniciar sesión</h2>
+    <p class="text-sm text-slate-500">Ingrese con su usuario o correo electrónico de comercio.</p>
   </div>
-  <div data-role="fieldcontain">
-    <%= label_tag :password %>
-    <%= password_field_tag :password %>
-  </div>
-<div class="ui-body ui-body-b">
-        <fieldset class="ui-grid-a">
-          <div class="ui-block-a">
-            <button id="btnCancel" data-theme="d"
-              data-icon="delete">Cancelar</button>
-          </div>
-          <div class="ui-block-b">
-            <button id="btnLogin" type="submit"
-              data-theme="a" data-icon="check" data-ajax="false" data-transition="fade">Ingresar</button>       
-          </div>
-        </fieldset>
-      </div>
-<% end %>
+
+  <%= form_tag sessions_path, class: "space-y-4" do %>
+    <div>
+      <%= label_tag :login, "Usuario o Email", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= text_field_tag :login, params[:login],
+            autofocus: true,
+            autocomplete: "username",
+            placeholder: "usuario o correo@comercio.com",
+            class: "auto-focus w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+    </div>
+
+    <div>
+      <%= label_tag :password, "Contraseña", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= password_field_tag :password, nil,
+            autocomplete: "current-password",
+            placeholder: "••••••••",
+            class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 pt-2">
+      <button id="btnCancel"
+              type="reset"
+              class="min-h-[52px] cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-700 hover:bg-slate-50 active:bg-slate-100 transition">
+        Cancelar
+      </button>
+      <button id="btnLogin"
+              type="submit"
+              class="min-h-[52px] cursor-pointer rounded-xl bg-blue-600 px-4 py-3 text-base font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 transition">
+        Ingresar
+      </button>
+    </div>
+  <% end %>
+</section>
