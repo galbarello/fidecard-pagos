@@ -119,21 +119,26 @@ test/
 
 ---
 
-## End-to-End Browser Tests (Playwright)
+## End-to-End Browser Tests (Playwright) & Local CI
 
-Playwright E2E tests live in `e2e/` (isolated from the Ruby/Docker production image) and execute real browser JavaScript (Stimulus controllers, Turbo Drive/Frames, touch keypad drawer, installments chips, QR SVG rendering, and mobile overflow checks) across both **mobile (`390×844`)** and **desktop (`1280×800`)** Chromium projects.
+Playwright E2E tests live in `e2e/` (isolated from the Ruby/Docker production image) and execute real browser JavaScript (Stimulus controllers, Turbo Drive/Frames, touch keypad drawer, installments chips, QR SVG rendering, iOS anti-zoom `>= 16px` input checks, `>= 44px` touch target checks, and overflow checks) across **iPhone 15 (WebKit / iOS Safari)**, **Android Pixel 7 (Chromium)**, and **Desktop Chrome**.
 
 ```bash
-# Run all E2E tests (auto-installs Playwright/Chromium on first run)
+# Run full local CI (Zeitwerk + Minitest + Playwright on iPhone, Android & Desktop)
+bin/ci
+
+# Run all E2E tests (auto-installs Chromium & WebKit on first run)
 bin/e2e
+
+# Run only iPhone (WebKit / iOS Safari) or Android (Pixel 7)
+npm --prefix e2e run test:iphone
+npm --prefix e2e run test:android
+npm --prefix e2e run test:mobile
 
 # Run against a custom URL (e.g. Docker container on port 3000)
 E2E_BASE_URL=http://localhost:3000 bin/e2e
 
-# Run only mobile viewport specs
-bin/e2e --project=mobile-chromium
-
-# Open the interactive HTML report
+# Open the interactive HTML report (with attached iPhone/Android screenshots)
 npm --prefix e2e run report
 ```
 

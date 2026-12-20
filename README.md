@@ -170,13 +170,16 @@ bin/dev
 
 Open `http://localhost:3000`. Unauthenticated requests redirect to `/login`; create a merchant account at `/signup`.
 
-### Run the Test Suites
+### Run Local CI & Test Suites
 
 ```bash
-# Unit & HTTP integration tests (Minitest, offline)
+# Run full local CI (Zeitwerk + Minitest + Playwright on iPhone, Android & Desktop)
+bin/ci
+
+# Unit & HTTP integration tests only (Minitest, offline)
 bin/rails test
 
-# End-to-end browser tests (Playwright — mobile 390x844 & desktop 1280x800)
+# End-to-end browser tests only (iPhone 15 WebKit, Android Pixel 7, Desktop Chrome)
 bin/e2e
 ```
 

@@ -21,14 +21,19 @@ module.exports = defineConfig({
   },
   projects: [
     {
-      name: "mobile-chromium",
+      name: "iphone-safari",
       use: {
-        ...devices["Pixel 7"],
-        viewport: { width: 390, height: 844 }
+        ...devices["iPhone 15"]
       }
     },
     {
-      name: "desktop-chromium",
+      name: "android-chrome",
+      use: {
+        ...devices["Pixel 7"]
+      }
+    },
+    {
+      name: "desktop-chrome",
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 }
