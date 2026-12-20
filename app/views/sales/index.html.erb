@@ -15,6 +15,9 @@
       </div>
 
       <div class="flex items-center gap-1.5">
+        <%= link_to "Fiscal", fiscal_path,
+            class: "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 px-3 text-xs sm:text-sm font-semibold text-indigo-800 hover:bg-indigo-100 transition" %>
+
         <%= link_to sales_path(date: (@date - 1.day).iso8601),
             aria: { label: "Día anterior" },
             class: "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition" do %>

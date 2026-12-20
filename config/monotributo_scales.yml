@@ -1,0 +1,16 @@
+# ARCA (ex-AFIP) Monotributo annual gross revenue ceilings (ARS) — rolling 12 months.
+# Update semi-annually in January & July when ARCA publishes IPC-adjusted scales.
+effective_label: "ARCA Monotributo 2026 (Actualizable Ene/Jul)"
+max_unit_price_goods: 466361.15
+categories:
+  A: 7813063.45
+  B: 11447046.44
+  C: 16050091.57
+  D: 19926340.10
+  E: 23439190.34
+  F: 29374695.90
+  G: 35128502.31
+  H: 53298417.30
+  I: 59657887.55
+  J: 68318880.36
+  K: 82370281.28

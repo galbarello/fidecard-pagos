@@ -1,0 +1,176 @@
+<% title "Facturación y Monotributo" %>
+
+<section class="space-y-4">
+  <div class="flex items-center justify-between gap-2">
+    <div>
+      <h2 class="text-lg font-bold text-slate-900">Panel Fiscal · ARCA</h2>
+      <p class="text-xs text-slate-500">Control de topes de Monotributo (últimos 12 meses) y datos de facturación electrónica.</p>
+    </div>
+    <%= link_to "← Ventas", sales_path,
+          class: "inline-flex min-h-[44px] shrink-0 items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+  </div>
+
+  <% if @monitor.applicable %>
+    <!-- Sensible Alert Banner (only shown when >= warn_pct or exclusion risk) -->
+    <% if @monitor.alert_level != :none %>
+      <% banner_classes = case @monitor.alert_level
+         when :exclusion_risk then "border-rose-300 bg-rose-50 text-rose-950"
+         when :category_exceeded, :critical then "border-orange-300 bg-orange-50 text-orange-950"
+         else "border-amber-300 bg-amber-50 text-amber-950"
+         end %>
+      <div data-testid="monotributo-alert"
+           role="alert"
+           class="rounded-2xl border p-4 shadow-xs space-y-1 <%= banner_classes %>">
+        <p class="text-sm font-extrabold"><%= @monitor.alert_title %></p>
+        <p class="text-xs leading-relaxed"><%= @monitor.alert_message %></p>
+      </div>
+    <% end %>
+
+    <% if @monitor.recategorization_window_open %>
+      <div class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-medium text-blue-900">
+        📅 Ventana de <strong>recategorización ARCA</strong> abierta (Enero / Julio). Verificá tu facturación acumulada de los últimos 12 meses.
+      </div>
+    <% end %>
+
+    <!-- Monotributo Rolling 12-Month Gauges -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Facturación últimos 12 meses</p>
+          <p data-testid="rolling-12m-total" class="text-2xl font-extrabold text-slate-900 mt-0.5">
+            $<%= format("%.2f", @monitor.rolling_12m_total) %>
+          </p>
+          <p class="text-[11px] text-slate-500"><%= @monitor.effective_label %></p>
+        </div>
+        <span class="rounded-full bg-slate-900 px-3 py-1 text-xs font-bold text-white shrink-0">
+          Categoría <%= @monitor.category %>
+        </span>
+      </div>
+
+      <!-- Current Category Progress Bar -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <span class="text-slate-700">Tope Categoría <%= @monitor.category %> ($<%= format("%.0f", @monitor.category_limit) %>)</span>
+          <span data-testid="category-pct" class="font-bold <%= @monitor.category_pct >= @store.monotributo_critical_pct ? 'text-rose-700' : (@monitor.category_pct >= @store.monotributo_warn_pct ? 'text-amber-700' : 'text-emerald-700') %>">
+            <%= @monitor.category_pct %>%
+          </span>
+        </div>
+        <% bar_width = [ @monitor.category_pct, 100 ].min %>
+        <% bar_color = @monitor.category_pct >= @store.monotributo_critical_pct ? "bg-rose-600" : (@monitor.category_pct >= @store.monotributo_warn_pct ? "bg-amber-500" : "bg-emerald-600") %>
+        <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+          <div class="h-full rounded-full transition-all <%= bar_color %>" style="width: <%= bar_width %>%"></div>
+        </div>
+        <p class="text-xs text-slate-600">
+          Disponible en Categoría <%= @monitor.category %>:
+          <strong>$<%= format("%.2f", @monitor.remaining_in_category) %></strong>
+          <% if @monitor.next_category %>
+            · Siguiente: Categoría <%= @monitor.next_category %>
+          <% end %>
+        </p>
+      </div>
+
+      <!-- Top Category K (Exclusion Limit) Progress Bar -->
+      <div class="space-y-1.5 border-t border-slate-100 pt-3">
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <span class="text-slate-600">Tope Máximo Monotributo · Cat. <%= @monitor.top_category %> ($<%= format("%.0f", @monitor.top_limit) %>)</span>
+          <span class="font-bold text-slate-800"><%= @monitor.top_pct %>%</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div class="h-full rounded-full <%= @monitor.top_pct >= 90 ? 'bg-rose-600' : 'bg-blue-600' %>" style="width: <%= [ @monitor.top_pct, 100 ].min %>%"></div>
+        </div>
+        <p class="text-[11px] text-slate-500">
+          Margen antes de exclusión al Régimen General: <strong>$<%= format("%.2f", @monitor.remaining_before_exclusion) %></strong>
+          <% if @store.fiscal_activity_type == "goods" %>
+            · Tope precio unitario bienes: <strong>$<%= format("%.2f", @monitor.max_unit_price_goods) %></strong>
+          <% end %>
+        </p>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Store Fiscal Settings Form -->
+  <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+    <div>
+      <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">Configuración fiscal del comercio</h3>
+      <p class="text-xs text-slate-500">Estos datos se usarán para emitir Factura Digital C y calcular tus alertas de Monotributo.</p>
+    </div>
+
+    <%= form_with model: @store, url: fiscal_settings_path, method: :patch, local: true, class: "space-y-3.5" do |f| %>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <%= f.label :cuit, "CUIT (11 dígitos)", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+          <%= f.text_field :cuit,
+                value: @store.formatted_cuit || @store.cuit,
+                inputmode: "numeric",
+                placeholder: "Ej: 20-30123456-7",
+                class: "w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base font-mono text-slate-900" %>
+        </div>
+
+        <div>
+          <%= f.label :punto_de_venta, "Punto de Venta ARCA (Web Service)", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+          <%= f.number_field :punto_de_venta,
+                min: 1,
+                max: 99_999,
+                class: "w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base text-slate-900" %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <%= f.label :tax_condition, "Condición frente al IVA", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+          <%= f.select :tax_condition,
+                [ [ "Monotributo", "monotributo" ], [ "Responsable Inscripto", "responsable_inscripto" ], [ "IVA Exento", "exento" ] ],
+                {},
+                class: "w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base text-slate-900" %>
+        </div>
+
+        <div>
+          <%= f.label :monotributo_category, "Categoría Monotributo", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+          <%= f.select :monotributo_category,
+                @scales["categories"].map { |k, v| [ "Cat. #{k} (hasta $#{format('%.0f', v)})", k ] },
+                {},
+                class: "w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base text-slate-900" %>
+        </div>
+
+        <div>
+          <%= f.label :fiscal_activity_type, "Actividad principal", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+          <%= f.select :fiscal_activity_type,
+                [ [ "Venta de Bienes", "goods" ], [ "Prestación de Servicios", "services" ] ],
+                {},
+                class: "w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base text-slate-900" %>
+        </div>
+      </div>
+
+      <div>
+        <%= f.label :prior_12m_external_revenue, "Facturación previa últimos 12 meses fuera de esta app ($)", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+        <%= f.number_field :prior_12m_external_revenue,
+              step: "0.01",
+              min: "0",
+              class: "w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base text-slate-900" %>
+        <p class="text-[11px] text-slate-500 mt-1">Cargá lo que ya facturaste en ARCA antes de usar Fidecard Pagos para que las alertas sean exactas.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <%= f.label :monotributo_warn_pct, "Alerta preventiva (%)", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+          <%= f.number_field :monotributo_warn_pct,
+                min: 50,
+                max: 99,
+                class: "w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base text-slate-900" %>
+        </div>
+        <div>
+          <%= f.label :monotributo_critical_pct, "Alerta crítica (%)", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+          <%= f.number_field :monotributo_critical_pct,
+                min: 60,
+                max: 100,
+                class: "w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-base text-slate-900" %>
+        </div>
+      </div>
+
+      <button type="submit"
+              class="w-full min-h-[48px] cursor-pointer rounded-xl bg-blue-600 px-4 py-2.5 text-base font-bold text-white shadow-sm hover:bg-blue-700 transition">
+        Guardar configuración fiscal
+      </button>
+    <% end %>
+  </div>
+</section>
