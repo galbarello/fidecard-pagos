@@ -168,42 +168,91 @@ export default class extends Controller {
       this.stockWarningTarget.classList.toggle("hidden", !hasLowStockWarning)
     }
 
-    this.listTarget.innerHTML = this.items
-      .map((item) => {
-        const subtotal = (item.unit_price * item.quantity).toFixed(2)
-        const overStock = item.quantity > item.stock_quantity
-        return `
-          <div class="flex items-center justify-between gap-2 rounded-xl border ${overStock ? "border-amber-300 bg-amber-50/70" : "border-slate-200 bg-slate-50"} px-3 py-2.5">
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-semibold text-slate-900">${this.escapeHtml(item.name)}</p>
-              <p class="text-xs text-slate-500">$${item.unit_price.toFixed(2)} c/u · Subtotal: <strong class="text-slate-800">$${subtotal}</strong>${overStock ? ' · <span class="text-amber-700 font-semibold">Supera stock</span>' : ""}</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-id="${item.product_id}" data-action="cart#decrement" aria-label="Quitar uno" class="min-h-[38px] min-w-[38px] cursor-pointer rounded-lg border border-slate-300 bg-white text-base font-bold text-slate-700 hover:bg-slate-100">−</button>
-              <span class="min-w-[24px] text-center text-sm font-bold text-slate-900">${item.quantity}</span>
-              <button type="button" data-id="${item.product_id}" data-action="cart#increment" aria-label="Agregar uno" class="min-h-[38px] min-w-[38px] cursor-pointer rounded-lg border border-slate-300 bg-white text-base font-bold text-slate-700 hover:bg-slate-100">+</button>
-            </div>
-          </div>
-        `
-      })
-      .join("")
+    this.listTarget.replaceChildren(...this.items.map((item) => this.buildCartRow(item)))
 
-    // Populate nested attributes hidden inputs for POST /orders
+    // Populate nested attributes hidden inputs for POST /orders using safe DOM nodes
     const description = this.items.map((i) => `${i.quantity}x ${i.name}`).join(", ").slice(0, 200)
-    this.hiddenFieldsTarget.innerHTML = [
-      `<input type="hidden" name="order[amount]" value="${total.toFixed(2)}">`,
-      `<input type="hidden" name="order[description]" value="${this.escapeHtml(description)}">`,
+    const hiddenInputs = [
+      this.buildHiddenInput("order[amount]", total.toFixed(2)),
+      this.buildHiddenInput("order[description]", description),
       ...this.items.flatMap((item, idx) => [
-        `<input type="hidden" name="order[order_items_attributes][${idx}][product_id]" value="${item.product_id}">`,
-        `<input type="hidden" name="order[order_items_attributes][${idx}][product_name]" value="${this.escapeHtml(item.name)}">`,
-        `<input type="hidden" name="order[order_items_attributes][${idx}][ean]" value="${this.escapeHtml(item.ean)}">`,
-        `<input type="hidden" name="order[order_items_attributes][${idx}][quantity]" value="${item.quantity}">`,
-        `<input type="hidden" name="order[order_items_attributes][${idx}][unit_price]" value="${item.unit_price.toFixed(2)}">`
+        this.buildHiddenInput(`order[order_items_attributes][${idx}][product_id]`, String(item.product_id)),
+        this.buildHiddenInput(`order[order_items_attributes][${idx}][product_name]`, item.name),
+        this.buildHiddenInput(`order[order_items_attributes][${idx}][ean]`, item.ean),
+        this.buildHiddenInput(`order[order_items_attributes][${idx}][quantity]`, String(item.quantity)),
+        this.buildHiddenInput(`order[order_items_attributes][${idx}][unit_price]`, item.unit_price.toFixed(2))
       ])
-    ].join("")
+    ]
+    this.hiddenFieldsTarget.replaceChildren(...hiddenInputs)
 
     this.renderProvider()
     this.updateChange()
+  }
+
+  buildCartRow(item) {
+    const subtotal = (item.unit_price * item.quantity).toFixed(2)
+    const overStock = item.quantity > item.stock_quantity
+
+    const row = document.createElement("div")
+    row.className = `flex items-center justify-between gap-2 rounded-xl border ${overStock ? "border-amber-300 bg-amber-50/70" : "border-slate-200 bg-slate-50"} px-3 py-2.5`
+
+    const info = document.createElement("div")
+    info.className = "min-w-0 flex-1"
+
+    const title = document.createElement("p")
+    title.className = "truncate text-sm font-semibold text-slate-900"
+    title.textContent = item.name
+
+    const meta = document.createElement("p")
+    meta.className = "text-xs text-slate-500"
+    meta.append(document.createTextNode(`$${item.unit_price.toFixed(2)} c/u · Subtotal: `))
+
+    const strong = document.createElement("strong")
+    strong.className = "text-slate-800"
+    strong.textContent = `$${subtotal}`
+    meta.append(strong)
+
+    if (overStock) {
+      meta.append(document.createTextNode(" · "))
+      const warn = document.createElement("span")
+      warn.className = "text-amber-700 font-semibold"
+      warn.textContent = "Supera stock"
+      meta.append(warn)
+    }
+
+    info.append(title, meta)
+
+    const controls = document.createElement("div")
+    controls.className = "flex items-center gap-1.5 shrink-0"
+
+    const decBtn = this.buildQtyButton(item.product_id, "cart#decrement", "Quitar uno", "−")
+    const qtySpan = document.createElement("span")
+    qtySpan.className = "min-w-[24px] text-center text-sm font-bold text-slate-900"
+    qtySpan.textContent = String(item.quantity)
+    const incBtn = this.buildQtyButton(item.product_id, "cart#increment", "Agregar uno", "+")
+
+    controls.append(decBtn, qtySpan, incBtn)
+    row.append(info, controls)
+    return row
+  }
+
+  buildQtyButton(productId, action, ariaLabel, symbol) {
+    const btn = document.createElement("button")
+    btn.type = "button"
+    btn.dataset.id = String(productId)
+    btn.dataset.action = action
+    btn.setAttribute("aria-label", ariaLabel)
+    btn.className = "min-h-[38px] min-w-[38px] cursor-pointer rounded-lg border border-slate-300 bg-white text-base font-bold text-slate-700 hover:bg-slate-100"
+    btn.textContent = symbol
+    return btn
+  }
+
+  buildHiddenInput(name, value) {
+    const input = document.createElement("input")
+    input.type = "hidden"
+    input.name = name
+    input.value = value
+    return input
   }
 
   renderProvider() {
@@ -237,13 +286,5 @@ export default class extends Controller {
     } else {
       this.feedbackTarget.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200")
     }
-  }
-
-  escapeHtml(str) {
-    return String(str)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
   }
 }
