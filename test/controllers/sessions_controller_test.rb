@@ -10,6 +10,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     post sessions_url, params: { login: "foo", password: "wrong" }
     assert_response :unprocessable_content
     assert_nil session[:user_id]
+    assert_equal "Usuario o contraseña incorrectos.", flash[:alert]
   end
 
   test "create with valid credentials logs in user" do

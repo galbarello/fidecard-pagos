@@ -53,7 +53,7 @@ test.describe("Authentication, Profile & PWA", () => {
     await page.fill("#login", merchant.username);
     await page.fill("#password", "wrongpass");
     await page.click("#btnLogin");
-    await expect(page.locator("#flash_alert")).toContainText("Invalid login or password.");
+    await expect(page.locator("#flash_alert")).toContainText("Usuario o contraseña incorrectos.");
 
     // Valid login succeeds
     await page.fill("#login", merchant.email);
