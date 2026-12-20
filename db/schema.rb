@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_231000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -61,6 +61,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_230000) do
     t.index ["store_id", "name"], name: "index_customers_on_store_id_and_name"
     t.index ["store_id", "phone"], name: "index_customers_on_store_id_and_phone", unique: true
     t.index ["store_id"], name: "index_customers_on_store_id"
+  end
+
+  create_table "invoices", force: :cascade do |t|
+    t.integer "store_id", null: false
+    t.integer "order_id"
+    t.integer "customer_id"
+    t.integer "associated_invoice_id"
+    t.string "invoice_type", default: "factura_c", null: false
+    t.integer "cbte_tipo", default: 11, null: false
+    t.integer "punto_de_venta", null: false
+    t.integer "cbte_nro", null: false
+    t.integer "customer_doc_type", default: 99, null: false
+    t.string "customer_doc_number"
+    t.string "customer_name"
+    t.decimal "total_amount", precision: 12, scale: 2, null: false
+    t.string "currency", default: "ARS", null: false
+    t.string "status", default: "pending", null: false
+    t.string "cae"
+    t.date "cae_due_date"
+    t.datetime "emitted_at"
+    t.string "public_token", null: false
+    t.text "raw_response"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["associated_invoice_id"], name: "index_invoices_on_associated_invoice_id"
+    t.index ["customer_id"], name: "index_invoices_on_customer_id"
+    t.index ["order_id"], name: "index_invoices_on_order_id"
+    t.index ["public_token"], name: "index_invoices_on_public_token", unique: true
+    t.index ["store_id", "punto_de_venta", "cbte_tipo", "cbte_nro"], name: "index_invoices_on_store_pv_tipo_nro", unique: true
+    t.index ["store_id", "status", "emitted_at"], name: "index_invoices_on_store_id_and_status_and_emitted_at"
+    t.index ["store_id"], name: "index_invoices_on_store_id"
   end
 
   create_table "loyalty_rules", force: :cascade do |t|
@@ -254,6 +285,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_230000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "customers", "stores"
+  add_foreign_key "invoices", "customers"
+  add_foreign_key "invoices", "invoices", column: "associated_invoice_id"
+  add_foreign_key "invoices", "orders"
+  add_foreign_key "invoices", "stores"
   add_foreign_key "loyalty_rules", "stores"
   add_foreign_key "loyalty_transactions", "customers"
   add_foreign_key "loyalty_transactions", "orders"

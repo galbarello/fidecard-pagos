@@ -13,6 +13,7 @@ class Store < ApplicationRecord
   has_many :customers, dependent: :destroy
   has_many :loyalty_transactions, dependent: :destroy
   has_many :loyalty_rules, dependent: :destroy
+  has_many :invoices, dependent: :destroy
 
   before_validation :assign_slug, on: :create
   before_validation :normalize_cuit

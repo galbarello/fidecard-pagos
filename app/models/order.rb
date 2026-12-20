@@ -14,6 +14,7 @@ class Order < ApplicationRecord
   has_many :order_items, dependent: :destroy
   has_many :stock_movements, dependent: :nullify
   has_many :loyalty_transactions, dependent: :nullify
+  has_many :invoices, dependent: :nullify
 
   accepts_nested_attributes_for :order_items, allow_destroy: true
 
@@ -91,6 +92,10 @@ class Order < ApplicationRecord
 
   def terminal?
     status.in?(TERMINAL_STATUSES)
+  end
+
+  def authorized_factura
+    invoices.authorized.facturas.order(id: :desc).first
   end
 
   def purchase
