@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_223000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_224000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -61,6 +61,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_223000) do
     t.index ["store_id", "name"], name: "index_customers_on_store_id_and_name"
     t.index ["store_id", "phone"], name: "index_customers_on_store_id_and_phone", unique: true
     t.index ["store_id"], name: "index_customers_on_store_id"
+  end
+
+  create_table "loyalty_rules", force: :cascade do |t|
+    t.integer "store_id", null: false
+    t.string "name", null: false
+    t.string "trigger_type", null: false
+    t.string "reward_type", null: false
+    t.decimal "reward_value", precision: 10, scale: 2, null: false
+    t.text "conditions"
+    t.integer "priority", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["store_id", "active", "priority"], name: "index_loyalty_rules_on_store_id_and_active_and_priority"
+    t.index ["store_id"], name: "index_loyalty_rules_on_store_id"
   end
 
   create_table "loyalty_transactions", force: :cascade do |t|
@@ -221,6 +238,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_223000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "customers", "stores"
+  add_foreign_key "loyalty_rules", "stores"
   add_foreign_key "loyalty_transactions", "customers"
   add_foreign_key "loyalty_transactions", "orders"
   add_foreign_key "loyalty_transactions", "stores"
