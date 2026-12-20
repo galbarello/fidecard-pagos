@@ -4,7 +4,8 @@ class ProductsController < ApplicationController
 
   def index
     @query = params[:q].to_s.strip
-    @products = current_store.products.with_attached_photo.search(@query).order(:name)
+    scope = current_store.products.with_attached_photo.search(@query).order(:name)
+    @products, @pagination = paginate(scope)
 
     respond_to do |format|
       format.html
