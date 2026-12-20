@@ -137,6 +137,18 @@
               <% elsif order.description.present? %>
                 <p class="truncate text-xs text-slate-600"><%= order.description %></p>
               <% end %>
+
+              <% if order.customer.present? || order.discount_amount.to_d > 0 %>
+                <p class="text-[11px] font-medium text-amber-800">
+                  <%= order.customer&.name %>
+                  <% if order.discount_amount.to_d > 0 %>
+                    · Desc. -$<%= format("%.2f", order.discount_amount.to_d) %>
+                  <% end %>
+                  <% if order.points_earned.to_i > 0 %>
+                    · +<%= order.points_earned %> pts
+                  <% end %>
+                </p>
+              <% end %>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">

@@ -17,7 +17,7 @@ class SalesController < ApplicationController
 
     orders_scope = current_store.orders
                                 .where(created_at: @range)
-                                .includes(:order_items, :user)
+                                .includes(:order_items, :user, :customer)
                                 .order(created_at: :desc)
 
     all_day_orders = orders_scope.to_a

@@ -107,12 +107,17 @@ class OrdersController < ApplicationController
       :finana, :description,
       :card_token, :payer_email, :payment_method_id, :issuer_id,
       :payer_identification_type, :payer_identification_number, :cash_received,
+      :customer_id, :points_redeemed,
       order_items_attributes: [ :product_id, :product_name, :ean, :quantity, :unit_price ]
     )
   end
 
   def sanitized_order_params
     permitted = order_params
+    if permitted[:customer_id].present?
+      cid = permitted[:customer_id].to_i
+      permitted[:customer_id] = nil unless current_store.customers.exists?(id: cid)
+    end
     if permitted[:order_items_attributes].present?
       items = permitted[:order_items_attributes].to_h
       requested_ids = items.values.filter_map { |attrs| attrs["product_id"].presence&.to_i }.uniq

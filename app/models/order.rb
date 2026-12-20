@@ -9,9 +9,11 @@ class Order < ApplicationRecord
   PENDING_STATUSES  = %w[pending created in_process].freeze
 
   belongs_to :user, optional: true
+  belongs_to :customer, optional: true
   has_many :transactions, class_name: "OrderTransaction", dependent: :destroy
   has_many :order_items, dependent: :destroy
   has_many :stock_movements, dependent: :nullify
+  has_many :loyalty_transactions, dependent: :nullify
 
   accepts_nested_attributes_for :order_items, allow_destroy: true
 
@@ -19,6 +21,7 @@ class Order < ApplicationRecord
 
   before_validation :assign_defaults, on: :create
   before_validation :compute_amount_from_items, on: :create
+  before_validation :apply_loyalty_calculation, on: :create
 
   validates :payment_provider, inclusion: { in: PAYMENT_PROVIDERS }
   validates :amount, presence: true, numericality: { greater_than: 0 }
@@ -148,9 +151,55 @@ class Order < ApplicationRecord
       )
     end
 
-    deduct_stock_once! if result.status == "approved"
+    if result.status == "approved"
+      deduct_stock_once!
+      settle_loyalty_once!
+    end
 
     result
+  end
+
+  # Atomically redeems/awards loyalty points and increments customer visit count exactly once.
+  def settle_loyalty_once!
+    with_lock do
+      return false if loyalty_settled_at.present?
+      return false unless customer.present? && store&.loyalty_enabled?
+
+      if points_redeemed.to_i > 0
+        LoyaltyTransaction.record!(
+          customer: customer,
+          delta: -points_redeemed.to_i,
+          transaction_type: "redeem",
+          order: self,
+          user: user,
+          discount_amount: discount_amount.to_d,
+          note: "Canje de puntos en orden ##{id}"
+        )
+      end
+
+      if points_earned.to_i > 0
+        LoyaltyTransaction.record!(
+          customer: customer,
+          delta: points_earned.to_i,
+          transaction_type: "earn",
+          order: self,
+          user: user,
+          applied_rules: @loyalty_applied_rules || [],
+          note: "Puntos ganados en orden ##{id}"
+        )
+      end
+
+      customer.with_lock do
+        customer.update_columns(
+          visits_count: customer.visits_count + 1,
+          last_visit_at: Time.current,
+          updated_at: Time.current
+        )
+      end
+
+      update_column(:loyalty_settled_at, Time.current)
+      true
+    end
   end
 
   # Atomically deducts stock for all line items exactly once when an order becomes approved.
@@ -225,6 +274,27 @@ class Order < ApplicationRecord
       (price.to_d * item.quantity.to_i).round(2)
     end
     self.amount = total if total > 0
+  end
+
+  def apply_loyalty_calculation
+    return unless customer.present? && store&.loyalty_enabled? && amount.to_d > 0
+
+    qty = order_items.any? ? order_items.reject(&:marked_for_destruction?).sum { |item| item.quantity.to_i } : 1
+    calc = Loyalty::Calculator.new(
+      store: store,
+      customer: customer,
+      subtotal: amount.to_d,
+      quantity: qty,
+      payment_provider: payment_provider,
+      points_to_redeem: points_redeemed.to_i
+    ).call
+
+    self.subtotal_amount = calc.subtotal
+    self.discount_amount = calc.total_discount
+    self.points_redeemed = calc.points_redeemed
+    self.points_earned = calc.points_earned
+    self.amount = calc.net_amount
+    @loyalty_applied_rules = calc.applied_rules
   end
 
   def validate_cash_received
