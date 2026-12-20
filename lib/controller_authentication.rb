@@ -23,13 +23,21 @@ module ControllerAuthentication
   end
 
   def redirect_to_target_or_default(default, *args)
-    redirect_to(session[:return_to] || default, *args)
-    session[:return_to] = nil
+    target = session.delete(:return_to)
+    safe_target = safe_return_path(target)
+    redirect_to(safe_target || default, *args)
   end
 
   private
 
   def store_target_location
-    session[:return_to] = request.url
+    session[:return_to] = request.fullpath if request.get? || request.head?
+  end
+
+  def safe_return_path(path)
+    return nil unless path.is_a?(String)
+    return nil unless path.start_with?("/") && !path.start_with?("//")
+
+    path
   end
 end

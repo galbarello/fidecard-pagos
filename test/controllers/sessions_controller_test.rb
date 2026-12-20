@@ -25,4 +25,15 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_url
     assert_nil session[:user_id]
   end
+
+  test "redirects back to relative return_to path after login and clears return_to" do
+    get products_url
+    assert_redirected_to login_url
+    assert_equal "/products", session[:return_to]
+
+    user = users(:foo)
+    post sessions_url, params: { login: user.username, password: "secret" }
+    assert_redirected_to "/products"
+    assert_nil session[:return_to]
+  end
 end
