@@ -22,7 +22,12 @@ class User < ApplicationRecord
   # login can be either username or email address
   def self.authenticate(login, pass)
     user = find_by(username: login) || find_by(email: login)
-    return user if user && user.password_hash == user.encrypt_password(pass)
+    return nil unless user && user.password_hash.present? && pass.present?
+
+    computed = user.encrypt_password(pass)
+    return user if computed.present? && ActiveSupport::SecurityUtils.secure_compare(user.password_hash, computed)
+
+    nil
   end
 
   def owner?
