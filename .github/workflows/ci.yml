@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ master ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan_ruby:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Scan for gem vulnerabilities (Bundler-Audit)
+        run: bundle exec bundle-audit check --update
+
+      - name: Scan for security vulnerabilities (Brakeman)
+        # TODO: remove `-x Ruby2Shell` after upgrading Ruby 4.0.6 -> 4.0.10+ (CVE-2026-132825)
+        run: bundle exec brakeman --no-pager -q -x Ruby2Shell
+
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Lint code for consistent style (RuboCop)
+        run: bundle exec rubocop
+
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Verify Zeitwerk autoloading
+        env:
+          RAILS_ENV: test
+        run: bin/rails zeitwerk:check
+
+      - name: Run Minitest suite
+        env:
+          RAILS_ENV: test
+        run: |
+          bin/rails db:prepare
+          bin/rails test
