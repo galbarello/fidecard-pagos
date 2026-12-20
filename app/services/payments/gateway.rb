@@ -4,6 +4,8 @@ module Payments
       case provider.to_s
       when "cash"
         CashGateway.new
+      when "transfer"
+        TransferGateway.new
       when "mercado_pago"
         MercadoPagoConfig.mock_mode? ? MercadoPagoMockGateway.new : MercadoPagoGateway.new
       when "mercado_pago_qr"

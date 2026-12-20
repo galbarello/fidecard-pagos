@@ -14,8 +14,8 @@
     </div>
   <% end %>
 
-  <!-- 3-Mode POS Payment Switcher -->
-  <div role="tablist" aria-label="Medio de cobro" class="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+  <!-- 4-Mode POS Payment Switcher -->
+  <div role="tablist" aria-label="Medio de cobro" class="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1">
     <button type="button"
             role="tab"
             data-payment-tabs-target="tab"
@@ -23,6 +23,14 @@
             data-action="payment-tabs#switch"
             class="min-h-[44px] cursor-pointer rounded-lg px-2 py-2 text-xs sm:text-sm font-semibold transition">
       QR Interoperable
+    </button>
+    <button type="button"
+            role="tab"
+            data-payment-tabs-target="tab"
+            data-mode="transfer"
+            data-action="payment-tabs#switch"
+            class="min-h-[44px] cursor-pointer rounded-lg px-2 py-2 text-xs sm:text-sm font-semibold transition">
+      Transferencia
     </button>
     <button type="button"
             role="tab"
@@ -97,7 +105,55 @@
     <% end %>
   </div>
 
-  <!-- TAB 2: APPLE PAY / GOOGLE PAY EXPRESS WALLET LINK -->
+  <!-- TAB 2: BANK / WALLET TRANSFER (ALIAS / CVU / CBU) -->
+  <div data-payment-tabs-target="panel" data-mode="transfer" class="hidden space-y-4">
+    <div class="rounded-xl border border-teal-200 bg-teal-50/70 p-3.5 text-xs text-teal-900 space-y-1.5">
+      <p class="font-semibold text-teal-950">Transferencia Bancaria / Billetera (Alias · CVU · CBU)</p>
+      <p>Muestra tu Alias/CVU para copiar o enviar por WhatsApp y confirma la acreditación con un toque.</p>
+    </div>
+
+    <%= form_for @order, html: { class: "space-y-4", data: { turbo_frame: "_top" } } do |f| %>
+      <%= f.hidden_field :payment_provider, value: "transfer" %>
+      <%= f.error_messages if @order.transfer? %>
+
+      <div>
+        <%= f.label :amount, "Monto a transferir", for: "order_transfer_amount", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+        <div class="flex gap-2">
+          <%= f.text_field :amount,
+                id: "order_transfer_amount",
+                inputmode: "decimal",
+                placeholder: "0.00",
+                class: "w-full min-h-[52px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xl font-bold text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20" %>
+          <button type="button"
+                  data-action="keypad#open"
+                  data-keypad-input-selector="#order_transfer_amount"
+                  data-keypad-decimal="true"
+                  data-keypad-title="Monto Transferencia"
+                  aria-label="Abrir teclado numérico para monto Transferencia"
+                  class="min-h-[52px] min-w-[52px] shrink-0 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M12 7h.01M17 7h.01M7 12h.01M12 12h.01M17 12h.01M7 17h.01M12 17h.01M17 17h.01"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <%= f.label :description, "Concepto / Descripción (opcional)", for: "order_transfer_description", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+        <%= f.text_field :description,
+              id: "order_transfer_description",
+              placeholder: "Ej: Seña / Pedido mostrador",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20" %>
+      </div>
+
+      <button type="submit"
+              class="w-full min-h-[54px] cursor-pointer rounded-xl bg-teal-600 px-4 py-3 text-base font-bold text-white shadow-sm hover:bg-teal-700 transition">
+        Cobrar por Transferencia
+      </button>
+    <% end %>
+  </div>
+
+  <!-- TAB 3: APPLE PAY / GOOGLE PAY EXPRESS WALLET LINK -->
   <div data-payment-tabs-target="panel" data-mode="express_wallet" class="hidden space-y-4">
     <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-800 space-y-1.5">
       <p class="font-semibold text-slate-950">Apple Pay &amp; Google Pay (Link / QR)</p>

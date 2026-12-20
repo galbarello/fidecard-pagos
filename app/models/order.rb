@@ -3,7 +3,7 @@ require "securerandom"
 class Order < ApplicationRecord
   include StoreScoped
 
-  PAYMENT_PROVIDERS = %w[cash mercado_pago_qr mercado_pago express_wallet apple_pay google_pay].freeze
+  PAYMENT_PROVIDERS = %w[cash transfer mercado_pago_qr mercado_pago express_wallet apple_pay google_pay].freeze
   WALLET_PROVIDERS  = %w[express_wallet apple_pay google_pay].freeze
   TERMINAL_STATUSES = %w[approved rejected cancelled expired].freeze
   PENDING_STATUSES  = %w[pending created in_process].freeze
@@ -32,6 +32,14 @@ class Order < ApplicationRecord
 
   def cash?
     payment_provider == "cash"
+  end
+
+  def transfer?
+    payment_provider == "transfer"
+  end
+
+  def transfer_active?
+    transfer? && status == "created"
   end
 
   def mercado_pago_card?
@@ -97,11 +105,19 @@ class Order < ApplicationRecord
   end
 
   def cancel_qr!
-    return false unless qr_active? || wallet_active?
+    return false unless qr_active? || wallet_active? || transfer_active?
 
     result = Payments::Gateway.for(payment_provider).cancel(self)
     apply_payment_result!(result, action: "cancel")
     result.status == "cancelled"
+  end
+
+  def confirm_transfer!(reference: nil)
+    return false unless transfer_active?
+
+    result = Payments::TransferGateway.new.confirm(self, reference: reference)
+    apply_payment_result!(result, action: "transfer_confirm")
+    result.success?
   end
 
   def apply_payment_result!(result, action: "purchase")

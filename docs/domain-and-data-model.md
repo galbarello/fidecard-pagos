@@ -159,9 +159,10 @@ Immutable audit trail recording every gateway purchase attempt and response for 
 In addition to `User`, `Card`, `Order`, and `OrderTransaction`, the store POS extension adds:
 
 ### 5. `Store` (`app/models/store.rb`) & `StoreScoped` (`app/models/concerns/store_scoped.rb`)
-- Each merchant account belongs to a `Store` (`name`, unique `slug`, `currency`).
+- Each merchant account belongs to a `Store` (`name`, unique `slug`, `currency`, `transfer_alias`, `transfer_cvu`, `transfer_holder_name`).
 - `ApplicationController` sets `Current.store` from `current_user.store` on every authenticated request.
-- `Product`, `Card`, `Order`, and `StockMovement` include `StoreScoped`, which provides `belongs_to :store`, `for_store(store)` scoping, and `before_validation :assign_current_store` on create; controllers always query through `current_store` so tenants can never read or mutate each other's records.
+- `Product`, `Order`, and `StockMovement` include `StoreScoped`, which provides `belongs_to :store`, `for_store(store)` scoping, and `before_validation :assign_current_store` on create; controllers always query through `current_store` so tenants can never read or mutate each other's records.
+- *(Note: The legacy 2011 `cards` table and `Card` model were dropped in `DropCardsTable` — zero raw card numbers are stored.)*
 
 ### 6. `Product` (`app/models/product.rb`)
 - `StoreScoped` catalog item with `ean` (unique per store when present), `name`, `description`, `price` (`decimal(10,2)`), `stock_quantity` (integer, default `0`), `min_stock_threshold` (integer, default `5`), `active`, and `has_one_attached :photo` (Active Storage).

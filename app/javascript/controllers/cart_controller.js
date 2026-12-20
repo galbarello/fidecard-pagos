@@ -274,6 +274,8 @@ export default class extends Controller {
     if (this.hasSubmitBtnTarget) {
       if (this.provider === "cash") {
         this.submitBtnTarget.textContent = "Cobrar en Efectivo"
+      } else if (this.provider === "transfer") {
+        this.submitBtnTarget.textContent = "Cobrar por Transferencia"
       } else if (this.provider === "express_wallet") {
         this.submitBtnTarget.textContent = "Cobrar con Apple / Google Pay"
       } else {

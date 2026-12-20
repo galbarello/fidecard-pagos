@@ -70,10 +70,19 @@ class OrdersController < ApplicationController
     end
   end
 
+  def confirm_transfer
+    @order = current_store.orders.find(params[:id])
+    if @order.confirm_transfer!(reference: params[:reference])
+      redirect_to order_path(@order), notice: "Transferencia confirmada."
+    else
+      redirect_to order_path(@order), alert: "No se pudo confirmar la transferencia."
+    end
+  end
+
   private
 
   def render_order_outcome(order, allow_redirect: true)
-    if allow_redirect && (order.mercado_pago? || order.cash? || order.express_wallet?)
+    if allow_redirect && (order.mercado_pago? || order.cash? || order.express_wallet? || order.transfer?)
       return redirect_to order_path(order)
     end
 
@@ -81,6 +90,8 @@ class OrdersController < ApplicationController
       render :qr
     elsif order.wallet_active?
       render :wallet_qr
+    elsif order.transfer_active?
+      render :transfer
     elsif order.approved?
       render :success
     elsif order.pending_payment?

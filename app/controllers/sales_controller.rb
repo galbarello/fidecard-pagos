@@ -3,6 +3,7 @@ class SalesController < ApplicationController
 
   PROVIDER_LABELS = {
     "cash" => "Efectivo",
+    "transfer" => "Transferencia",
     "mercado_pago_qr" => "QR Interoperable",
     "mercado_pago" => "Tarjeta MP",
     "apple_pay" => "Apple Pay",
