@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-100">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title><%= content_for?(:title) ? "#{yield(:title)} · Fidecard Pagos" : "Pago Seguro · Fidecard Pagos" %></title>
+
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body class="min-h-full flex flex-col text-slate-900 antialiased">
+  <header class="bg-slate-900 text-white shadow-sm safe-top">
+    <div class="mx-auto max-w-md px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="/icon.svg" alt="Fidecard Pagos" class="h-7 w-7 rounded-lg shrink-0">
+        <div class="min-w-0">
+          <p class="text-[11px] font-medium uppercase tracking-wider text-blue-300 leading-none">Pago Seguro</p>
+          <h1 class="truncate text-sm font-semibold text-white">
+            <%= @order&.store&.name || "Fidecard Pagos" %>
+          </h1>
+        </div>
+      </div>
+      <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">SSL</span>
+    </div>
+  </header>
+
+  <main class="flex-1 mx-auto w-full max-w-md px-4 py-5 space-y-4">
+    <% flash.each do |name, msg| %>
+      <% is_alert = name.to_s == "alert" || name.to_s == "error" %>
+      <div id="flash_<%= name %>"
+           role="status"
+           class="rounded-xl border px-4 py-3 text-sm font-medium <%= is_alert ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900' %>">
+        <%= msg %>
+      </div>
+    <% end %>
+
+    <%= yield %>
+  </main>
+
+  <footer class="mt-auto py-4 text-center text-xs text-slate-400 safe-bottom">
+    Procesado por Fidecard Pagos · Sin almacenamiento de tarjetas
+  </footer>
+</body>
+</html>

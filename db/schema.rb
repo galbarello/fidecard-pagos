@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_215500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_220500) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -94,8 +94,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_215500) do
     t.datetime "stock_deducted_at"
     t.decimal "cash_received", precision: 10, scale: 2
     t.decimal "cash_change", precision: 10, scale: 2
+    t.string "public_token"
+    t.datetime "expires_at"
     t.index ["external_order_id"], name: "index_orders_on_external_order_id"
     t.index ["external_reference"], name: "index_orders_on_external_reference", unique: true
+    t.index ["public_token"], name: "index_orders_on_public_token", unique: true
     t.index ["store_id", "created_at"], name: "index_orders_on_store_id_and_created_at"
     t.index ["store_id"], name: "index_orders_on_store_id"
     t.index ["user_id"], name: "index_orders_on_user_id"

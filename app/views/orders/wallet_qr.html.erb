@@ -1,0 +1,82 @@
+<% title "Cobro Apple / Google Pay" %>
+<% pay_url = public_checkout_url(@order.public_token) %>
+<% store_name = current_store&.name || current_user.comercio %>
+<% whatsapp_text = "Hola! Te comparto el enlace para pagar $#{format('%.2f', @order.amount.to_d)} en #{store_name} con Apple Pay o Google Pay: #{pay_url}" %>
+<% whatsapp_url = "https://wa.me/?text=#{ERB::Util.url_encode(whatsapp_text)}" %>
+
+<%= turbo_frame_tag "pos_terminal" do %>
+<section data-controller="order-status clipboard"
+         data-order-status-url-value="<%= status_order_path(@order) %>"
+         data-order-status-initial-status-value="<%= @order.status %>"
+         data-clipboard-text-value="<%= pay_url %>"
+         class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5 text-center">
+
+  <div class="space-y-1">
+    <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Apple Pay / Google Pay · <%= store_name %></p>
+    <p class="text-3xl font-extrabold tracking-tight text-slate-900">
+      $<%= format("%.2f", @order.amount.to_d) %>
+    </p>
+    <% if @order.description.present? %>
+      <p class="text-sm text-slate-500"><%= @order.description %></p>
+    <% end %>
+  </div>
+
+  <div class="mx-auto max-w-[260px] rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-inner">
+    <%= raw @order.checkout_qr_svg(pay_url) %>
+  </div>
+
+  <div class="space-y-2">
+    <p class="text-sm font-semibold text-slate-800">
+      El cliente escanea con la cámara de su celular y paga en un toque
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-semibold">
+      <span class="rounded-full bg-black px-3 py-1 text-white">Apple Pay</span>
+      <span class="rounded-full border border-slate-300 bg-white px-3 py-1 text-slate-800">Google Pay</span>
+    </div>
+    <p class="inline-flex items-center gap-2 text-xs text-slate-500 pt-1">
+      <span class="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      Esperando pago del cliente...
+    </p>
+  </div>
+
+  <!-- Share Actions: WhatsApp + Copy Link -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <a href="<%= whatsapp_url %>"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-emerald-700 transition">
+      Compartir por WhatsApp
+    </a>
+
+    <button type="button"
+            data-action="clipboard#copy"
+            data-clipboard-target="button"
+            class="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 transition">
+      Copiar link de pago
+    </button>
+  </div>
+
+  <% if MercadoPagoConfig.mock_mode? %>
+    <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-2.5 text-left">
+      <p class="text-xs font-bold uppercase tracking-wider text-indigo-900">Simulador Offline (Apple Pay / Google Pay)</p>
+      <p class="text-xs text-indigo-800">Abrí la vista del cliente para probar el pago con Apple Pay o Google Pay:</p>
+      <%= link_to "Abrir vista del cliente (/pay)",
+            public_checkout_path(@order.public_token),
+            data: { turbo_frame: "_top" },
+            class: "inline-flex w-full min-h-[44px] items-center justify-center rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition" %>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-2 gap-3 pt-1">
+    <button type="button"
+            data-action="order-status#check"
+            class="min-h-[48px] cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+      Verificar estado
+    </button>
+    <%= button_to "Cancelar cobro", cancel_order_path(@order),
+          method: :post,
+          form: { data: { turbo_frame: "_top", turbo_confirm: "¿Cancelar este enlace de pago?" } },
+          class: "w-full min-h-[48px] cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 transition" %>
+  </div>
+</section>
+<% end %>

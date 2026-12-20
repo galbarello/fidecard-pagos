@@ -8,6 +8,8 @@ module Payments
         MercadoPagoConfig.mock_mode? ? MercadoPagoMockGateway.new : MercadoPagoGateway.new
       when "mercado_pago_qr"
         MercadoPagoConfig.mock_mode? ? MercadoPagoMockGateway.new : MercadoPagoQrGateway.new
+      when "express_wallet", "apple_pay", "google_pay"
+        ExpressWalletGateway.new
       else
         raise ArgumentError, "Unsupported payment provider: #{provider.inspect}"
       end

@@ -1,0 +1,78 @@
+<% content_for :title, "Pagar a #{@order.store.name}" %>
+
+<section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-5">
+  <div class="text-center space-y-1 border-b border-slate-100 pb-4">
+    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= @order.store.name %></p>
+    <p class="text-3xl font-extrabold tracking-tight text-slate-900">
+      $<%= format("%.2f", @order.amount.to_d) %>
+    </p>
+    <% if @order.description.present? %>
+      <p class="text-sm text-slate-600"><%= @order.description %></p>
+    <% end %>
+  </div>
+
+  <% if @order.order_items.any? %>
+    <div class="space-y-1.5 rounded-xl bg-slate-50 p-3.5 text-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Detalle de compra</p>
+      <ul class="divide-y divide-slate-200/70">
+        <% @order.order_items.each do |item| %>
+          <li class="flex items-center justify-between py-1.5 text-slate-700">
+            <span class="truncate pr-2"><%= item.quantity %>x <%= item.product_name %></span>
+            <span class="font-semibold text-slate-900 shrink-0">$<%= format("%.2f", item.subtotal.to_d) %></span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if @order.approved? %>
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center space-y-2">
+      <p class="text-lg font-extrabold text-emerald-900">¡Pago aprobado!</p>
+      <p class="text-xs text-emerald-800">
+        Medio de pago: <strong><%= @order.payment_provider == "apple_pay" ? "Apple Pay" : "Google Pay" %></strong>
+      </p>
+      <p class="text-xs text-emerald-700">Podés mostrar esta pantalla al comercio o cerrar esta ventana.</p>
+    </div>
+  <% elsif @order.rejected? %>
+    <div class="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center space-y-2">
+      <p class="text-lg font-extrabold text-rose-900">Pago rechazado</p>
+      <p class="text-xs text-rose-700">El pago no pudo ser procesado. Pedí al comercio un nuevo enlace.</p>
+    </div>
+  <% elsif @order.cancelled? || @order.expired? %>
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center space-y-2">
+      <p class="text-base font-bold text-slate-800">Enlace vencido o cancelado</p>
+      <p class="text-xs text-slate-500">Solicitá al comercio un nuevo código QR para pagar.</p>
+    </div>
+  <% elsif @order.wallet_active? %>
+    <div class="space-y-3">
+      <p class="text-center text-xs font-medium text-slate-500">
+        Elegí tu billetera digital para pagar en un toque:
+      </p>
+
+      <% if MercadoPagoConfig.mock_mode? %>
+        <%= button_to confirm_public_checkout_path(@order.public_token, wallet_type: "apple_pay", outcome: "approved"),
+              method: :post,
+              class: "w-full min-h-[54px] cursor-pointer rounded-xl bg-black px-4 py-3 text-base font-bold text-white shadow-sm hover:bg-slate-900 transition" do %>
+          Pagar con Apple Pay
+        <% end %>
+
+        <%= button_to confirm_public_checkout_path(@order.public_token, wallet_type: "google_pay", outcome: "approved"),
+              method: :post,
+              class: "w-full min-h-[54px] cursor-pointer rounded-xl border-2 border-slate-900 bg-white px-4 py-3 text-base font-bold text-slate-900 shadow-sm hover:bg-slate-50 transition" do %>
+          Pagar con Google Pay
+        <% end %>
+
+        <div class="pt-2 border-t border-slate-100 text-center">
+          <%= button_to "Simular pago rechazado",
+                confirm_public_checkout_path(@order.public_token, wallet_type: "google_pay", outcome: "rejected"),
+                method: :post,
+                class: "min-h-[44px] cursor-pointer rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition" %>
+        </div>
+      <% else %>
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          Configurá Stripe Express Checkout en el servidor (PR 2) para habilitar pagos en vivo con Apple Pay y Google Pay.
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

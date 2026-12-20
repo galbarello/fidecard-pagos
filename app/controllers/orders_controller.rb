@@ -73,12 +73,14 @@ class OrdersController < ApplicationController
   private
 
   def render_order_outcome(order, allow_redirect: true)
-    if allow_redirect && (order.mercado_pago? || order.cash?)
+    if allow_redirect && (order.mercado_pago? || order.cash? || order.express_wallet?)
       return redirect_to order_path(order)
     end
 
     if order.qr_active?
       render :qr
+    elsif order.wallet_active?
+      render :wallet_qr
     elsif order.approved?
       render :success
     elsif order.pending_payment?
