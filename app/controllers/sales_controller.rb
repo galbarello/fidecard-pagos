@@ -4,8 +4,7 @@ class SalesController < ApplicationController
   PROVIDER_LABELS = {
     "cash" => "Efectivo",
     "mercado_pago_qr" => "QR Interoperable",
-    "mercado_pago" => "Tarjeta MP",
-    "paypal" => "Tarjeta Local"
+    "mercado_pago" => "Tarjeta MP"
   }.freeze
 
   def index

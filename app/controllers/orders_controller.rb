@@ -8,21 +8,6 @@ class OrdersController < ApplicationController
   end
 
   def create
-    if params[:commit] == "Validar"
-      @order = current_store.orders.new(order_params.merge(payment_provider: "paypal"))
-      @card = current_store.cards.find_by(card_number: @order.card_number)
-      if @card
-        @order.first_name = @card.first_name
-        @order.last_name = @card.last_name
-        @order.card_expires_on = @card.card_expires_on
-      else
-        @order.first_name = nil
-        @order.last_name = nil
-        @order.card_expires_on = nil
-      end
-      return render :new
-    end
-
     @order = current_store.orders.new(sanitized_order_params)
     @order.user = current_user
     @order.ip_address = request.remote_ip
@@ -105,8 +90,8 @@ class OrdersController < ApplicationController
 
   def order_params
     params.fetch(:order, {}).permit(
-      :payment_provider, :card_number, :first_name, :last_name, :amount,
-      :card_type, :finana, :card_verification, :card_expires_on, :description,
+      :payment_provider, :first_name, :last_name, :amount,
+      :finana, :description,
       :card_token, :payer_email, :payment_method_id, :issuer_id,
       :payer_identification_type, :payer_identification_number, :cash_received,
       order_items_attributes: [ :product_id, :product_name, :ean, :quantity, :unit_price ]

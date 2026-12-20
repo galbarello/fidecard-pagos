@@ -4,41 +4,7 @@ class MultiTenancyIsolationTest < ActionDispatch::IntegrationTest
   setup do
     @foo_user = users(:foo)
     @bar_user = users(:bar)
-    @bar_card = cards(:two)
     @bar_order = orders(:two)
-  end
-
-  test "Store A cannot list, view, edit, update, or delete Store B cards" do
-    sign_in_as(@foo_user)
-
-    get cards_url
-    assert_response :success
-    assert_includes response.body, cards(:one).first_name
-    assert_not_includes response.body, @bar_card.first_name
-
-    get card_url(@bar_card)
-    assert_response :not_found
-
-    get edit_card_url(@bar_card)
-    assert_response :not_found
-
-    patch card_url(@bar_card), params: { card: { first_name: "Hacked" } }
-    assert_response :not_found
-    assert_equal "Maria", @bar_card.reload.first_name
-
-    assert_no_difference("Card.count") do
-      delete card_url(@bar_card)
-    end
-    assert_response :not_found
-  end
-
-  test "Validar lookup on POS only sees current store cards" do
-    sign_in_as(@foo_user)
-
-    post orders_url, params: { commit: "Validar", order: { card_number: @bar_card.card_number } }
-    assert_response :success
-    assert_not_includes response.body, "Maria"
-    assert_not_includes response.body, "Gomez"
   end
 
   test "Store A cannot view, poll status, cancel, or simulate Store B orders" do

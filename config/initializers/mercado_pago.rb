@@ -60,7 +60,7 @@ module MercadoPagoConfig
     elsif card_configured?
       "mercado_pago"
     else
-      "paypal"
+      "mercado_pago_qr"
     end
   end
 end

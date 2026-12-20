@@ -83,8 +83,8 @@ test.describe("Mobile UI Accuracy & Cross-Device Ergonomics", () => {
     await expectHeaderTitleNotClipped(page);
     await expectInputsPreventIosZoom(page);
 
-    // Check touch target height of all 3 POS tabs and primary CTA
-    for (const label of ["QR Interoperable", "Tarjeta MP", "Tarjeta Local"]) {
+    // Check touch target height of POS tabs and primary CTA
+    for (const label of ["QR Interoperable", "Tarjeta MP"]) {
       await expectMinTouchHeight(page.getByRole("tab", { name: label }), 44);
     }
     const qrCta = page.getByRole("button", { name: "Generar Código QR" });
