@@ -12,7 +12,8 @@ module Payments
     end
 
     def purchase(order)
-      ensure_configured!
+      pos_id = order.store&.effective_mercado_pago_pos_id || MercadoPagoConfig.pos_id
+      ensure_configured!(pos_id: pos_id)
 
       amount_str = format("%.2f", order.amount.to_d)
       description = order.description.presence || "Compra Fidecard Pagos ##{order.id}"
@@ -34,7 +35,7 @@ module Payments
         config: {
           qr: {
             mode: "dynamic",
-            external_pos_id: MercadoPagoConfig.pos_id
+            external_pos_id: pos_id
           }
         }
       }
@@ -95,10 +96,10 @@ module Payments
 
     private
 
-    def ensure_configured!
+    def ensure_configured!(pos_id: MercadoPagoConfig.pos_id)
       return if @http_client.present?
       raise "MERCADO_PAGO_ACCESS_TOKEN no está configurado." if MercadoPagoConfig.access_token.blank?
-      raise "MERCADO_PAGO_POS_ID no está configurado." if MercadoPagoConfig.pos_id.blank?
+      raise "MERCADO_PAGO_POS_ID no está configurado." if pos_id.blank?
     end
 
     def request(method, path, body: nil, idempotency_key: nil)

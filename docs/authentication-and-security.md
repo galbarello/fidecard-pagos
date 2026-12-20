@@ -69,6 +69,17 @@ Every mutating controller restricts mass assignment via explicit allowlists:
 
 ---
 
+## Multi-Tenancy Isolation (`Store` + `Current.store`)
+
+Fidecard Pagos enforces row-level multi-tenancy via a first-class **`Store`** tenant model:
+- Every `User` belongs to a `Store` (`role: "owner"` or `"cashier"`). Signing up at `/signup` automatically creates a `Store` from `comercio`.
+- `ApplicationController` sets `Current.user` and `Current.store` per request (`ActiveSupport::CurrentAttributes`).
+- Tenant-owned models (`Card`, `Order`, and future `Product` / `StockMovement`) include the `StoreScoped` concern (`belongs_to :store`).
+- All authenticated controllers explicitly scope lookups through `current_store` (`current_store.cards.find(...)`, `current_store.orders.find(...)`), returning `404 Not Found` on any cross-tenant access attempt.
+- Sessionless webhooks (`POST /webhooks/mercado_pago`) resolve orders by `external_reference` / `external_order_id` after verifying the HMAC-SHA256 signature, preserving `order.store_id`.
+
+---
+
 ## Production Hardening Checklist
 
 Before deploying to a live environment:

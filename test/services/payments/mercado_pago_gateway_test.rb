@@ -16,6 +16,7 @@ module Payments
 
     def build_mp_order(overrides = {})
       Order.create!({
+        store: stores(:foo_store),
         payment_provider: "mercado_pago",
         amount: 150.50,
         card_token: "tok_test_123",

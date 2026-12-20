@@ -3,6 +3,7 @@ require "test_helper"
 class OrderTest < ActiveSupport::TestCase
   def valid_order(overrides = {})
     Order.new({
+      store: stores(:foo_store),
       payment_provider: "paypal",
       card_number: "1",
       card_verification: "123",
@@ -58,7 +59,7 @@ class OrderTest < ActiveSupport::TestCase
   end
 
   test "mercado_pago_qr order only requires positive amount and renders SVG QR in mock mode" do
-    order = Order.new(payment_provider: "mercado_pago_qr", amount: 199.90, description: "Cafeteria")
+    order = Order.new(store: stores(:foo_store), payment_provider: "mercado_pago_qr", amount: 199.90, description: "Cafeteria")
     assert order.valid?
     order.save!
     order.purchase
@@ -76,6 +77,7 @@ class OrderTest < ActiveSupport::TestCase
     assert invalid_order.errors[:payer_email].any?
 
     approved = Order.create!(
+      store: stores(:foo_store),
       payment_provider: "mercado_pago",
       amount: 100.50,
       card_token: "MOCK_APPROVED",
@@ -85,6 +87,7 @@ class OrderTest < ActiveSupport::TestCase
     assert_equal "approved", approved.reload.status
 
     rejected = Order.create!(
+      store: stores(:foo_store),
       payment_provider: "mercado_pago",
       amount: 100.50,
       card_token: "MOCK_REJECTED",

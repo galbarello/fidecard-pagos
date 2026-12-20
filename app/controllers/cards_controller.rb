@@ -4,10 +4,10 @@ class CardsController < ApplicationController
   # GET /cards
   # GET /cards.json
   def index
-    @cards = Card.all
+    @cards = current_store.cards.order(created_at: :desc)
 
     respond_to do |format|
-      format.html # index.html.erb
+      format.html
       format.json { render json: @cards }
     end
   end
@@ -15,10 +15,10 @@ class CardsController < ApplicationController
   # GET /cards/1
   # GET /cards/1.json
   def show
-    @card = Card.find(params[:id])
+    @card = current_store.cards.find(params[:id])
 
     respond_to do |format|
-      format.html # show.html.erb
+      format.html
       format.json { render json: @card }
     end
   end
@@ -26,23 +26,23 @@ class CardsController < ApplicationController
   # GET /cards/new
   # GET /cards/new.json
   def new
-    @card = Card.new
+    @card = current_store.cards.new
 
     respond_to do |format|
-      format.html # new.html.erb
+      format.html
       format.json { render json: @card }
     end
   end
 
   # GET /cards/1/edit
   def edit
-    @card = Card.find(params[:id])
+    @card = current_store.cards.find(params[:id])
   end
 
   # POST /cards
   # POST /cards.json
   def create
-    @card = Card.new(card_params)
+    @card = current_store.cards.new(card_params)
 
     respond_to do |format|
       if @card.save
@@ -58,7 +58,7 @@ class CardsController < ApplicationController
   # PATCH/PUT /cards/1
   # PATCH/PUT /cards/1.json
   def update
-    @card = Card.find(params[:id])
+    @card = current_store.cards.find(params[:id])
 
     respond_to do |format|
       if @card.update(card_params)
@@ -74,7 +74,7 @@ class CardsController < ApplicationController
   # DELETE /cards/1
   # DELETE /cards/1.json
   def destroy
-    @card = Card.find(params[:id])
+    @card = current_store.cards.find(params[:id])
     @card.destroy
 
     respond_to do |format|

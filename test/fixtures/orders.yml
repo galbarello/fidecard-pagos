@@ -1,4 +1,6 @@
 one:
+  store: foo_store
+  user: foo
   amount: 100
   ip_address: "127.0.0.1"
   first_name: "Juan"
@@ -9,6 +11,8 @@ one:
   description: "Compra 1"
 
 two:
+  store: bar_store
+  user: bar
   amount: 250
   ip_address: "127.0.0.1"
   first_name: "Maria"

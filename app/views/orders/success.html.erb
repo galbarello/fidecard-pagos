@@ -18,7 +18,7 @@
     <p class="font-bold tracking-wide">Transaccion Aprobada</p>
     <p class="text-xs opacity-80">Imprimiendo...</p>
     <p class="border-y border-dashed border-slate-700/50 py-1.5">
-      Tienda: <%= current_user.comercio %>
+      Tienda: <%= current_store&.name || current_user.comercio %>
     </p>
     <ul class="space-y-1 text-xs sm:text-sm">
       <% @order.transactions.each do |transaction| %>

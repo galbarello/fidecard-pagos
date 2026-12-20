@@ -7,7 +7,7 @@
          class="rounded-2xl border border-sky-200 bg-white p-5 sm:p-6 shadow-xs space-y-5 text-center">
 
   <div class="space-y-1">
-    <p class="text-xs font-semibold uppercase tracking-wider text-sky-600">QR Interoperable · <%= current_user.comercio %></p>
+    <p class="text-xs font-semibold uppercase tracking-wider text-sky-600">QR Interoperable · <%= current_store&.name || current_user.comercio %></p>
     <p class="text-3xl font-extrabold tracking-tight text-slate-900">
       $<%= format("%.2f", @order.amount.to_d) %>
     </p>

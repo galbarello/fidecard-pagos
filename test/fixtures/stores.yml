@@ -1,0 +1,14 @@
+foo_store:
+  name: "Tienda Foo"
+  slug: "tienda-foo"
+  currency: "ARS"
+  locale: "es-AR"
+  active: true
+
+bar_store:
+  name: "Tienda Bar"
+  slug: "tienda-bar"
+  currency: "ARS"
+  locale: "es-AR"
+  mercado_pago_pos_id: "BAR_POS_01"
+  active: true

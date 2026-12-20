@@ -4,13 +4,13 @@ class OrdersController < ApplicationController
   def new
     provider = params[:provider].presence
     provider = MercadoPagoConfig.default_payment_provider unless provider.in?(Order::PAYMENT_PROVIDERS)
-    @order = Order.new(payment_provider: provider)
+    @order = current_store.orders.new(payment_provider: provider)
   end
 
   def create
     if params[:commit] == "Validar"
-      @order = Order.new(order_params.merge(payment_provider: "paypal"))
-      @card = Card.find_by(card_number: @order.card_number)
+      @order = current_store.orders.new(order_params.merge(payment_provider: "paypal"))
+      @card = current_store.cards.find_by(card_number: @order.card_number)
       if @card
         @order.first_name = @card.first_name
         @order.last_name = @card.last_name
@@ -23,7 +23,8 @@ class OrdersController < ApplicationController
       return render :new
     end
 
-    @order = Order.new(order_params)
+    @order = current_store.orders.new(order_params)
+    @order.user = current_user
     @order.ip_address = request.remote_ip
 
     respond_to do |format|
@@ -45,12 +46,12 @@ class OrdersController < ApplicationController
   end
 
   def show
-    @order = Order.find(params[:id])
+    @order = current_store.orders.find(params[:id])
     render_order_outcome(@order, allow_redirect: false)
   end
 
   def status
-    @order = Order.find(params[:id])
+    @order = current_store.orders.find(params[:id])
     @order.refresh_status!
     render json: {
       id: @order.id,
@@ -61,7 +62,7 @@ class OrdersController < ApplicationController
   end
 
   def cancel
-    @order = Order.find(params[:id])
+    @order = current_store.orders.find(params[:id])
     if @order.cancel_qr!
       redirect_to root_path, notice: "Orden QR cancelada."
     else
@@ -74,7 +75,7 @@ class OrdersController < ApplicationController
       return head :forbidden
     end
 
-    @order = Order.find(params[:id])
+    @order = current_store.orders.find(params[:id])
     result = Payments::MercadoPagoMockGateway.new.simulate(@order, outcome: params[:outcome])
     @order.apply_payment_result!(result, action: "mock_simulate")
 
