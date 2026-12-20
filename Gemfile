@@ -37,13 +37,8 @@ gem "bootsnap", require: false
 gem "bcrypt", "~> 3.1.7"
 
 # Payment gateway integrations
-gem "activemerchant"
 gem "mercadopago-sdk", "~> 3.5"
 gem "rqrcode", "~> 2.2"
-# Standard library gems extracted in Ruby 4.0 required by activemerchant
-gem "benchmark"
-gem "cgi"
-gem "ostruct"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]

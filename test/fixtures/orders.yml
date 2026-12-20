@@ -1,23 +1,17 @@
 one:
   store: foo_store
   user: foo
+  payment_provider: "mercado_pago_qr"
+  status: "approved"
   amount: 100
   ip_address: "127.0.0.1"
-  first_name: "Juan"
-  last_name: "Perez"
-  card_type: "visa"
-  card_expires_on: <%= 2.years.from_now.to_date %>
-  finana: 1
   description: "Compra 1"
 
 two:
   store: bar_store
   user: bar
+  payment_provider: "mercado_pago_qr"
+  status: "approved"
   amount: 250
   ip_address: "127.0.0.1"
-  first_name: "Maria"
-  last_name: "Gomez"
-  card_type: "master"
-  card_expires_on: <%= 3.years.from_now.to_date %>
-  finana: 3
   description: "Compra 2"

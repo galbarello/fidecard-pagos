@@ -36,8 +36,8 @@ class StoreTest < ActiveSupport::TestCase
 
   test "StoreScoped automatically assigns Current.store on create" do
     Current.store = stores(:bar_store)
-    card = Card.create!(card_number: "88776655", first_name: "Ana", last_name: "Sol")
-    assert_equal stores(:bar_store), card.store
+    product = Product.create!(name: "Café Molido", price: 3200.00)
+    assert_equal stores(:bar_store), product.store
   ensure
     Current.reset
   end

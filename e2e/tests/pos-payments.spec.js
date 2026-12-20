@@ -2,7 +2,7 @@
 const { test, expect } = require("@playwright/test");
 const { uniqueId, trackErrors, expectNoHorizontalOverflow, signUpMerchant } = require("./helpers");
 
-test.describe("POS Payment Flows (QR Interoperable, Tarjeta MP, Tarjeta Local)", () => {
+test.describe("POS Payment Flows (QR Interoperable & Tarjeta MP)", () => {
   test("Mercado Pago Dynamic QR: keypad input, SVG QR, simulate approval -> LCD receipt", async ({ page }) => {
     const errors = trackErrors(page);
     await signUpMerchant(page);
@@ -83,46 +83,6 @@ test.describe("POS Payment Flows (QR Interoperable, Tarjeta MP, Tarjeta Local)",
     await expect(page).toHaveURL(/\/orders\/\d+$/);
     await expect(page.locator("main")).toContainText("Error en el proceso");
     await expect(page.locator(".lcddisplay")).toContainText("cc_rejected_insufficient_amount");
-
-    expect(errors).toEqual([]);
-  });
-
-  test("Tarjeta Local: Validar Turbo Frame lookup, cuotas chips, and BogusGateway approval", async ({ page }) => {
-    const errors = trackErrors(page);
-    await signUpMerchant(page);
-
-    // Register card "1" (BogusGateway forced approval) or a unique card for Validar lookup
-    const lookupNumber = uniqueId().slice(-8);
-    await page.goto("/cards/new");
-    await page.fill("#card_card_number", lookupNumber);
-    await page.fill("#card_first_name", "Laura");
-    await page.fill("#card_last_name", "Mendez");
-    await page.click('input[type="submit"]');
-    await expect(page).toHaveURL(/\/cards\/\d+$/);
-
-    // Switch to Tarjeta Local tab on /
-    await page.goto("/");
-    await page.getByRole("tab", { name: "Tarjeta Local" }).click();
-
-    // Test Validar Turbo Frame auto-fill
-    await page.fill("#order_card_number", lookupNumber);
-    await page.getByRole("button", { name: "Validar" }).click();
-    await expect(page.locator("#order_first_name")).toHaveValue("Laura");
-    await expect(page.locator("#order_last_name")).toHaveValue("Mendez");
-
-    // Click 12x installments chip and verify live badge
-    await page.getByRole("button", { name: "12x" }).click();
-    await expect(page.locator('[data-range-target="output"]')).toHaveText("12 cuotas");
-
-    // Process approved payment with BogusGateway card "1"
-    await page.fill("#order_card_number", "1");
-    await page.fill("#order_amount", "200");
-    await page.fill("#order_card_verification", "123");
-    await page.click("#btnLogin");
-
-    await expect(page.locator("main")).toContainText("Transacción Aprobada");
-    await expect(page.locator(".lcddisplay")).toContainText("paypal");
-    await expectNoHorizontalOverflow(page);
 
     expect(errors).toEqual([]);
   });

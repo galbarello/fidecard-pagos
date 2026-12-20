@@ -1,14 +1,17 @@
 require "test_helper"
 
 class OrderTransactionTest < ActiveSupport::TestCase
-  test "serializes params hash and records gateway response" do
-    response = ActiveMerchant::Billing::Response.new(
-      true,
-      "Approved",
-      { "code" => "00" },
-      authorization: "AUTH123"
+  test "serializes params hash and records gateway result fields" do
+    tx = orders(:one).transactions.create!(
+      action: "purchase",
+      provider: "mercado_pago",
+      amount: 1000,
+      status: "approved",
+      success: true,
+      authorization: "AUTH123",
+      message: "Approved",
+      params: { "code" => "00" }
     )
-    tx = orders(:one).transactions.create!(action: "purchase", amount: 1000, response: response)
     tx.reload
 
     assert tx.success?

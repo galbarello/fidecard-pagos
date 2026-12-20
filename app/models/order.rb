@@ -3,7 +3,7 @@ require "securerandom"
 class Order < ApplicationRecord
   include StoreScoped
 
-  PAYMENT_PROVIDERS = %w[cash mercado_pago_qr mercado_pago paypal].freeze
+  PAYMENT_PROVIDERS = %w[cash mercado_pago_qr mercado_pago].freeze
   TERMINAL_STATUSES = %w[approved rejected cancelled expired].freeze
   PENDING_STATUSES  = %w[pending created in_process].freeze
 
@@ -14,8 +14,7 @@ class Order < ApplicationRecord
 
   accepts_nested_attributes_for :order_items, allow_destroy: true
 
-  attr_accessor :card_number, :card_verification, :card_token,
-                :payer_identification_type, :payer_identification_number
+  attr_accessor :card_token, :payer_identification_type, :payer_identification_number
 
   before_validation :assign_defaults, on: :create
   before_validation :compute_amount_from_items, on: :create
@@ -23,10 +22,6 @@ class Order < ApplicationRecord
   validates :payment_provider, inclusion: { in: PAYMENT_PROVIDERS }
   validates :amount, presence: true, numericality: { greater_than: 0 }
   validate :validate_cash_received, if: :cash?
-
-  # Legacy ActiveMerchant / PayPal validations
-  validates :card_number, presence: true, if: :paypal?
-  validates :card_verification, presence: true, length: { in: 3..4 }, if: :paypal?
 
   # Mercado Pago Card Payment Brick validations (PCI-safe token, never raw PAN/CVV)
   validates :card_token, presence: true, on: :create, if: :mercado_pago_card?
@@ -36,10 +31,6 @@ class Order < ApplicationRecord
 
   def cash?
     payment_provider == "cash"
-  end
-
-  def paypal?
-    payment_provider == "paypal"
   end
 
   def mercado_pago_card?
@@ -174,36 +165,10 @@ class Order < ApplicationRecord
     )
   end
 
-  def purchase_options
-    {
-      ip: ip_address,
-      billing_address: {
-        name: [ first_name, last_name ].compact.join(" ").presence || "Ryan Bates",
-        address1: "123 Main St.",
-        city: "New York",
-        state: "NY",
-        country: "US",
-        zip: "10001"
-      }
-    }
-  end
-
-  def credit_card
-    @credit_card ||= ActiveMerchant::Billing::CreditCard.new(
-      brand: card_type,
-      number: card_number,
-      verification_value: card_verification,
-      month: card_expires_on&.month,
-      year: card_expires_on&.year,
-      first_name: first_name,
-      last_name: last_name
-    )
-  end
-
   private
 
   def assign_defaults
-    self.payment_provider = "paypal" if payment_provider.blank?
+    self.payment_provider = "mercado_pago_qr" if payment_provider.blank?
     self.status = "pending" if status.blank?
     self.external_reference ||= SecureRandom.uuid
   end
