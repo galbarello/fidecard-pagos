@@ -60,62 +60,38 @@ RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:clobber
 | `MERCADO_PAGO_WEBHOOK_SECRET` | Dev / Prod | For real webhooks | HMAC-SHA256 webhook signature secret from Mercado Pago Developers |
 | `MERCADO_PAGO_LOCALE` | All | No (default: `es-AR`) | Mercado Pago Brick locale (`es-AR`, `es-UY`, `es-CL`, `es-MX`, `pt-BR`) |
 | `MERCADO_PAGO_NOTIFICATION_URL` | Prod | Optional | Public HTTPS URL for Mercado Pago webhook delivery |
-| `DEFAULT_PAYMENT_PROVIDER` | All | No (auto-detected) | Default POS tab (`mercado_pago_qr`, `mercado_pago`, or `paypal`) |
-| `paypal_login` | Dev / Prod | Optional (has sandbox default) | ActiveMerchant PayPal API username |
-| `paypal_pass` | Dev / Prod | Optional (has sandbox default) | ActiveMerchant PayPal API password |
-| `paypal_signature` | Dev / Prod | Optional (has sandbox default) | ActiveMerchant PayPal API signature |
+| `DEFAULT_PAYMENT_PROVIDER` | All | No (auto-detected) | Default POS tab (`mercado_pago_qr`, `transfer`, `express_wallet`, or `mercado_pago`) |
 
 See `.env.example` for a ready-to-copy environment template.
 
 ---
 
-## Test Suite
+## Local CI & Test Suite
 
-The test suite uses **Minitest**, **Rails Fixtures**, **Mocha**, and ActiveMerchant's **`BogusGateway`** (automatically enabled when `Rails.env.test?`).
+The application ships with a local Rails 8.1 CI runner (`bin/ci` configured in `config/ci.rb`) that runs:
+1. **Zeitwerk eager load** (`bin/rails zeitwerk:check`)
+2. **RuboCop Omakase** (`bundle exec rubocop`)
+3. **Bundler-Audit** (`bundle exec bundle-audit check`)
+4. **Brakeman** (`bundle exec brakeman --no-pager -q -x Ruby2Shell`)
+5. **Minitest** (`bin/rails test` — unit, model, controller, webhook, and multi-tenancy tests)
+6. **Playwright E2E** (`bin/e2e` — across `iphone-safari` iPhone 15 WebKit, `android-chrome` Pixel 7 Chromium, and `desktop-chrome`)
 
 ### Running Tests
 
 ```bash
-# Run the full test suite
+# Run full local CI (lint, security scans, Minitest, and 3-device Playwright E2E)
+bin/ci
+
+# Run Minitest suite only (offline)
 bin/rails test
 
-# Run only model tests
-bin/rails test test/models
-
-# Run only controller integration tests
-bin/rails test test/controllers
-
-# Run a single test file
-bin/rails test test/controllers/orders_controller_test.rb
-```
-
-### Test Structure
-
-```text
-test/
-├── test_helper.rb                         # Configures fixtures, Mocha, and sign_in_as helper
-├── fixtures/
-│   ├── users.yml                          # Pre-hashed BCrypt users ("foo", "bar", password: "secret")
-│   ├── cards.yml                          # Test cards ("1" and "2") matching BogusGateway numbers
-│   ├── orders.yml                         # Sample orders
-│   └── order_transactions.yml             # Sample approved and failed transactions
-├── models/
-│   ├── card_test.rb                       # Card creation and lookup
-│   ├── order_test.rb                      # Validations, price_in_cents, BogusGateway approval & decline
-│   ├── order_transaction_test.rb          # Gateway response unpacking & YAML params serialization
-│   └── user_test.rb                       # Spanish-localized validations, BCrypt hashing, authentication
-├── controllers/
-│   ├── cards_controller_test.rb           # Auth guard + full CRUD integration tests
-│   ├── orders_controller_test.rb          # Auth guard, Validar lookup, invalid order, success & failure receipts
-│   ├── sessions_controller_test.rb        # Login success/failure and logout
-│   └── users_controller_test.rb           # Signup and authenticated profile edit/update
-└── helpers/
-    └── cards_helper_test.rb               # View helper test suite
+# Run Playwright E2E suite only (requires Docker Compose running on http://localhost:3000)
+bin/e2e
 ```
 
 ### Integration Test Helper
 
-`ActionDispatch::IntegrationTest` defines `sign_in_as(user, password: "secret")` in `test/test_helper.rb`, which posts to `/sessions` to establish a real authenticated cookie session for controller tests.
+`ActionDispatch::IntegrationTest` defines `sign_in_as(user, password: "secret")` in `test/test_helper.rb`, and `ActiveSupport::TestCase` clears `Rails.cache` and resets `Current` between tests so rate-limit and tenant state never leak across runs.
 
 ---
 

@@ -71,13 +71,15 @@ Static assets live under `app/assets/` and `app/javascript/`, compiled without N
   - `@hotwired/turbo-rails` (SPA-like transitions, Turbo confirm dialogs) and `@hotwired/stimulus`.
   - `barcode_scanner_controller.js` — Live rear-camera EAN barcode scanner using native `BarcodeDetector` on Android Chrome with `@zxing/browser` fallback on iOS Safari (supports both form-fill mode and cashier `event` mode).
   - `photo_capture_controller.js` — Client-side rear-camera photo capture & JPEG compression before Active Storage upload.
-  - `cart_controller.js` — Mobile Cashier live cart, scan-to-cart lookup, low/zero-stock warning banner, Cash *vuelto* calculator, and QR checkout submission.
+  - `cart_controller.js` — Mobile Cashier live cart (built with safe DOM APIs), scan-to-cart lookup, low/zero-stock warning banner, Cash *vuelto* calculator, Transferencia, QR, and Apple/Google Pay checkout submission.
+  - `clipboard_controller.js` — One-tap clipboard copy for Transferencia Alias/CVU and `/pay/:token` payment links.
   - `keypad_controller.js` — Optional touch-friendly POS numeric keypad drawer (mobile devices default to native `inputmode="decimal"` / `"numeric"` keyboards).
-  - `mercado_pago_controller.js` & `order_status_controller.js` — Card Payment Brick tokenization and live QR status polling.
+  - `mercado_pago_controller.js` & `order_status_controller.js` — Card Payment Brick tokenization and live QR/wallet status polling.
   - `payment_tabs_controller.js`, `range_controller.js`, and `flash_controller.js` — Payment tabs, installments slider, and dismissible flash banners.
 - **Navigation & Responsive Layout:**
-  - Desktop (`>= 640px`): two-row dark header with brand/title + `Perfil`/`Salir` on row 1 and store tabs (`Caja`, `Cobrar`, `Productos`, `Stock`, `Ventas`, `Tarjetas`) on row 2.
-  - Mobile (`< 640px`): fixed thumb-friendly bottom tab bar (`Caja`, `Productos`, `Stock`, `Ventas`, `Cobrar`) with `safe-bottom` inset support and a compact `Tarjetas` link in the store sub-bar.
+  - Desktop (`>= 640px`): two-row dark header with brand/title + `Perfil`/`Salir` on row 1 and store tabs (`Caja`, `Cobrar`, `Productos`, `Stock`, `Ventas`) on row 2.
+  - Mobile (`< 640px`): fixed thumb-friendly bottom tab bar (`Caja`, `Productos`, `Stock`, `Ventas`, `Cobrar`) with `safe-bottom` inset support.
+  - Customer checkout (`/pay/:token`): minimal unauthenticated `public_checkout.html.erb` layout.
 - **PWA (`app/views/pwa/` & `public/icon.{svg,png}`):**
   - `GET /manifest` and `GET /service-worker` enable fullscreen home-screen installation on iOS, Android, and POS tablets while keeping all payment POST requests network-only.
 - **Images (`app/assets/images/`):**

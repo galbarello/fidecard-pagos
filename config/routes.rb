@@ -29,6 +29,7 @@ Rails.application.routes.draw do
       get :status
       post :cancel
       post :simulate
+      post :confirm_transfer
     end
   end
 

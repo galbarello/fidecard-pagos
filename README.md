@@ -1,6 +1,6 @@
 # Fidecard Pagos
 
-**Fidecard Pagos** is a Spanish-localized, multi-tenant mobile store POS, inventory, and electronic payment terminal web application built with **Ruby on Rails 8.1** and **Ruby 4.0**. A merchant (*comercio*) can run an entire shop from a cellphone: capture product photos and EAN barcodes with the camera, ring up carts in **Caja** (Cash with live *vuelto* or Mercado Pago Interoperable QR / Card), track atomic stock movements, review the **Daily Register (`/sales`)**, and display LCD-style transaction receipts.
+**Fidecard Pagos** is a Spanish-localized, multi-tenant mobile store POS, inventory, and electronic payment terminal web application built with **Ruby on Rails 8.1** and **Ruby 4.0**. A merchant (*comercio*) in Argentina can run an entire shop from a cellphone: capture product photos and EAN barcodes with the camera, ring up carts in **Caja** (**Cash** with live *vuelto*, **Mercado Pago Interoperable QR** for MODO/Ualá/MP/Banks, **Transferencia** via Alias/CVU with WhatsApp share, **Mercado Pago Card Brick**, or **Apple / Google Pay** checkout link), track atomic stock movements, review the **Daily Register (`/sales`)**, and display LCD-style transaction receipts — with zero raw card storage.
 
 ---
 
@@ -74,6 +74,8 @@ erDiagram
         string name
         string slug
         string currency
+        string transfer_alias
+        string transfer_cvu
     }
 
     USERS {
@@ -83,6 +85,7 @@ erDiagram
         string email
         string comercio
         string nombre
+        string role
     }
 
     PRODUCTS {
@@ -96,15 +99,6 @@ erDiagram
         boolean active
     }
 
-    CARDS {
-        integer id PK
-        integer store_id FK
-        string card_number
-        string first_name
-        string last_name
-        date card_expires_on
-    }
-
     ORDERS {
         integer id PK
         integer store_id FK
@@ -115,6 +109,8 @@ erDiagram
         decimal cash_received
         decimal cash_change
         datetime stock_deducted_at
+        string public_token
+        datetime expires_at
         string external_reference
     }
 
@@ -154,7 +150,6 @@ erDiagram
 
     STORES ||--o{ USERS : "has_many"
     STORES ||--o{ PRODUCTS : "has_many"
-    STORES ||--o{ CARDS : "has_many"
     STORES ||--o{ ORDERS : "has_many"
     STORES ||--o{ STOCK_MOVEMENTS : "has_many"
     ORDERS ||--o{ ORDER_ITEMS : "has_many"
@@ -168,16 +163,17 @@ erDiagram
 
 ## Key Features
 
-- **Multi-Tenant Store Isolation (`Store` & `StoreScoped`):** Every merchant account belongs to a `Store`, automatically isolating products, stock movements, orders, and cards via `Current.store`.
-- **Camera Product Catalog (`/products`):** Add and edit store products on a phone with rear-camera photo capture (client-side compression + Active Storage) and live EAN barcode scanning (`BarcodeDetector` on Android Chrome + `@zxing/browser` fallback on iOS Safari).
-- **Mobile Cashier (`/cashier`):** Scan EAN barcodes or tap product tiles into a live cart, see low/zero-stock warnings without blocking sales, calculate Cash *vuelto* with quick bill buttons, or charge via **Mercado Pago Interoperable Dynamic QR**.
+- **Multi-Tenant Store Isolation (`Store` & `StoreScoped`):** Every merchant account belongs to a `Store`, isolating products, stock movements, and orders via `current_store`.
+- **Camera Product Catalog (`/products`):** Add and edit store products on a phone with rear-camera photo capture (client-side compression + Active Storage) and live EAN barcode scanning (`BarcodeDetector` on Android Chrome + `@zxing/browser` fallback on iOS Safari), with mobile-friendly pagination.
+- **Mobile Cashier (`/cashier`):** Scan EAN barcodes or tap product tiles into a live cart (built with safe DOM APIs), see low/zero-stock warnings without blocking sales, and charge via **Efectivo** (*vuelto* calculator), **QR Interoperable**, **Transferencia (Alias / CVU)**, or **Apple / Google Pay** checkout link.
+- **Bank & Wallet Transferencias (`transfer`):** Configure your store's Alias, CVU/CBU, and account holder name in **Perfil** (`/user/edit`), share payment details via one-tap copy or **WhatsApp**, and confirm accreditation to issue the LCD receipt and deduct stock once.
+- **Mercado Pago Dynamic QR (Interoperable) & Card Payment Brick:** Generate BCRA Transferencias 3.0 EMVCo QR codes compatible with Mercado Pago, MODO, Ualá, Personal Pay, Naranja X, and bank apps (via Orders API `/v1/orders`), or accept tokenized cards via Mercado Pago Card Payment Brick (`/v1/payments`) with HMAC-SHA256 verified webhooks. Zero raw card storage.
+- **Apple Pay & Google Pay Checkout Link (`/pay/:token`):** Generate a customer-scanned QR and WhatsApp payment link with offline mock simulator (live Stripe integration tracked in [RFC-001](docs/rfcs/001-international-apple-google-pay-stripe.md) for international expansion).
 - **Atomic Stock Ledger (`/stock`):** Idempotent stock deduction upon order approval (`Order#deduct_stock_once!`), manual restock/adjustment by product or EAN, low-stock alerts, and full `StockMovement` audit history.
-- **Daily Register (`/sales`):** Date-filterable summary of daily approved revenue, order count, units sold, payment-method breakdown (`Efectivo`, `QR Interoperable`, `Tarjeta MP`, `Tarjeta Local`), and direct links to itemized LCD receipts.
+- **Daily Register (`/sales`):** Date-filterable summary of daily approved revenue, order count, units sold, payment-method breakdown (`Efectivo`, `Transferencia`, `QR Interoperable`, `Tarjeta MP`, `Apple Pay`, `Google Pay`), and direct links to itemized LCD receipts.
 - **Mobile-First PWA Navigation:** Thumb-friendly fixed bottom tab bar (`Caja`, `Productos`, `Stock`, `Ventas`, `Cobrar`) on phones with `safe-bottom` support and desktop top navigation on wider screens.
-- **Mercado Pago Dynamic QR (Interoperable) & Card Payment Brick:** Generate on-screen EMVCo QR codes compatible with Mercado Pago, MODO, Ualá, and bank apps (via Orders API `/v1/orders`), or accept tokenized cards via Mercado Pago Card Payment Brick (`/v1/payments`) with HMAC-SHA256 verified webhooks.
-- **Offline Mocking Infrastructure (`MERCADO_PAGO_MOCK=true`):** Develop, demo, and test all QR and card flows with zero network calls and zero transaction fees (built-in QR payment simulator & deterministic mock card tokens).
-- **Card Registry & Legacy POS (`/cards`, `/`):** Manage registered cards (`Validar` auto-fill) and legacy ActiveMerchant card flows.
-- **Production-Ready Container Deployment & Local CI:** Multi-stage `Dockerfile`, `Thruster`, `Docker Compose`, `Kamal`, and `bin/ci` (Zeitwerk + Minitest + Playwright E2E across iPhone 15 WebKit, Android Pixel 7, and Desktop Chrome).
+- **Offline Mocking Infrastructure (`MERCADO_PAGO_MOCK=true`):** Develop, demo, and test all QR, Card Brick, and Wallet flows with zero network calls and zero transaction fees.
+- **Production-Ready Container Deployment, Backups & Local CI:** Multi-stage `Dockerfile`, `Thruster`, `Docker Compose`, `Kamal`, `bin/backup-db` online SQLite backups, Rails 8 `rate_limit`, and local `bin/ci` (Zeitwerk + RuboCop + Bundler-Audit + Brakeman + Minitest + Playwright E2E across iPhone 15 WebKit, Android Pixel 7, and Desktop Chrome).
 
 ---
 

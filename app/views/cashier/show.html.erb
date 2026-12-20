@@ -103,7 +103,7 @@
       <div data-cart-target="hiddenFields"></div>
 
       <!-- Checkout Payment Method Selector -->
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <button type="button"
                 data-cart-target="providerBtn"
                 data-provider="cash"
@@ -117,6 +117,13 @@
                 data-action="cart#selectProvider"
                 class="min-h-[46px] cursor-pointer rounded-xl border px-2 py-2 text-xs sm:text-sm font-semibold transition">
           QR Interoperable
+        </button>
+        <button type="button"
+                data-cart-target="providerBtn"
+                data-provider="transfer"
+                data-action="cart#selectProvider"
+                class="min-h-[46px] cursor-pointer rounded-xl border px-2 py-2 text-xs sm:text-sm font-semibold transition">
+          Transferencia
         </button>
         <button type="button"
                 data-cart-target="providerBtn"

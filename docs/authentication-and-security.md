@@ -48,24 +48,25 @@ Included in `ApplicationController` so every controller and view shares these he
 
 ## Security Controls
 
-### Password Storage
+### Password Storage & Session Hardening
 - Passwords are hashed using `BCrypt::Engine.hash_secret(pass, password_salt)` with a unique `BCrypt::Engine.generate_salt` per user.
-- `User.authenticate(login, pass)` accepts either `username` or `email`.
+- `User.authenticate(login, pass)` accepts either `username` or `email` and uses `ActiveSupport::SecurityUtils.secure_compare` for constant-time digest verification.
+- `SessionsController#create` and `#destroy` call `reset_session` to prevent session fixation; `store_target_location` stores relative `request.fullpath` only and validates `safe_return_path` (single leading `/`, rejecting `//`).
+- Rails 8 native `rate_limit` protects `SessionsController#create`, `UsersController#create`, `Public::CheckoutsController#confirm`, and `Webhooks::MercadoPagoController#create`.
 
-### Sensitive Card Data Handling
-- `Order#card_number` and `Order#card_verification` are Ruby `attr_accessor` virtual attributes — they are **never stored** in the `orders` database table.
-- `config/initializers/filter_parameter_logging.rb` filters `:card_number`, `:card_verification`, `:passw`, `:email`, `:secret`, `:token`, `:_key`, `:crypt`, `:salt`, `:certificate`, `:otp`, `:ssn`, `:cvv`, and `:cvc` from all Rails logs.
+### Zero Card Storage (PCI-Safe)
+- Fidecard Pagos **never stores credit or debit card numbers (PAN) or CVVs**. The legacy 2011 `cards` table and `ActiveMerchant`/`PayPal` flow were completely removed.
+- **Mercado Pago Card Payment Brick** tokenizes cards directly in the browser; only a one-time `card_token` reaches Rails.
+- `config/initializers/filter_parameter_logging.rb` filters `:card_token`, `:passw`, `:email`, `:secret`, `:token`, `:_key`, `:crypt`, `:salt`, `:certificate`, `:otp`, `:ssn`, `:cvv`, and `:cvc` from all Rails logs.
 
-### Strong Parameters
-Every mutating controller restricts mass assignment via explicit allowlists:
-- `CardsController#card_params`: `:card_number`, `:first_name`, `:last_name`, `:card_expires_on`.
-- `OrdersController#order_params`: `:card_number`, `:first_name`, `:last_name`, `:amount`, `:card_type`, `:finana`, `:card_verification`, `:card_expires_on`, `:description`.
-- `UsersController#user_params`: `:comercio`, `:nombre`, `:username`, `:email`, `:password`, `:password_confirmation`.
+### Server-Side Catalog Pricing & Strong Parameters
+- Every mutating controller restricts mass assignment via explicit allowlists (`OrdersController#order_params`, `ProductsController#product_params`, `UsersController#user_params`, `UsersController#store_transfer_params`).
+- `OrdersController#sanitized_order_params` validates submitted `product_id`s against `current_store.products`, and `OrderItem` + `Order#compute_amount_from_items` authoritatively snapshot `unit_price`, `product_name`, and `ean` from the store's catalog `Product` server-side so client price tampering is impossible.
 
 ### Session, CSRF, and CSP
-- Cookie store configured in `config/initializers/session_store.rb` (`key: "_jqueryblog_session"`), encrypted and signed using Rails `SECRET_KEY_BASE`.
+- Cookie store configured in `config/initializers/session_store.rb`, encrypted and signed using Rails `SECRET_KEY_BASE`.
 - `ApplicationController` enforces `protect_from_forgery with: :exception`.
-- `app/views/layouts/application.html.erb` emits `<%= csrf_meta_tags %>` and `<%= csp_meta_tag %>`.
+- `app/views/layouts/application.html.erb` and `public_checkout.html.erb` emit `<%= csrf_meta_tags %>` and `<%= csp_meta_tag %>`.
 
 ---
 
@@ -74,9 +75,9 @@ Every mutating controller restricts mass assignment via explicit allowlists:
 Fidecard Pagos enforces row-level multi-tenancy via a first-class **`Store`** tenant model:
 - Every `User` belongs to a `Store` (`role: "owner"` or `"cashier"`). Signing up at `/signup` automatically creates a `Store` from `comercio`.
 - `ApplicationController` sets `Current.user` and `Current.store` per request (`ActiveSupport::CurrentAttributes`).
-- Tenant-owned models (`Card`, `Order`, and future `Product` / `StockMovement`) include the `StoreScoped` concern (`belongs_to :store`).
-- All authenticated controllers explicitly scope lookups through `current_store` (`current_store.cards.find(...)`, `current_store.orders.find(...)`), returning `404 Not Found` on any cross-tenant access attempt.
-- Sessionless webhooks (`POST /webhooks/mercado_pago`) resolve orders by `external_reference` / `external_order_id` after verifying the HMAC-SHA256 signature, preserving `order.store_id`.
+- Tenant-owned models (`Product`, `Order`, `StockMovement`) include the `StoreScoped` concern (`belongs_to :store`).
+- All authenticated controllers explicitly scope lookups through `current_store` (`current_store.products.find(...)`, `current_store.orders.find(...)`), returning `404 Not Found` on any cross-tenant access attempt.
+- Sessionless webhooks (`POST /webhooks/mercado_pago`) resolve orders by `external_reference` / `external_order_id` after verifying the HMAC-SHA256 signature, and public customer checkout (`/pay/:token`) resolves a single unexpired order by its unguessable `public_token`.
 
 ---
 
@@ -84,5 +85,6 @@ Fidecard Pagos enforces row-level multi-tenancy via a first-class **`Store`** te
 
 Before deploying to a live environment:
 1. Set a cryptographically random `SECRET_KEY_BASE` environment variable (generate with `bin/rails secret`).
-2. Supply production `paypal_login`, `paypal_pass`, and `paypal_signature` environment variables and switch `ActiveMerchant::Billing::Base.mode` out of `:test` when ready for live billing.
+2. Configure production Mercado Pago credentials (`MERCADO_PAGO_ACCESS_TOKEN`, `MERCADO_PAGO_PUBLIC_KEY`, `MERCADO_PAGO_POS_ID`, `MERCADO_PAGO_WEBHOOK_SECRET`) and set `MERCADO_PAGO_MOCK=false`.
 3. Terminate TLS at a reverse proxy (or enable Kamal's `proxy.ssl: true`) and enable `config.assume_ssl = true` and `config.force_ssl = true` in `config/environments/production.rb`.
+4. Schedule daily online SQLite backups using `bin/backup-db` (see `DEPLOYMENT.md`).

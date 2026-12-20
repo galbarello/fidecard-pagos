@@ -1,0 +1,98 @@
+<% title "Cobro por Transferencia" %>
+<% store = current_store %>
+<% store_name = store&.name || current_user.comercio %>
+<% transfer_alias = store&.transfer_alias.presence %>
+<% transfer_cvu = store&.transfer_cvu.presence %>
+<% transfer_holder = store&.transfer_holder_name.presence || current_user.nombre %>
+<% copy_text = transfer_alias || transfer_cvu || store_name %>
+<% share_parts = ["Hola! Te paso los datos para transferir $#{format('%.2f', @order.amount.to_d)} a #{store_name}:"] %>
+<% share_parts << "Alias: #{transfer_alias}" if transfer_alias %>
+<% share_parts << "CVU/CBU: #{transfer_cvu}" if transfer_cvu %>
+<% share_parts << "Titular: #{transfer_holder}" if transfer_holder %>
+<% whatsapp_url = "https://wa.me/?text=#{ERB::Util.url_encode(share_parts.join("\n"))}" %>
+
+<%= turbo_frame_tag "pos_terminal" do %>
+<section data-controller="clipboard"
+         data-clipboard-text-value="<%= copy_text %>"
+         class="rounded-2xl border border-teal-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+
+  <div class="text-center space-y-1">
+    <p class="text-xs font-semibold uppercase tracking-wider text-teal-700">Transferencia Bancaria / Billetera · <%= store_name %></p>
+    <p class="text-3xl font-extrabold tracking-tight text-slate-900">
+      $<%= format("%.2f", @order.amount.to_d) %>
+    </p>
+    <% if @order.description.present? %>
+      <p class="text-sm text-slate-500"><%= @order.description %></p>
+    <% end %>
+  </div>
+
+  <!-- Store Alias / CVU Card -->
+  <div class="rounded-xl border border-teal-200 bg-teal-50/70 p-4 space-y-2 text-sm">
+    <% if transfer_alias || transfer_cvu %>
+      <% if transfer_alias %>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase text-teal-800">Alias</span>
+          <span data-testid="transfer-alias" class="font-mono text-base font-bold text-slate-900"><%= transfer_alias %></span>
+        </div>
+      <% end %>
+      <% if transfer_cvu %>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase text-teal-800">CVU / CBU</span>
+          <span data-testid="transfer-cvu" class="font-mono text-xs sm:text-sm font-semibold text-slate-900 break-all"><%= transfer_cvu %></span>
+        </div>
+      <% end %>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase text-teal-800">Titular</span>
+        <span class="text-sm font-medium text-slate-800"><%= transfer_holder %></span>
+      </div>
+    <% else %>
+      <p class="text-xs font-medium text-teal-900">
+        Todavía no cargaste tu Alias o CVU/CBU. Podés configurarlo en
+        <%= link_to "Perfil", edit_current_user_path, data: { turbo_frame: "_top" }, class: "font-bold underline" %>
+        para compartirlo en un toque.
+      </p>
+    <% end %>
+  </div>
+
+  <!-- Share Actions -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <a href="<%= whatsapp_url %>"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-emerald-700 transition">
+      Compartir por WhatsApp
+    </a>
+
+    <button type="button"
+            data-action="clipboard#copy"
+            data-clipboard-target="button"
+            class="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 transition">
+      Copiar Alias / CVU
+    </button>
+  </div>
+
+  <!-- Merchant Confirmation Form -->
+  <%= form_with url: confirm_transfer_order_path(@order), method: :post, local: true, html: { class: "space-y-3 border-t border-slate-100 pt-4", data: { turbo_frame: "_top" } } do %>
+    <div>
+      <label for="transfer_reference" class="block text-xs font-semibold text-slate-700 mb-1">
+        N° de comprobante / referencia (opcional)
+      </label>
+      <input id="transfer_reference"
+             type="text"
+             name="reference"
+             placeholder="Ej: MP-994821 o últimos 4 dígitos"
+             class="w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:outline-none">
+    </div>
+
+    <button type="submit"
+            class="w-full min-h-[54px] cursor-pointer rounded-xl bg-teal-600 px-4 py-3 text-base font-bold text-white shadow-sm hover:bg-teal-700 transition">
+      Confirmar transferencia recibida
+    </button>
+  <% end %>
+
+  <%= button_to "Cancelar cobro", cancel_order_path(@order),
+        method: :post,
+        form: { data: { turbo_frame: "_top", turbo_confirm: "¿Cancelar este cobro por transferencia?" } },
+        class: "w-full min-h-[48px] cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 transition" %>
+</section>
+<% end %>

@@ -1,79 +1,58 @@
 # Routes & Controllers
 
-All HTTP routes are defined in `config/routes.rb`.
+All HTTP routes are defined in `config/routes.rb`. All authenticated endpoints enforce row-level multi-tenancy via `current_store`.
 
 ---
 
 ## Endpoint Reference
 
-### Application & Health
+### Application, Health & PWA
 
 | Method | Path | Controller#Action | Named Route | Auth Required | Description |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | `/` | `orders#new` | `root` | Yes | POS payment entry form |
+| `GET` | `/` | `orders#new` | `root` | Yes | Quick-charge POS terminal (QR Interoperable, Transferencia, Apple/Google Pay, Tarjeta MP) |
 | `GET` | `/up` | `rails/health#show` | `rails_health_check` | No | Liveness health check (`200 OK`) |
+| `GET` | `/manifest` | `rails/pwa#manifest` | `pwa_manifest` | No | Web App Manifest (`application/json`) |
+| `GET` | `/service-worker` | `rails/pwa#service_worker` | `pwa_service_worker` | No | PWA service worker (`text/javascript`) |
 
-### Authentication (`SessionsController`)
+### Authentication & Merchant Accounts (`SessionsController`, `UsersController`)
 
 | Method | Path | Controller#Action | Named Route | Auth Required | Description |
 | --- | --- | --- | --- | --- | --- |
 | `GET` | `/login` | `sessions#new` | `login` | No | Login form |
-| `GET` | `/sessions/new` | `sessions#new` | `new_session` | No | Login form (RESTful alias) |
-| `POST` | `/sessions` | `sessions#create` | `sessions` | No | Authenticates `params[:login]` + `params[:password]`; redirects to stored target or `/` (`422` on failure) |
-| `GET` / `DELETE` | `/logout` | `sessions#destroy` | `logout` | No | Clears `session[:user_id]` and redirects to `/` |
-| `DELETE` | `/sessions/:id` | `sessions#destroy` | `session` | No | RESTful logout alias |
-
-### Merchant Accounts (`UsersController`)
-
-| Method | Path | Controller#Action | Named Route | Auth Required | Description |
-| --- | --- | --- | --- | --- | --- |
-| `GET` | `/signup` | `users#new` | `signup` | No | Merchant registration form |
-| `GET` | `/users/new` | `users#new` | `new_user` | No | Registration form alias |
-| `POST` | `/users` | `users#create` | `users` | No | Creates user, signs them in, redirects to `/` (`422` on validation error) |
-| `GET` | `/user/edit` | `users#edit` | `edit_current_user` | Yes | Edits `current_user` profile |
-| `GET` | `/users/:id/edit` | `users#edit` | `edit_user` | Yes | Edits `current_user` profile |
-| `PATCH` / `PUT` | `/users/:id` | `users#update` | `user` | Yes | Updates `current_user` profile and redirects to `/` (`422` on validation error) |
+| `POST` | `/sessions` | `sessions#create` | `sessions` | No (Rate-limited) | Authenticates `login` + `password` with `reset_session` & timing-safe comparison |
+| `GET` / `DELETE` | `/logout` | `sessions#destroy` | `logout` | No | Resets session and redirects to `/` |
+| `GET` | `/signup` | `users#new` | `signup` | No | Merchant registration form (auto-creates `Store`) |
+| `POST` | `/users` | `users#create` | `users` | No (Rate-limited) | Creates user & store, signs in |
+| `GET` | `/user/edit` | `users#edit` | `edit_current_user` | Yes | Edits `current_user` profile & store Alias/CVU transfer details |
+| `PATCH` / `PUT` | `/users/:id` | `users#update` | `user` | Yes | Updates `current_user` & store transfer settings |
 
 ### Payment Processing (`OrdersController`)
 
 | Method | Path | Controller#Action | Named Route | Auth Required | Description |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | `/orders/new` | `orders#new` | `new_order` | Yes | Renders new payment order form |
-| `POST` | `/orders` | `orders#create` | `orders` | Yes | If `commit == "Validar"`, looks up card and re-renders `new`; otherwise validates, saves, executes `Order#purchase`, and renders `success` or `failure` (`422` if invalid) |
-
-| `GET` | `/orders/:id` | `orders#show` | `order` | Yes | Displays QR code, pending slip, or final LCD receipt based on order status |
+| `GET` | `/orders/new` | `orders#new` | `new_order` | Yes | Renders quick-charge POS form |
+| `POST` | `/orders` | `orders#create` | `orders` | Yes | Creates order (with server-authoritative catalog pricing on `order_items`), executes `Order#purchase`, redirects to `/orders/:id` |
+| `GET` | `/orders/:id` | `orders#show` | `order` | Yes | Displays QR code, Transferencia Alias/CVU screen, Express Wallet QR/WhatsApp screen, pending slip, or LCD receipt |
 | `GET` | `/orders/:id/status` | `orders#status` | `status_order` | Yes | Refreshes & returns JSON order status for live POS polling |
-| `POST` | `/orders/:id/cancel` | `orders#cancel` | `cancel_order` | Yes | Cancels an active Dynamic QR order |
+| `POST` | `/orders/:id/cancel` | `orders#cancel` | `cancel_order` | Yes | Cancels an active Dynamic QR, Transferencia, or Express Wallet order |
+| `POST` | `/orders/:id/confirm_transfer` | `orders#confirm_transfer` | `confirm_transfer_order` | Yes | Confirms receipt of a bank/wallet transfer, approving the order and deducting stock once |
 | `POST` | `/orders/:id/simulate` | `orders#simulate` | `simulate_order` | Yes | Simulates QR/pending outcome (enabled only in `MERCADO_PAGO_MOCK` mode; `403` otherwise) |
 
-### Webhooks (`Webhooks::MercadoPagoController`)
+### Public Customer Checkout & Webhooks (`Public::CheckoutsController`, `Webhooks::MercadoPagoController`)
 
 | Method | Path | Controller#Action | Named Route | Auth Required | Description |
 | --- | --- | --- | --- | --- | --- |
-| `POST` | `/webhooks/mercado_pago` | `webhooks/mercado_pago#create` | `webhooks_mercado_pago` | HMAC-SHA256 | Reconciles `payment` and `order` notifications after verifying `X-Signature` (`401` if invalid) |
-
-### Card Registry (`CardsController`)
-
-Supports both **HTML** and **JSON** (`.json` or `Accept: application/json`) responses. All records are scoped to `Current.store`.
-
-| Method | Path | Controller#Action | Named Route | Auth Required | Description |
-| --- | --- | --- | --- | --- | --- |
-| `GET` | `/cards` | `cards#index` | `cards` | Yes | Lists all registered cards for the current store |
-| `GET` | `/cards/new` | `cards#new` | `new_card` | Yes | New card form |
-| `POST` | `/cards` | `cards#create` | `cards` | Yes | Creates a card (`302` HTML / `201 Created` JSON; `422` on error) |
-| `GET` | `/cards/:id` | `cards#show` | `card` | Yes | Shows a single card |
-| `GET` | `/cards/:id/edit` | `cards#edit` | `edit_card` | Yes | Edit card form |
-| `PATCH` / `PUT` | `/cards/:id` | `cards#update` | `card` | Yes | Updates a card (`302` HTML / `200 OK` JSON; `422` on error) |
-| `DELETE` | `/cards/:id` | `cards#destroy` | `card` | Yes | Deletes a card (`302` HTML / `200 OK` JSON) |
+| `GET` | `/pay/:token` | `public/checkouts#show` | `public_checkout` | No | Unauthenticated customer checkout page (Apple Pay / Google Pay) scoped to a single unexpired order |
+| `POST` | `/pay/:token/confirm` | `public/checkouts#confirm` | `confirm_public_checkout` | No (Rate-limited) | Confirms customer wallet payment (offline mock simulator; live Stripe tracked in RFC-001) |
+| `POST` | `/webhooks/mercado_pago` | `webhooks/mercado_pago#create` | `webhooks_mercado_pago` | HMAC-SHA256 (Rate-limited) | Reconciles `payment` and `order` notifications after verifying `X-Signature` (`401` if invalid) |
 
 ### Product Catalog (`ProductsController`)
 
-All products are isolated per store via `StoreScoped` and support rear-camera photos (Active Storage) and EAN barcode lookup.
-
 | Method | Path | Controller#Action | Named Route | Auth Required | Description |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | `/products` | `products#index` | `products` | Yes | Lists/searches store products (`?q=...`) |
-| `GET` | `/products/new` | `products#new` | `new_product` | Yes | New product form with camera photo capture & EAN scanner |
+| `GET` | `/products` | `products#index` | `products` | Yes | Paginated, searchable store product catalog (`?q=...&page=...`) |
+| `GET` | `/products/new` | `products#new` | `new_product` | Yes | New product form with rear-camera photo capture & EAN scanner |
 | `POST` | `/products` | `products#create` | `products` | Yes | Creates a product (`422` on error) |
 | `GET` | `/products/:id` | `products#show` | `product` | Yes | Shows product details, photo, and current stock |
 | `GET` | `/products/:id/edit` | `products#edit` | `edit_product` | Yes | Edit product form |
@@ -85,7 +64,7 @@ All products are isolated per store via `StoreScoped` and support rear-camera ph
 
 | Method | Path | Controller#Action | Named Route | Auth Required | Description |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | `/cashier` | `cashier#show` | `cashier` | Yes | Mobile scan-to-cart cashier with Cash (*vuelto*) and Mercado Pago QR checkout |
-| `GET` | `/stock` | `stock#index` | `stock` | Yes | Live stock overview, low-stock alerts, quick restock/adjust forms, and movement ledger |
+| `GET` | `/cashier` | `cashier#show` | `cashier` | Yes | Mobile scan-to-cart cashier with Efectivo (*vuelto*), QR Interoperable, Transferencia, and Apple/Google Pay checkout |
+| `GET` | `/stock` | `stock#index` | `stock` | Yes | Paginated live stock overview, low-stock alerts, quick restock/adjust forms, and movement ledger |
 | `POST` | `/stock/adjust` | `stock#adjust` | `adjust_stock` | Yes | Records an atomic `StockMovement` (`restock` or `adjustment`) by `product_id` or `ean` |
-| `GET` | `/sales` | `sales#index` | `sales` | Yes | Daily register summary (`?date=YYYY-MM-DD`), payment-method breakdown, and receipt links |
+| `GET` | `/sales` | `sales#index` | `sales` | Yes | Daily register summary (`?date=YYYY-MM-DD&page=...`), payment-method breakdown, and receipt links |

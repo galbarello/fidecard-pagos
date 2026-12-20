@@ -25,6 +25,9 @@ class UsersController < ApplicationController
   def update
     @user = current_user
     if @user.update(user_params)
+      if @user.owner? && @user.store.present? && params[:store].present?
+        @user.store.update(store_transfer_params)
+      end
       redirect_to root_url, notice: "Tu perfil fue actualizado."
     else
       render :edit, status: :unprocessable_content
@@ -37,5 +40,9 @@ class UsersController < ApplicationController
     params.fetch(:user, {}).permit(
       :comercio, :nombre, :username, :email, :password, :password_confirmation
     )
+  end
+
+  def store_transfer_params
+    params.fetch(:store, {}).permit(:transfer_alias, :transfer_cvu, :transfer_holder_name)
   end
 end
