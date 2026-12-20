@@ -4,6 +4,7 @@ class Store < ApplicationRecord
   has_many :users, dependent: :restrict_with_error
   has_many :cards, dependent: :destroy
   has_many :orders, dependent: :destroy
+  has_many :products, dependent: :destroy
 
   before_validation :assign_slug, on: :create
 

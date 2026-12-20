@@ -1,0 +1,31 @@
+yerba:
+  store: foo_store
+  ean: "7790895000997"
+  name: "Yerba Mate 500g"
+  description: "Yerba tradicional"
+  price: 2450.50
+  cost_price: 1700.00
+  stock_quantity: 12
+  min_stock_threshold: 5
+  category: "Almacén"
+  active: true
+
+cafe_bajo_stock:
+  store: foo_store
+  ean: "7791234567890"
+  name: "Café Molido 250g"
+  price: 3800.00
+  stock_quantity: 2
+  min_stock_threshold: 5
+  category: "Bebidas"
+  active: true
+
+bar_product:
+  store: bar_store
+  ean: "7790895000997"
+  name: "Producto Privado Bar"
+  price: 999.00
+  stock_quantity: 10
+  min_stock_threshold: 3
+  category: "Otros"
+  active: true

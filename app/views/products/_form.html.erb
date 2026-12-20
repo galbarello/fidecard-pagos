@@ -1,0 +1,115 @@
+<div data-controller="barcode-scanner photo-capture"
+     data-barcode-scanner-mode-value="fill"
+     data-barcode-scanner-input-selector-value="#product_ean">
+
+  <%= form_for @product, html: { multipart: true, class: "space-y-4" } do |f| %>
+    <%= f.error_messages %>
+
+    <!-- Rear-camera product photo capture with live preview -->
+    <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+      <div class="flex items-center gap-4">
+        <div class="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-slate-300 bg-white flex items-center justify-center">
+          <% if @product.photo.attached? %>
+            <%= image_tag @product.photo, alt: @product.name, data: { photo_capture_target: "preview" }, class: "h-full w-full object-cover" %>
+          <% else %>
+            <img alt="Vista previa" data-photo-capture-target="preview" class="hidden h-full w-full object-cover">
+            <svg data-photo-capture-target="placeholder" xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          <% end %>
+        </div>
+
+        <div class="min-w-0 flex-1 space-y-1.5">
+          <%= f.label :photo, "Foto del producto (cámara o galería)", class: "block text-sm font-semibold text-slate-700" %>
+          <%= f.file_field :photo,
+                accept: "image/*",
+                capture: "environment",
+                data: { photo_capture_target: "input", action: "change->photo-capture#preview" },
+                class: "block w-full text-sm text-slate-600 file:mr-3 file:min-h-[44px] file:cursor-pointer file:rounded-xl file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-blue-700" %>
+          <p data-photo-capture-target="status" class="hidden text-xs font-medium text-emerald-700"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- EAN Barcode with live camera scanner button -->
+    <div>
+      <%= f.label :ean, "Código EAN / Código de barras", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <div class="flex gap-2">
+        <%= f.text_field :ean,
+              inputmode: "numeric",
+              placeholder: "Ej: 7790895000997",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-mono text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+        <button type="button"
+                data-action="barcode-scanner#open"
+                class="min-h-[48px] shrink-0 cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-800 hover:bg-sky-100 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 8v8M10 8v8M14 8v8M17 8v8"/>
+          </svg>
+          Escanear
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :name, "Nombre del producto", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= f.text_field :name,
+            placeholder: "Ej: Yerba Mate 500g",
+            class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div>
+        <%= f.label :price, "Precio de venta ($)", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+        <%= f.text_field :price,
+              inputmode: "decimal",
+              placeholder: "0.00",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+      </div>
+      <div>
+        <%= f.label :cost_price, "Costo (opcional)", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+        <%= f.text_field :cost_price,
+              inputmode: "decimal",
+              placeholder: "0.00",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3.5">
+      <div>
+        <%= f.label :stock_quantity, "Stock actual", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+        <%= f.number_field :stock_quantity,
+              inputmode: "numeric",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+      </div>
+      <div>
+        <%= f.label :min_stock_threshold, "Alerta bajo stock", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+        <%= f.number_field :min_stock_threshold,
+              inputmode: "numeric",
+              min: 0,
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :category, "Categoría (opcional)", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= f.text_field :category,
+            placeholder: "Ej: Bebidas, Almacén, Panadería",
+            class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+    </div>
+
+    <div>
+      <%= f.label :description, "Descripción (opcional)", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= f.text_area :description,
+            rows: 2,
+            class: "w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20" %>
+    </div>
+
+    <div class="pt-2">
+      <%= f.submit (@product.new_record? ? "Guardar Producto" : "Actualizar Producto"),
+            class: "w-full min-h-[52px] cursor-pointer rounded-xl bg-blue-600 px-4 py-3 text-base font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 transition" %>
+    </div>
+  <% end %>
+
+  <%= render "scanner_modal" %>
+</div>

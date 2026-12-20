@@ -1,0 +1,11 @@
+<% title "Editar Producto" %>
+
+<section class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+  <h2 class="text-lg font-bold text-slate-900">Editar producto</h2>
+  <%= render "form" %>
+  <div class="flex items-center justify-center gap-4 pt-1 text-sm font-semibold text-slate-600">
+    <%= link_to "Ver detalle", @product, class: "hover:text-slate-900" %>
+    <span class="text-slate-300">·</span>
+    <%= link_to "Volver al catálogo", products_path, class: "hover:text-slate-900" %>
+  </div>
+</section>
