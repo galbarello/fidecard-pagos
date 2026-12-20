@@ -7,8 +7,12 @@
         <h2 class="text-lg font-bold text-slate-900">Clientes · Fidelidad</h2>
         <p class="text-xs text-slate-500">Registrá clientes frecuentes, sus redes sociales y puntos acumulados.</p>
       </div>
-      <%= link_to "+ Nuevo Cliente", new_customer_path,
-            class: "inline-flex min-h-[44px] shrink-0 items-center rounded-xl bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-blue-700 transition" %>
+      <div class="flex items-center gap-2 shrink-0">
+        <%= link_to "Aceleradores", loyalty_path,
+              class: "inline-flex min-h-[44px] items-center rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-900 hover:bg-amber-100 transition" %>
+        <%= link_to "+ Nuevo Cliente", new_customer_path,
+              class: "inline-flex min-h-[44px] items-center rounded-xl bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-blue-700 transition" %>
+      </div>
     </div>
 
     <%= form_with url: customers_path, method: :get, local: true, class: "flex gap-2" do %>

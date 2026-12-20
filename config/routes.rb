@@ -26,6 +26,12 @@ Rails.application.routes.draw do
   post "stock/adjust" => "stock#adjust", as: :adjust_stock
   get "sales" => "sales#index", as: :sales
 
+  get "loyalty" => "loyalty#index", as: :loyalty
+  patch "loyalty/settings" => "loyalty#update_settings", as: :loyalty_settings
+  post "loyalty/rules" => "loyalty#create_rule", as: :loyalty_rules
+  post "loyalty/rules/:id/toggle" => "loyalty#toggle_rule", as: :toggle_loyalty_rule
+  delete "loyalty/rules/:id" => "loyalty#destroy_rule", as: :loyalty_rule
+
   get "user/edit" => "users#edit", as: :edit_current_user
   get "signup" => "users#new", as: :signup
   match "logout" => "sessions#destroy", as: :logout, via: [ :get, :delete ]
