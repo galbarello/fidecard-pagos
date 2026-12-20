@@ -105,6 +105,51 @@
     </a>
   <% end %>
 
+  <!-- Factura Digital (ARCA) Section -->
+  <% existing_factura = @order.authorized_factura %>
+  <% if existing_factura %>
+    <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs">
+        <p class="font-bold text-indigo-950"><%= existing_factura.display_title %> <%= existing_factura.formatted_number %></p>
+        <p class="text-indigo-800 font-mono">CAE: <%= existing_factura.cae %></p>
+      </div>
+      <%= link_to "Ver Factura Digital", invoice_path(existing_factura),
+            data: { turbo_frame: "_top" },
+            class: "inline-flex min-h-[44px] items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition" %>
+    </div>
+  <% elsif current_store.present? %>
+    <% max_unit = @order.order_items.map { |i| i.unit_price.to_d }.max || @order.amount.to_d %>
+    <% fiscal_status = Fiscal::MonotributoMonitor.new(store: current_store, pending_amount: @order.amount.to_d, max_item_unit_price: max_unit).call %>
+    <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Factura Electrónica (ARCA)</p>
+        <%= link_to "Panel Fiscal", fiscal_path, data: { turbo_frame: "_top" }, class: "text-xs font-semibold text-blue-600 hover:underline" %>
+      </div>
+
+      <% if fiscal_status.applicable && fiscal_status.alert_level != :none %>
+        <% alert_box = fiscal_status.alert_level == :exclusion_risk ? "border-rose-300 bg-rose-50 text-rose-950" : "border-amber-300 bg-amber-50 text-amber-950" %>
+        <div data-testid="pre-invoice-alert" class="rounded-xl border p-3 text-xs space-y-1 <%= alert_box %>">
+          <p class="font-extrabold"><%= fiscal_status.alert_title %></p>
+          <p><%= fiscal_status.alert_message %></p>
+        </div>
+      <% end %>
+
+      <%= form_with url: invoices_path(order_id: @order.id), method: :post, local: true, html: { class: "space-y-2.5", data: { turbo_frame: "_top" } } do %>
+        <% if fiscal_status.requires_confirmation %>
+          <label class="flex items-start gap-2 rounded-xl border border-rose-200 bg-white p-3 text-xs font-semibold text-rose-900 cursor-pointer">
+            <input type="checkbox" name="confirm_exclusion_risk" value="1" required class="mt-0.5 h-4 w-4 rounded border-rose-400 text-rose-600">
+            <span>Entiendo la advertencia de tope máximo de Monotributo y deseo emitir la Factura C igual.</span>
+          </label>
+        <% end %>
+
+        <button type="submit"
+                class="w-full min-h-[48px] cursor-pointer rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-indigo-700 transition">
+          Emitir Factura C
+        </button>
+      <% end %>
+    </div>
+  <% end %>
+
   <%= button_to "Nueva Compra", root_path, method: :get,
         form: { data: { turbo_frame: "_top" } },
         class: "w-full min-h-[52px] cursor-pointer rounded-xl bg-blue-600 px-4 py-3 text-base font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 transition" %>

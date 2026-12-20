@@ -1,0 +1,36 @@
+<% title "#{@invoice.display_title} #{@invoice.formatted_number}" %>
+<% public_url = public_invoice_url(@invoice.public_token) %>
+<% wa_digits = @invoice.customer&.whatsapp_digits.presence %>
+<% wa_msg = "Hola! Te envío tu #{@invoice.display_title} N° #{@invoice.formatted_number} por $#{format('%.2f', @invoice.total_amount.to_d)} de #{@store.name} (CAE: #{@invoice.cae}): #{public_url}" %>
+<% wa_url = wa_digits ? "https://wa.me/#{wa_digits}?text=#{ERB::Util.url_encode(wa_msg)}" : "https://wa.me/?text=#{ERB::Util.url_encode(wa_msg)}" %>
+
+<section data-controller="clipboard" data-clipboard-text-value="<%= public_url %>" class="space-y-4">
+  <%= render template: "public/invoices/show" %>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <a href="<%= wa_url %>"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="inline-flex min-h-[48px] items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-emerald-700 transition">
+      Enviar Factura por WhatsApp
+    </a>
+
+    <button type="button"
+            data-action="clipboard#copy"
+            data-clipboard-target="button"
+            class="inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition">
+      Copiar link de factura
+    </button>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <%= link_to "Ver vista pública (/factura)", public_invoice_path(@invoice.public_token),
+          class: "inline-flex min-h-[44px] items-center rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 transition" %>
+    <%= link_to "Panel Fiscal", fiscal_path,
+          class: "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+    <% if @invoice.order.present? %>
+      <%= link_to "← Volver a la orden", order_path(@invoice.order),
+            class: "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+    <% end %>
+  </div>
+</section>

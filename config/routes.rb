@@ -35,6 +35,7 @@ Rails.application.routes.draw do
 
   get "fiscal" => "fiscal#index", as: :fiscal
   patch "fiscal/settings" => "fiscal#update_settings", as: :fiscal_settings
+  resources :invoices, only: [ :index, :show, :create ]
 
   get "user/edit" => "users#edit", as: :edit_current_user
   get "signup" => "users#new", as: :signup
@@ -55,6 +56,7 @@ Rails.application.routes.draw do
   get "pay/:token" => "public/checkouts#show", as: :public_checkout
   post "pay/:token/confirm" => "public/checkouts#confirm", as: :confirm_public_checkout
   get "fidelidad/:code" => "public/loyalty_cards#show", as: :public_loyalty_card
+  get "factura/:token" => "public/invoices#show", as: :public_invoice
 
   namespace :webhooks do
     post "mercado_pago" => "mercado_pago#create", as: :mercado_pago
