@@ -170,10 +170,14 @@ bin/dev
 
 Open `http://localhost:3000`. Unauthenticated requests redirect to `/login`; create a merchant account at `/signup`.
 
-### Run the Test Suite
+### Run the Test Suites
 
 ```bash
+# Unit & HTTP integration tests (Minitest, offline)
 bin/rails test
+
+# End-to-end browser tests (Playwright — mobile 390x844 & desktop 1280x800)
+bin/e2e
 ```
 
 ### Run with Docker Compose

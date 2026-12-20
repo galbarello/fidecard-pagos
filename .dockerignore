@@ -34,6 +34,7 @@
 
 # Ignore test suite and misc archives.
 /test
+/e2e
 /master.zip
 
 # Ignore Kamal deployment files.
