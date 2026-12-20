@@ -1,10 +1,13 @@
 require "securerandom"
 
 class Order < ApplicationRecord
+  include StoreScoped
+
   PAYMENT_PROVIDERS = %w[mercado_pago_qr mercado_pago paypal].freeze
   TERMINAL_STATUSES = %w[approved rejected cancelled expired].freeze
   PENDING_STATUSES  = %w[pending created in_process].freeze
 
+  belongs_to :user, optional: true
   has_many :transactions, class_name: "OrderTransaction", dependent: :destroy
 
   attr_accessor :card_number, :card_verification, :card_token,

@@ -124,7 +124,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
 
   test "simulate endpoint returns forbidden when mock mode is disabled" do
     sign_in_as(@user)
-    order = Order.create!(payment_provider: "mercado_pago_qr", amount: 50.00, status: "created")
+    order = Order.create!(store: stores(:foo_store), payment_provider: "mercado_pago_qr", amount: 50.00, status: "created")
 
     MercadoPagoConfig.stubs(:mock_mode?).returns(false)
     post simulate_order_url(order, outcome: "approved")

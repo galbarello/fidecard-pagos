@@ -13,6 +13,7 @@ module Webhooks
 
     test "reconciles QR order webhook and updates order status idempotently" do
       order = Order.create!(
+        store: stores(:foo_store),
         payment_provider: "mercado_pago_qr",
         amount: 300.00,
         status: "created",
@@ -54,6 +55,7 @@ module Webhooks
 
     test "reconciles Card payment webhook from in_process to approved" do
       order = Order.create!(
+        store: stores(:foo_store),
         payment_provider: "mercado_pago",
         amount: 120.50,
         card_token: "MOCK_PENDING",

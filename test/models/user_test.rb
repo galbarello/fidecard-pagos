@@ -14,6 +14,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   setup do
+    Order.update_all(user_id: nil)
     User.delete_all
   end
 

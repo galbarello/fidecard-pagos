@@ -4,6 +4,7 @@ module Payments
   class MercadoPagoQrGatewayTest < ActiveSupport::TestCase
     def build_qr_order(overrides = {})
       Order.create!({
+        store: stores(:foo_store),
         payment_provider: "mercado_pago_qr",
         amount: 250.75,
         description: "Venta QR"

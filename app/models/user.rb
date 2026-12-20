@@ -1,8 +1,17 @@
 class User < ApplicationRecord
+  ROLES = %w[owner cashier].freeze
+
+  belongs_to :store
+
   attr_accessor :password
+
+  before_validation :assign_defaults, on: :create
+  before_validation :ensure_store, on: :create
   before_save :prepare_password
+  after_save :sync_store_name
 
   validates :username, :comercio, :nombre, presence: true
+  validates :role, inclusion: { in: ROLES }
   validates :username, :email, uniqueness: true, allow_blank: true
   validates :username, format: { with: /\A[-\w\._@]+\z/i, message: "should only contain letters, numbers, or .-_@" }, allow_blank: true
   validates :email, format: { with: /\A[-a-z0-9_+\.]+\@([-a-z0-9]+\.)+[a-z0-9]{2,}\z/i }
@@ -16,11 +25,36 @@ class User < ApplicationRecord
     return user if user && user.password_hash == user.encrypt_password(pass)
   end
 
+  def owner?
+    role == "owner"
+  end
+
+  def cashier?
+    role == "cashier"
+  end
+
   def encrypt_password(pass)
     BCrypt::Engine.hash_secret(pass, password_salt)
   end
 
   private
+
+  def assign_defaults
+    self.role = "owner" if role.blank?
+  end
+
+  def ensure_store
+    return if store.present? || store_id.present?
+    return if comercio.blank?
+
+    self.store = Store.new(name: comercio)
+  end
+
+  def sync_store_name
+    return unless owner? && store.present? && saved_change_to_comercio? && comercio.present?
+
+    store.update_column(:name, comercio) if store.name != comercio
+  end
 
   def prepare_password
     unless password.blank?

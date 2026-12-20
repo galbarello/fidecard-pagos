@@ -1,10 +1,14 @@
 module ControllerAuthentication
   def self.included(controller)
-    controller.send :helper_method, :current_user, :logged_in?, :redirect_to_target_or_default
+    controller.send :helper_method, :current_user, :current_store, :logged_in?, :redirect_to_target_or_default
   end
 
   def current_user
-    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]
+    @current_user ||= User.includes(:store).find_by(id: session[:user_id]) if session[:user_id]
+  end
+
+  def current_store
+    current_user&.store
   end
 
   def logged_in?

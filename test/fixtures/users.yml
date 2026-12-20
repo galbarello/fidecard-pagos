@@ -2,6 +2,8 @@
 <% hash = BCrypt::Engine.hash_secret("secret", salt) %>
 
 foo:
+  store: foo_store
+  role: owner
   username: foo
   email: foo@example.com
   comercio: "Tienda Foo"
@@ -10,6 +12,8 @@ foo:
   password_hash: <%= hash %>
 
 bar:
+  store: bar_store
+  role: owner
   username: bar
   email: bar@example.com
   comercio: "Tienda Bar"

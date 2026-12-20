@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_143500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_153600) do
   create_table "cards", force: :cascade do |t|
     t.string "card_number", limit: 8
     t.string "first_name"
@@ -18,6 +18,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_143500) do
     t.datetime "created_at"
     t.datetime "updated_at"
     t.date "card_expires_on"
+    t.integer "store_id", null: false
+    t.index ["store_id"], name: "index_cards_on_store_id"
   end
 
   create_table "order_transactions", force: :cascade do |t|
@@ -56,8 +58,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_143500) do
     t.string "payer_email"
     t.string "payment_method_id"
     t.string "issuer_id"
+    t.integer "store_id", null: false
+    t.integer "user_id"
     t.index ["external_order_id"], name: "index_orders_on_external_order_id"
     t.index ["external_reference"], name: "index_orders_on_external_reference", unique: true
+    t.index ["store_id"], name: "index_orders_on_store_id"
+    t.index ["user_id"], name: "index_orders_on_user_id"
+  end
+
+  create_table "stores", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "currency", default: "ARS", null: false
+    t.string "locale", default: "es-AR", null: false
+    t.string "mercado_pago_pos_id"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["slug"], name: "index_stores_on_slug", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -69,5 +87,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_143500) do
     t.datetime "updated_at"
     t.string "comercio"
     t.string "nombre"
+    t.integer "store_id", null: false
+    t.string "role", default: "owner", null: false
+    t.index ["store_id"], name: "index_users_on_store_id"
   end
+
+  add_foreign_key "cards", "stores"
+  add_foreign_key "orders", "stores"
+  add_foreign_key "orders", "users"
+  add_foreign_key "users", "stores"
 end

@@ -50,7 +50,7 @@
       <% if logged_in? %>
         <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-xs text-slate-300">
           <span>Bienvenido, <strong class="text-white"><%= current_user.nombre %></strong></span>
-          <span class="truncate text-blue-300 font-medium"><%= current_user.comercio %></span>
+          <span class="truncate text-blue-300 font-medium"><%= current_store&.name || current_user.comercio %></span>
         </div>
       <% end %>
     </div>
@@ -83,7 +83,7 @@
   <footer class="mt-auto border-t border-slate-200 bg-white safe-bottom">
     <div class="mx-auto max-w-2xl px-4 py-3 text-center text-xs font-medium text-slate-500">
       <% if logged_in? %>
-        <h4><%= current_user.comercio %> · Terminal Electrónico</h4>
+        <h4><%= current_store&.name || current_user.comercio %> · Terminal Electrónico</h4>
       <% else %>
         <h4>Fidecard Pagos · Terminal Electrónico</h4>
       <% end %>

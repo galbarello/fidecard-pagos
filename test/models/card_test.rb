@@ -3,6 +3,7 @@ require "test_helper"
 class CardTest < ActiveSupport::TestCase
   test "can create and find a card by card_number" do
     card = Card.create!(
+      store: stores(:foo_store),
       card_number: "99887766",
       first_name: "Ana",
       last_name: "Lopez",
