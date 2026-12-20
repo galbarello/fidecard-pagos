@@ -20,6 +20,30 @@
     <p class="border-y border-dashed border-slate-700/50 py-1.5">
       Tienda: <%= current_store&.name || current_user.comercio %>
     </p>
+    <% if @order.order_items.any? %>
+      <ul class="space-y-0.5 border-b border-dashed border-slate-700/50 pb-2 text-xs sm:text-sm">
+        <% @order.order_items.each do |item| %>
+          <li class="flex justify-between gap-2">
+            <span><%= item.quantity %>x <%= item.product_name %></span>
+            <span>$<%= format("%.2f", item.subtotal.to_d) %></span>
+          </li>
+        <% end %>
+        <li class="flex justify-between gap-2 pt-1 font-bold">
+          <span>TOTAL</span>
+          <span>$<%= format("%.2f", @order.amount.to_d) %></span>
+        </li>
+        <% if @order.cash? && @order.cash_received.present? %>
+          <li class="flex justify-between gap-2">
+            <span>Efectivo recibido</span>
+            <span>$<%= format("%.2f", @order.cash_received.to_d) %></span>
+          </li>
+          <li class="flex justify-between gap-2 font-bold">
+            <span>Vuelto</span>
+            <span>$<%= format("%.2f", @order.cash_change.to_d) %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
     <ul class="space-y-1 text-xs sm:text-sm">
       <% @order.transactions.each do |transaction| %>
         <li>Estado: <%= transaction.message %></li>

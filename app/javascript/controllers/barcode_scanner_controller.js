@@ -144,6 +144,8 @@ export default class extends Controller {
 
     if (this.modeValue === "lookup") {
       await this.lookupAndNavigate(code)
+    } else if (this.modeValue === "event") {
+      this.element.dispatchEvent(new CustomEvent("barcode:scanned", { detail: { ean: code }, bubbles: true }))
     } else {
       const target = document.querySelector(this.inputSelectorValue)
       if (target) {

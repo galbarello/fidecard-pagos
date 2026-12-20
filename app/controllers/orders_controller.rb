@@ -23,7 +23,7 @@ class OrdersController < ApplicationController
       return render :new
     end
 
-    @order = current_store.orders.new(order_params)
+    @order = current_store.orders.new(sanitized_order_params)
     @order.user = current_user
     @order.ip_address = request.remote_ip
 
@@ -88,7 +88,7 @@ class OrdersController < ApplicationController
   private
 
   def render_order_outcome(order, allow_redirect: true)
-    if allow_redirect && order.mercado_pago?
+    if allow_redirect && (order.mercado_pago? || order.cash?)
       return redirect_to order_path(order)
     end
 
@@ -108,7 +108,22 @@ class OrdersController < ApplicationController
       :payment_provider, :card_number, :first_name, :last_name, :amount,
       :card_type, :finana, :card_verification, :card_expires_on, :description,
       :card_token, :payer_email, :payment_method_id, :issuer_id,
-      :payer_identification_type, :payer_identification_number
+      :payer_identification_type, :payer_identification_number, :cash_received,
+      order_items_attributes: [ :product_id, :product_name, :ean, :quantity, :unit_price ]
     )
+  end
+
+  def sanitized_order_params
+    permitted = order_params
+    if permitted[:order_items_attributes].present?
+      store_product_ids = current_store.products.pluck(:id).to_set
+      items = permitted[:order_items_attributes].to_h
+      items.each_value do |attrs|
+        pid = attrs["product_id"].presence&.to_i
+        attrs["product_id"] = nil if pid && !store_product_ids.include?(pid)
+      end
+      permitted[:order_items_attributes] = items
+    end
+    permitted
   end
 end
