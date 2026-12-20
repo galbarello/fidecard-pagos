@@ -1,4 +1,7 @@
 class SessionsController < ApplicationController
+  rate_limit to: 20, within: 3.minutes, only: :create,
+             with: -> { redirect_to login_url, alert: "Demasiados intentos de inicio de sesión. Intentá nuevamente en unos minutos." }
+
   def new
   end
 

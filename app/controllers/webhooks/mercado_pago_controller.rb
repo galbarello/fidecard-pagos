@@ -1,6 +1,7 @@
 module Webhooks
   class MercadoPagoController < ApplicationController
     skip_before_action :verify_authenticity_token
+    rate_limit to: 120, within: 1.minute, only: :create, with: -> { head :too_many_requests }
 
     def create
       data_id = params.dig(:data, :id).presence || params["data.id"].presence

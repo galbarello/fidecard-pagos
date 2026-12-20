@@ -1,5 +1,8 @@
 class UsersController < ApplicationController
   before_action :login_required, except: [ :new, :create ]
+  rate_limit to: 10, within: 3.minutes, only: :create,
+             unless: -> { MercadoPagoConfig.mock_mode? },
+             with: -> { redirect_to signup_url, alert: "Demasiados intentos de registro. Intentá nuevamente en unos minutos." }
 
   def new
     @user = User.new
