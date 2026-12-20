@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_225000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_230000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -225,6 +225,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_225000) do
     t.decimal "loyalty_currency_unit", precision: 10, scale: 2, default: "100.0", null: false
     t.decimal "loyalty_point_value", precision: 10, scale: 2, default: "1.0", null: false
     t.integer "loyalty_max_discount_pct", default: 50, null: false
+    t.string "cuit"
+    t.string "tax_condition", default: "monotributo", null: false
+    t.string "monotributo_category", default: "A", null: false
+    t.string "fiscal_activity_type", default: "goods", null: false
+    t.integer "punto_de_venta", default: 1, null: false
+    t.decimal "prior_12m_external_revenue", precision: 12, scale: 2, default: "0.0", null: false
+    t.integer "monotributo_warn_pct", default: 75, null: false
+    t.integer "monotributo_critical_pct", default: 90, null: false
+    t.string "arca_environment", default: "mock", null: false
     t.index ["slug"], name: "index_stores_on_slug", unique: true
   end
 

@@ -1,6 +1,11 @@
 require "securerandom"
 
 class Store < ApplicationRecord
+  TAX_CONDITIONS         = %w[monotributo responsable_inscripto exento].freeze
+  MONOTRIBUTO_CATEGORIES = %w[A B C D E F G H I J K].freeze
+  FISCAL_ACTIVITY_TYPES  = %w[goods services].freeze
+  ARCA_ENVIRONMENTS      = %w[mock homologacion produccion].freeze
+
   has_many :users, dependent: :restrict_with_error
   has_many :orders, dependent: :destroy
   has_many :products, dependent: :destroy
@@ -10,6 +15,7 @@ class Store < ApplicationRecord
   has_many :loyalty_rules, dependent: :destroy
 
   before_validation :assign_slug, on: :create
+  before_validation :normalize_cuit
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true
@@ -18,12 +24,58 @@ class Store < ApplicationRecord
   validates :loyalty_currency_unit, numericality: { greater_than: 0 }
   validates :loyalty_point_value, numericality: { greater_than_or_equal_to: 0 }
   validates :loyalty_max_discount_pct, numericality: { only_integer: true, in: 0..100 }
+  validates :tax_condition, inclusion: { in: TAX_CONDITIONS }
+  validates :monotributo_category, inclusion: { in: MONOTRIBUTO_CATEGORIES }
+  validates :fiscal_activity_type, inclusion: { in: FISCAL_ACTIVITY_TYPES }
+  validates :arca_environment, inclusion: { in: ARCA_ENVIRONMENTS }
+  validates :punto_de_venta, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 99_999 }
+  validates :prior_12m_external_revenue, numericality: { greater_than_or_equal_to: 0 }
+  validates :monotributo_warn_pct, numericality: { only_integer: true, in: 50..99 }
+  validates :monotributo_critical_pct, numericality: { only_integer: true, in: 60..100 }
+  validate :validate_cuit_format, if: -> { cuit.present? }
 
   def effective_mercado_pago_pos_id
     mercado_pago_pos_id.presence || MercadoPagoConfig.pos_id
   end
 
+  def monotributo?
+    tax_condition == "monotributo"
+  end
+
+  def fiscal_configured?
+    cuit.present? && punto_de_venta.to_i > 0
+  end
+
+  def formatted_cuit
+    return nil unless cuit.present? && cuit.length == 11
+
+    "#{cuit[0, 2]}-#{cuit[2, 8]}-#{cuit[10]}"
+  end
+
   private
+
+  def normalize_cuit
+    cleaned = cuit.to_s.gsub(/\D/, "")
+    self.cuit = cleaned.presence
+  end
+
+  def validate_cuit_format
+    unless cuit.match?(/\A\d{11}\z/) && valid_cuit_checksum?(cuit)
+      errors.add(:cuit, "no es un CUIT argentino válido (11 dígitos con dígito verificador)")
+    end
+  end
+
+  def valid_cuit_checksum?(digits)
+    weights = [ 5, 4, 3, 2, 7, 6, 5, 4, 3, 2 ]
+    sum = weights.each_with_index.sum { |w, i| digits[i].to_i * w }
+    mod = 11 - (sum % 11)
+    expected = case mod
+    when 11 then 0
+    when 10 then 9
+    else mod
+    end
+    digits[10].to_i == expected
+  end
 
   def assign_slug
     return if slug.present? || name.blank?
