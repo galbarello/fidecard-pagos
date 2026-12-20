@@ -5,6 +5,8 @@ class Product < ApplicationRecord
   MAX_PHOTO_SIZE = 5.megabytes
 
   has_one_attached :photo
+  has_many :order_items, dependent: :nullify
+  has_many :stock_movements, dependent: :destroy
 
   before_validation :normalize_ean
 

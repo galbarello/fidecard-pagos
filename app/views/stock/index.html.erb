@@ -1,0 +1,129 @@
+<% title "Control de Stock" %>
+
+<section data-controller="barcode-scanner"
+         data-barcode-scanner-mode-value="fill"
+         data-barcode-scanner-input-selector-value="#restock_ean"
+         class="space-y-5">
+
+  <!-- Low Stock Alert Banner -->
+  <% if @low_stock_products.any? %>
+    <div class="rounded-2xl border border-amber-300 bg-amber-50 p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-amber-900">⚠️ Alertas de bajo stock (<%= @low_stock_products.size %>)</h2>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <% @low_stock_products.each do |p| %>
+          <span class="rounded-lg bg-white/90 border border-amber-200 px-2.5 py-1 text-xs font-semibold text-amber-900">
+            <%= p.name %>: <strong><%= p.stock_quantity %> u.</strong>
+          </span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Fast Camera EAN Restock Card -->
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-3.5">
+    <div>
+      <h2 class="text-base font-bold text-slate-900">Reposición rápida por EAN</h2>
+      <p class="text-xs text-slate-500">Escaneá un producto para sumar mercadería al inventario.</p>
+    </div>
+
+    <%= form_with url: adjust_stock_path, method: :post, local: true, class: "space-y-3" do %>
+      <%= hidden_field_tag :movement_type, "restock" %>
+      <div class="flex gap-2">
+        <%= text_field_tag :ean, nil,
+              id: "restock_ean",
+              inputmode: "numeric",
+              placeholder: "Código EAN del producto",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-base font-mono text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none" %>
+        <button type="button"
+                data-action="barcode-scanner#open"
+                class="min-h-[48px] shrink-0 cursor-pointer rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-800 hover:bg-sky-100 transition">
+          Escanear
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <%= number_field_tag :quantity, 10,
+              min: 1,
+              inputmode: "numeric",
+              placeholder: "Cantidad",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-base font-semibold text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none" %>
+        <%= text_field_tag :note, nil,
+              placeholder: "Nota (opcional)",
+              class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-base text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none" %>
+      </div>
+
+      <button type="submit"
+              class="w-full min-h-[48px] cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-emerald-700 transition">
+        Reponer Stock
+      </button>
+    <% end %>
+  </div>
+
+  <!-- Inventory List with One-Tap Restock Buttons -->
+  <div class="space-y-3">
+    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-600">Inventario actual</h2>
+
+    <% if @products.any? %>
+      <% @products.each do |product| %>
+        <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 class="truncate text-base font-bold text-slate-900"><%= product.name %></h3>
+              <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold <%= product.out_of_stock? ? 'bg-rose-100 text-rose-800' : (product.low_stock? ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') %>">
+                <%= product.stock_quantity %> u.
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">
+              <%= product.ean.present? ? "EAN #{product.ean} · " : "" %>Mínimo: <%= product.min_stock_threshold %> u.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <%= button_to "+5", adjust_stock_path(product_id: product.id, quantity: 5, movement_type: "restock", note: "Reposición rápida +5"),
+                  method: :post,
+                  class: "min-h-[44px] min-w-[48px] cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition" %>
+            <%= button_to "+10", adjust_stock_path(product_id: product.id, quantity: 10, movement_type: "restock", note: "Reposición rápida +10"),
+                  method: :post,
+                  class: "min-h-[44px] min-w-[48px] cursor-pointer rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition" %>
+            <%= button_to "-1", adjust_stock_path(product_id: product.id, quantity: -1, movement_type: "adjustment", note: "Ajuste rápido -1"),
+                  method: :post,
+                  class: "min-h-[44px] min-w-[44px] cursor-pointer rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition" %>
+          </div>
+        </article>
+      <% end %>
+    <% else %>
+      <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
+        No hay productos registrados todavía.
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Recent Stock Movement Audit Ledger -->
+  <% if @recent_movements.any? %>
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs space-y-3">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-600">Últimos movimientos</h2>
+      <ul class="divide-y divide-slate-100 text-xs sm:text-sm">
+        <% @recent_movements.each do |mv| %>
+          <li class="py-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="truncate font-semibold text-slate-900"><%= mv.product.name %></p>
+              <p class="text-xs text-slate-500">
+                <%= mv.movement_type %> · <%= mv.note.presence || "Sin nota" %>
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-mono font-bold <%= mv.quantity_delta >= 0 ? 'text-emerald-700' : 'text-rose-700' %>">
+                <%= mv.quantity_delta >= 0 ? "+#{mv.quantity_delta}" : mv.quantity_delta %>
+              </span>
+              <p class="text-[11px] text-slate-400">Saldo: <%= mv.stock_after %></p>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= render "products/scanner_modal" %>
+</section>

@@ -13,6 +13,10 @@ Rails.application.routes.draw do
     end
   end
 
+  get "cashier" => "cashier#show", as: :cashier
+  get "stock" => "stock#index", as: :stock
+  post "stock/adjust" => "stock#adjust", as: :adjust_stock
+
   get "user/edit" => "users#edit", as: :edit_current_user
   get "signup" => "users#new", as: :signup
   match "logout" => "sessions#destroy", as: :logout, via: [ :get, :delete ]

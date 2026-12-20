@@ -22,8 +22,8 @@
 </head>
 <body class="min-h-full flex flex-col text-slate-900 antialiased selection:bg-blue-100">
   <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md safe-top">
-    <div class="mx-auto max-w-2xl px-4 py-3">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+    <div class="mx-auto max-w-2xl px-4 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
         <%= link_to root_path, class: "flex items-center gap-2.5 min-w-0" do %>
           <img src="/icon.svg" alt="Fidecard Pagos" class="h-8 w-8 rounded-lg shrink-0">
           <div class="min-w-0">
@@ -34,22 +34,27 @@
           </div>
         <% end %>
 
-        <nav aria-label="Navegación principal" class="flex items-center gap-1.5 overflow-x-auto sm:shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <% if logged_in? %>
-            <%= link_to "Cobrar", root_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
-            <%= link_to "Productos", products_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
-            <%= link_to "Tarjetas", cards_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
-            <%= link_to "Perfil", edit_current_user_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
-            <%= link_to "Salir", logout_path, class: "ml-auto sm:ml-0 rounded-lg bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 transition whitespace-nowrap" %>
+            <%= link_to "Perfil", edit_current_user_path, class: "rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+            <%= link_to "Salir", logout_path, class: "rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 transition whitespace-nowrap" %>
           <% else %>
             <%= link_to "Crear Usuario", signup_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
-            <%= link_to "Ingresar", login_path, class: "ml-auto sm:ml-0 rounded-lg bg-blue-600 px-3 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500 transition whitespace-nowrap" %>
+            <%= link_to "Ingresar", login_path, class: "rounded-lg bg-blue-600 px-3 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-500 transition whitespace-nowrap" %>
           <% end %>
-        </nav>
+        </div>
       </div>
 
       <% if logged_in? %>
-        <div class="mt-2 flex items-center justify-between border-t border-slate-800 pt-2 text-xs text-slate-300">
+        <nav aria-label="Navegación principal" class="flex items-center gap-1.5 overflow-x-auto border-t border-slate-800 pt-2">
+          <%= link_to "Caja", cashier_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+          <%= link_to "Cobrar", root_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+          <%= link_to "Productos", products_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+          <%= link_to "Stock", stock_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+          <%= link_to "Tarjetas", cards_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+        </nav>
+
+        <div class="flex items-center justify-between border-t border-slate-800/80 pt-1.5 text-xs text-slate-300">
           <span>Bienvenido, <strong class="text-white"><%= current_user.nombre %></strong></span>
           <span class="truncate text-blue-300 font-medium"><%= current_store&.name || current_user.comercio %></span>
         </div>
