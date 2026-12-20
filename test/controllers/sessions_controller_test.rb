@@ -36,4 +36,19 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/products"
     assert_nil session[:return_to]
   end
+
+  test "rate limits excessive login attempts" do
+    Rails.cache.clear
+
+    20.times do
+      post sessions_url, params: { login: "foo", password: "wrong" }
+      assert_response :unprocessable_content
+    end
+
+    post sessions_url, params: { login: "foo", password: "wrong" }
+    assert_redirected_to login_url
+    assert_includes flash[:alert], "Demasiados intentos"
+  ensure
+    Rails.cache.clear
+  end
 end
