@@ -1,14 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1d4ed8"/>
+    <linearGradient id="fc-bg" x1="40" y1="24" x2="472" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090E1A"/>
+      <stop offset="58%" stop-color="#12275A"/>
+      <stop offset="100%" stop-color="#1E5EFF"/>
+    </linearGradient>
+    <linearGradient id="fc-mint" x1="276" y1="268" x2="396" y2="388" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="fc-sheen" x1="0" y1="0" x2="512" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="76" y="148" width="360" height="224" rx="28" fill="#ffffff" fill-opacity="0.14" stroke="#93c5fd" stroke-width="10"/>
-  <rect x="76" y="198" width="360" height="40" fill="#60a5fa" fill-opacity="0.6"/>
-  <rect x="116" y="280" width="96" height="44" rx="10" fill="#fbbf24"/>
-  <circle cx="352" cy="302" r="24" fill="#38bdf8" fill-opacity="0.9"/>
-  <circle cx="384" cy="302" r="24" fill="#34d399" fill-opacity="0.85"/>
+  <!-- Squircle container -->
+  <rect width="512" height="512" rx="116" fill="url(#fc-bg)"/>
+  <rect x="6" y="6" width="500" height="500" rx="110" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="4"/>
+  <path d="M116 0H396C460.065 0 512 51.935 512 116V180C376 232 164 232 0 180V116C0 51.935 51.935 0 116 0Z" fill="url(#fc-sheen)"/>
+
+  <!-- Geometric F Monogram Ribbon -->
+  <path d="M148 148C148 134.745 158.745 124 172 124H364C377.255 124 388 134.745 388 148V172C388 185.255 377.255 196 364 196H224V234H324C337.255 234 348 244.745 348 258V280C348 293.255 337.255 304 324 304H224V366C224 379.255 213.255 390 200 390H172C158.745 390 148 379.255 148 366V148Z" fill="#FFFFFF"/>
+
+  <!-- Emerald Mint Settlement & Loyalty Spark -->
+  <rect x="284" y="324" width="104" height="66" rx="33" fill="url(#fc-mint)"/>
+  <path d="M320 357L333 370L356 345" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
