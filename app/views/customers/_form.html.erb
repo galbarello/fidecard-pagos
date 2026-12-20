@@ -1,0 +1,85 @@
+<%= form_for @customer, html: { class: "space-y-4" } do |f| %>
+  <%= f.error_messages %>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+    <div>
+      <%= f.label :name, "Nombre y Apellido *", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= f.text_field :name,
+            required: true,
+            placeholder: "Ej: Ana López",
+            class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= f.label :phone, "Teléfono / WhatsApp *", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= f.telephone_field :phone,
+            required: true,
+            inputmode: "tel",
+            placeholder: "Ej: +54 9 11 5555-1234",
+            class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none" %>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+    <div>
+      <%= f.label :document_number, "DNI (opcional)", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= f.text_field :document_number,
+            inputmode: "numeric",
+            placeholder: "Ej: 35123456",
+            class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= f.label :email, "Email (opcional)", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+      <%= f.email_field :email,
+            placeholder: "cliente@ejemplo.com",
+            class: "w-full min-h-[48px] rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none" %>
+    </div>
+  </div>
+
+  <!-- Social Network Registry -->
+  <div class="rounded-xl border border-violet-200 bg-violet-50/50 p-4 space-y-3">
+    <div>
+      <h3 class="text-sm font-bold text-violet-950">Redes Sociales (opcional)</h3>
+      <p class="text-xs text-violet-800">Registrá las redes del cliente para promociones, seguimiento y contacto directo.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div>
+        <%= f.label :instagram_handle, "Instagram", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+        <%= f.text_field :instagram_handle,
+              placeholder: "@usuario",
+              class: "w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none" %>
+      </div>
+
+      <div>
+        <%= f.label :facebook_handle, "Facebook", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+        <%= f.text_field :facebook_handle,
+              placeholder: "usuario.fb",
+              class: "w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none" %>
+      </div>
+
+      <div>
+        <%= f.label :tiktok_handle, "TikTok", class: "block text-xs font-semibold text-slate-700 mb-1" %>
+        <%= f.text_field :tiktok_handle,
+              placeholder: "@usuario",
+              class: "w-full min-h-[46px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none" %>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <%= f.label :notes, "Notas internas (opcional)", class: "block text-sm font-semibold text-slate-700 mb-1.5" %>
+    <%= f.text_area :notes,
+          rows: 2,
+          placeholder: "Preferencias, cumpleaños, notas del comercio...",
+          class: "w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none" %>
+  </div>
+
+  <div class="flex items-center gap-2.5 pt-2">
+    <%= link_to "Cancelar", customers_path,
+          class: "min-h-[48px] inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+    <%= f.submit (@customer.new_record? ? "Registrar Cliente" : "Guardar Cambios"),
+          class: "flex-1 min-h-[48px] cursor-pointer rounded-xl bg-blue-600 px-4 py-2.5 text-base font-bold text-white shadow-sm hover:bg-blue-700 transition" %>
+  </div>
+<% end %>

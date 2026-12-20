@@ -52,6 +52,7 @@
           <%= link_to "Cobrar", root_path, class: desktop_link_class.call(current_page?(root_path) || controller_name == "orders") %>
           <%= link_to "Productos", products_path, class: desktop_link_class.call(controller_name == "products") %>
           <%= link_to "Stock", stock_path, class: desktop_link_class.call(controller_name == "stock") %>
+          <%= link_to "Clientes", customers_path, class: desktop_link_class.call(controller_name == "customers") %>
           <%= link_to "Ventas", sales_path, class: desktop_link_class.call(controller_name == "sales") %>
         </nav>
 
@@ -61,6 +62,7 @@
             <span class="mx-1 text-slate-500">·</span>
             <span class="text-blue-300 font-medium"><%= current_store&.name || current_user.comercio %></span>
           </div>
+          <%= link_to "Clientes", customers_path, class: "sm:hidden shrink-0 rounded-md bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:text-white transition" %>
         </div>
       <% end %>
     </div>

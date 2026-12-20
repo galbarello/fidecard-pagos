@@ -1,0 +1,90 @@
+<% title "Clientes" %>
+
+<section class="space-y-4">
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Clientes · Fidelidad</h2>
+        <p class="text-xs text-slate-500">Registrá clientes frecuentes, sus redes sociales y puntos acumulados.</p>
+      </div>
+      <%= link_to "+ Nuevo Cliente", new_customer_path,
+            class: "inline-flex min-h-[44px] shrink-0 items-center rounded-xl bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-blue-700 transition" %>
+    </div>
+
+    <%= form_with url: customers_path, method: :get, local: true, class: "flex gap-2" do %>
+      <label for="customers_search" class="sr-only">Buscar cliente</label>
+      <input id="customers_search"
+             type="text"
+             name="q"
+             value="<%= @query %>"
+             placeholder="Buscar por nombre, WhatsApp, DNI, código o @red..."
+             class="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none">
+      <button type="submit"
+              class="min-h-[44px] cursor-pointer rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition">
+        Buscar
+      </button>
+    <% end %>
+  </div>
+
+  <% if @customers.any? %>
+    <div class="space-y-2.5">
+      <% @customers.each do |customer| %>
+        <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h3 class="truncate text-base font-bold text-slate-900"><%= customer.name %></h3>
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600"><%= customer.loyalty_code %></span>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">
+                <%= customer.phone %>
+                <% if customer.document_number.present? %>
+                  · DNI <%= customer.document_number %>
+                <% end %>
+              </p>
+            </div>
+
+            <div class="text-right shrink-0">
+              <span class="inline-block rounded-full bg-amber-100 px-3 py-1 text-sm font-extrabold text-amber-900">
+                <%= customer.points_balance %> pts
+              </span>
+              <p class="text-[11px] text-slate-500 mt-0.5"><%= customer.visits_count %> <%= customer.visits_count == 1 ? "visita" : "visitas" %></p>
+            </div>
+          </div>
+
+          <% if customer.social_profiles.any? %>
+            <div class="flex flex-wrap gap-1.5">
+              <% customer.social_profiles.each do |sp| %>
+                <a href="<%= sp[:url] %>"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="inline-flex items-center rounded-full bg-violet-50 border border-violet-200 px-2.5 py-0.5 text-xs font-semibold text-violet-800 hover:bg-violet-100 transition">
+                  <%= sp[:network] %>: <%= sp[:handle] %>
+                </a>
+              <% end %>
+            </div>
+          <% end %>
+
+          <div class="flex items-center gap-2 pt-1">
+            <%= link_to "Ver ficha", customer_path(customer),
+                  class: "min-h-[44px] inline-flex items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+            <%= link_to "Editar", edit_customer_path(customer),
+                  class: "min-h-[44px] inline-flex items-center rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition" %>
+            <%= button_to "Eliminar", customer_path(customer),
+                  method: :delete,
+                  form: { data: { turbo_confirm: "¿Eliminar a #{customer.name} y su historial de puntos?" } },
+                  class: "min-h-[44px] cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition" %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+    <%= render "shared/pagination", pagination: @pagination %>
+  <% else %>
+    <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center space-y-2">
+      <p class="text-sm font-semibold text-slate-700">
+        <%= @query.present? ? "No se encontraron clientes para \"#{@query}\"." : "Todavía no hay clientes registrados." %>
+      </p>
+      <p class="text-xs text-slate-500">Registrá tus compradores frecuentes para premiarlos con puntos y descuentos.</p>
+    </div>
+  <% end %>
+</section>

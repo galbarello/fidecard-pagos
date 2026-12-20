@@ -12,6 +12,15 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :customers do
+    collection do
+      get :lookup
+    end
+    member do
+      post :adjust_points
+    end
+  end
+
   get "cashier" => "cashier#show", as: :cashier
   get "stock" => "stock#index", as: :stock
   post "stock/adjust" => "stock#adjust", as: :adjust_stock
