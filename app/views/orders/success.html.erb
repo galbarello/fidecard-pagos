@@ -28,10 +28,36 @@
             <span>$<%= format("%.2f", item.subtotal.to_d) %></span>
           </li>
         <% end %>
+        <% if @order.discount_amount.to_d > 0 %>
+          <li class="flex justify-between gap-2 pt-1">
+            <span>Subtotal</span>
+            <span>$<%= format("%.2f", (@order.subtotal_amount || (@order.amount.to_d + @order.discount_amount.to_d)).to_d) %></span>
+          </li>
+          <li class="flex justify-between gap-2">
+            <span>Descuento Fidelidad</span>
+            <span>-$<%= format("%.2f", @order.discount_amount.to_d) %></span>
+          </li>
+        <% end %>
         <li class="flex justify-between gap-2 pt-1 font-bold">
           <span>TOTAL</span>
           <span>$<%= format("%.2f", @order.amount.to_d) %></span>
         </li>
+        <% if @order.customer.present? %>
+          <li class="flex justify-between gap-2 pt-1">
+            <span>Cliente</span>
+            <span><%= @order.customer.name %> (<%= @order.customer.loyalty_code %>)</span>
+          </li>
+          <% if @order.points_redeemed.to_i > 0 %>
+            <li class="flex justify-between gap-2">
+              <span>Puntos canjeados</span>
+              <span>-<%= @order.points_redeemed %> pts</span>
+            </li>
+          <% end %>
+          <li class="flex justify-between gap-2 font-bold">
+            <span>Puntos ganados</span>
+            <span>+<%= @order.points_earned %> pts (Saldo: <%= @order.customer.reload.points_balance %>)</span>
+          </li>
+        <% end %>
         <% if @order.cash? && @order.cash_received.present? %>
           <li class="flex justify-between gap-2">
             <span>Efectivo recibido</span>

@@ -4,6 +4,7 @@ class Customer < ApplicationRecord
   include StoreScoped
 
   has_many :loyalty_transactions, dependent: :destroy
+  has_many :orders, dependent: :nullify
 
   before_validation :normalize_fields
   before_validation :assign_loyalty_code, on: :create

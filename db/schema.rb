@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_224000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_225000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -158,6 +158,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_224000) do
     t.decimal "cash_change", precision: 10, scale: 2
     t.string "public_token"
     t.datetime "expires_at"
+    t.integer "customer_id"
+    t.decimal "subtotal_amount", precision: 10, scale: 2
+    t.decimal "discount_amount", precision: 10, scale: 2, default: "0.0", null: false
+    t.integer "points_redeemed", default: 0, null: false
+    t.integer "points_earned", default: 0, null: false
+    t.datetime "loyalty_settled_at"
+    t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["external_order_id"], name: "index_orders_on_external_order_id"
     t.index ["external_reference"], name: "index_orders_on_external_reference", unique: true
     t.index ["public_token"], name: "index_orders_on_public_token", unique: true
@@ -245,6 +252,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_224000) do
   add_foreign_key "loyalty_transactions", "users"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
+  add_foreign_key "orders", "customers"
   add_foreign_key "orders", "stores"
   add_foreign_key "orders", "users"
   add_foreign_key "products", "stores"

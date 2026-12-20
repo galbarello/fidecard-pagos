@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   end
 
   get "cashier" => "cashier#show", as: :cashier
+  post "cashier/loyalty_preview" => "cashier#loyalty_preview", as: :cashier_loyalty_preview
   get "stock" => "stock#index", as: :stock
   post "stock/adjust" => "stock#adjust", as: :adjust_stock
   get "sales" => "sales#index", as: :sales
