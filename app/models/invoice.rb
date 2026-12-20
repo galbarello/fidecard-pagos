@@ -51,6 +51,14 @@ class Invoice < ApplicationRecord
     invoice_type == "nota_credito_c"
   end
 
+  def authorized_credit_note
+    credit_notes.authorized.first
+  end
+
+  def can_emit_credit_note?
+    authorized? && !credit_note? && authorized_credit_note.nil?
+  end
+
   def letter
     case invoice_type
     when "factura_a" then "A"

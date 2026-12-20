@@ -6,8 +6,12 @@
       <h2 class="text-lg font-bold text-slate-900">Panel Fiscal · ARCA</h2>
       <p class="text-xs text-slate-500">Control de topes de Monotributo (últimos 12 meses) y datos de facturación electrónica.</p>
     </div>
-    <%= link_to "← Ventas", sales_path,
-          class: "inline-flex min-h-[44px] shrink-0 items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <%= link_to "Comprobantes", invoices_path,
+            class: "inline-flex min-h-[44px] items-center rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 transition" %>
+      <%= link_to "← Ventas", sales_path,
+            class: "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+    </div>
   </div>
 
   <% if @monitor.applicable %>

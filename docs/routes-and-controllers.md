@@ -83,3 +83,15 @@ All HTTP routes are defined in `config/routes.rb`. All authenticated endpoints e
 | `POST` / `DELETE` | `/loyalty/rules/:id/toggle`, `/loyalty/rules/:id` | `loyalty#toggle_rule`, `#destroy_rule` | `toggle_loyalty_rule` | Yes | Pause/activate or delete an accelerator rule |
 | `POST` | `/cashier/loyalty_preview` | `cashier#loyalty_preview` | `cashier_loyalty_preview` | Yes | Live JSON calculation of best matching accelerators, discounts, and points to earn |
 | `GET` | `/fidelidad/:code` | `public/loyalty_cards#show` | `public_loyalty_card` | No | Public customer digital loyalty card with scannable QR, points balance, active promos, and history |
+
+### Factura Digital (ARCA) & Monotributo (`FiscalController`, `InvoicesController`, `Public::InvoicesController`)
+
+| Method | Path | Controller#Action | Named Route | Auth Required | Description |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | `/fiscal` | `fiscal#index` | `fiscal` | Yes | Rolling 12-month Monotributo gauge, sensible limit alerts, and store fiscal profile form |
+| `PATCH` | `/fiscal/settings` | `fiscal#update_settings` | `fiscal_settings` | Yes | Updates CUIT (Modulo-11), tax condition, Monotributo category, Punto de Venta, and alert thresholds |
+| `GET` | `/invoices` | `invoices#index` | `invoices` | Yes | Paginated list of authorized Factura C and Nota de Crédito C vouchers for the store |
+| `POST` | `/invoices` | `invoices#create` | `invoices` | Yes | Emits Factura C for an approved order (with Monotributo exclusion-risk confirmation check) |
+| `GET` | `/invoices/:id` | `invoices#show` | `invoice` | Yes | Displays invoice with CAE, official ARCA QR, WhatsApp share link, and Nota de Crédito C button |
+| `POST` | `/invoices/:id/credit_note` | `invoices#credit_note` | `credit_note_invoice` | Yes | Emits Nota de Crédito C linked to an authorized Factura C (subtracts from rolling 12m Monotributo total) |
+| `GET` | `/factura/:token` | `public/invoices#show` | `public_invoice` | No | Unauthenticated printable Factura C / Nota de Crédito C with official ARCA RG 4892/2020 QR |

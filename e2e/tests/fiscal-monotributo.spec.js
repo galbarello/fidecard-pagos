@@ -8,7 +8,7 @@ test.describe("Fiscal Panel & Monotributo Limit Alerts (/fiscal)", () => {
     await signUpMerchant(page);
 
     await page.getByRole("link", { name: "Ventas" }).click();
-    await page.getByRole("link", { name: "Fiscal" }).click();
+    await page.getByRole("link", { name: "Fiscal", exact: true }).click();
     await expect(page).toHaveURL(/\/fiscal$/);
     await expectNoHorizontalOverflow(page);
 

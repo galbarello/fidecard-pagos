@@ -21,7 +21,7 @@
   <!-- Number & Date -->
   <div class="grid grid-cols-2 gap-2 text-xs border-b border-slate-100 pb-3">
     <div>
-      <p class="text-slate-500 font-semibold uppercase">Comprobante</p>
+      <p class="text-slate-500 font-semibold uppercase"><%= @invoice.display_title %></p>
       <p data-testid="invoice-number" class="font-mono text-sm font-bold text-slate-900"><%= @invoice.formatted_number %></p>
     </div>
     <div class="text-right">
@@ -29,6 +29,13 @@
       <p class="text-sm font-semibold text-slate-900"><%= (@invoice.emitted_at || @invoice.created_at).strftime("%d/%m/%Y") %></p>
     </div>
   </div>
+
+  <% if @invoice.associated_invoice.present? %>
+    <div data-testid="associated-invoice" class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+      Comprobante asociado:
+      <strong class="font-mono"><%= @invoice.associated_invoice.display_title %> <%= @invoice.associated_invoice.formatted_number %></strong>
+    </div>
+  <% end %>
 
   <!-- Buyer -->
   <div class="rounded-xl bg-slate-50 p-3 text-xs space-y-0.5">

@@ -35,7 +35,11 @@ Rails.application.routes.draw do
 
   get "fiscal" => "fiscal#index", as: :fiscal
   patch "fiscal/settings" => "fiscal#update_settings", as: :fiscal_settings
-  resources :invoices, only: [ :index, :show, :create ]
+  resources :invoices, only: [ :index, :show, :create ] do
+    member do
+      post :credit_note
+    end
+  end
 
   get "user/edit" => "users#edit", as: :edit_current_user
   get "signup" => "users#new", as: :signup

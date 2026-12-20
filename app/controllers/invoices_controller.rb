@@ -7,7 +7,7 @@ class InvoicesController < ApplicationController
   end
 
   def show
-    @invoice = current_store.invoices.includes(:customer, order: :order_items).find(params[:id])
+    @invoice = current_store.invoices.includes(:customer, :associated_invoice, :credit_notes, order: :order_items).find(params[:id])
     @store = current_store
   end
 
@@ -46,6 +46,32 @@ class InvoicesController < ApplicationController
     )
 
     redirect_to invoice_path(invoice), notice: "#{invoice.display_title} #{invoice.formatted_number} emitida (CAE: #{invoice.cae})."
+  end
+
+  def credit_note
+    invoice = current_store.invoices.includes(:order, :customer, :credit_notes).find(params[:id])
+
+    if invoice.credit_note? || !invoice.authorized?
+      return redirect_to invoice_path(invoice), alert: "Solo se puede emitir Nota de Crédito sobre una factura autorizada."
+    end
+
+    if (existing = invoice.authorized_credit_note)
+      return redirect_to invoice_path(existing), notice: "Esta factura ya cuenta con Nota de Crédito C #{existing.formatted_number}."
+    end
+
+    credit_note = Fiscal::ArcaMockGateway.new.authorize!(
+      store: current_store,
+      order: invoice.order,
+      customer: invoice.customer,
+      associated_invoice: invoice,
+      invoice_type: "nota_credito_c",
+      total_amount: invoice.total_amount.to_d,
+      customer_doc_type: invoice.customer_doc_type,
+      customer_doc_number: invoice.customer_doc_number,
+      customer_name: invoice.customer_name
+    )
+
+    redirect_to invoice_path(credit_note), notice: "#{credit_note.display_title} #{credit_note.formatted_number} emitida (CAE: #{credit_note.cae})."
   end
 
   private
