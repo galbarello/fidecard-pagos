@@ -5,6 +5,8 @@ class Store < ApplicationRecord
   has_many :orders, dependent: :destroy
   has_many :products, dependent: :destroy
   has_many :stock_movements, dependent: :destroy
+  has_many :customers, dependent: :destroy
+  has_many :loyalty_transactions, dependent: :destroy
 
   before_validation :assign_slug, on: :create
 

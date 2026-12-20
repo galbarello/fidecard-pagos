@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_221500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_223000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -37,6 +37,51 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_221500) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "customers", force: :cascade do |t|
+    t.integer "store_id", null: false
+    t.string "name", null: false
+    t.string "phone", null: false
+    t.string "document_number"
+    t.string "email"
+    t.string "instagram_handle"
+    t.string "facebook_handle"
+    t.string "tiktok_handle"
+    t.string "loyalty_code", null: false
+    t.integer "points_balance", default: 0, null: false
+    t.integer "lifetime_points", default: 0, null: false
+    t.integer "visits_count", default: 0, null: false
+    t.datetime "last_visit_at"
+    t.text "notes"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["loyalty_code"], name: "index_customers_on_loyalty_code", unique: true
+    t.index ["store_id", "name"], name: "index_customers_on_store_id_and_name"
+    t.index ["store_id", "phone"], name: "index_customers_on_store_id_and_phone", unique: true
+    t.index ["store_id"], name: "index_customers_on_store_id"
+  end
+
+  create_table "loyalty_transactions", force: :cascade do |t|
+    t.integer "store_id", null: false
+    t.integer "customer_id", null: false
+    t.integer "order_id"
+    t.integer "user_id"
+    t.string "transaction_type", null: false
+    t.integer "points_delta", null: false
+    t.integer "points_after", null: false
+    t.decimal "discount_amount", precision: 10, scale: 2, default: "0.0", null: false
+    t.text "applied_rules"
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id", "created_at"], name: "index_loyalty_transactions_on_customer_id_and_created_at"
+    t.index ["customer_id"], name: "index_loyalty_transactions_on_customer_id"
+    t.index ["order_id"], name: "index_loyalty_transactions_on_order_id"
+    t.index ["store_id", "created_at"], name: "index_loyalty_transactions_on_store_id_and_created_at"
+    t.index ["store_id"], name: "index_loyalty_transactions_on_store_id"
+    t.index ["user_id"], name: "index_loyalty_transactions_on_user_id"
   end
 
   create_table "order_items", force: :cascade do |t|
@@ -152,6 +197,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_221500) do
     t.string "transfer_alias"
     t.string "transfer_cvu"
     t.string "transfer_holder_name"
+    t.boolean "loyalty_enabled", default: true, null: false
+    t.decimal "loyalty_currency_unit", precision: 10, scale: 2, default: "100.0", null: false
+    t.decimal "loyalty_point_value", precision: 10, scale: 2, default: "1.0", null: false
+    t.integer "loyalty_max_discount_pct", default: 50, null: false
     t.index ["slug"], name: "index_stores_on_slug", unique: true
   end
 
@@ -171,6 +220,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_221500) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "customers", "stores"
+  add_foreign_key "loyalty_transactions", "customers"
+  add_foreign_key "loyalty_transactions", "orders"
+  add_foreign_key "loyalty_transactions", "stores"
+  add_foreign_key "loyalty_transactions", "users"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
   add_foreign_key "orders", "stores"
