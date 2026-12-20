@@ -11,4 +11,7 @@
 /public/assets
 /config/master.key
 /.env
+/e2e/node_modules
+/e2e/playwright-report
+/e2e/test-results
 *.swp

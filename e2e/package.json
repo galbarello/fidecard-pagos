@@ -1,0 +1,16 @@
+{
+  "name": "fidecard-pagos-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright end-to-end tests for Fidecard Pagos",
+  "scripts": {
+    "test": "playwright test",
+    "test:mobile": "playwright test --project=mobile-chromium",
+    "test:desktop": "playwright test --project=desktop-chromium",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  }
+}

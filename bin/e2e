@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/../e2e"
+
+if [ ! -d node_modules ]; then
+  echo "Installing Playwright dependencies..."
+  npm install
+  npx playwright install chromium
+fi
+
+exec npx playwright test "$@"

@@ -119,6 +119,28 @@ test/
 
 ---
 
+## End-to-End Browser Tests (Playwright)
+
+Playwright E2E tests live in `e2e/` (isolated from the Ruby/Docker production image) and execute real browser JavaScript (Stimulus controllers, Turbo Drive/Frames, touch keypad drawer, installments chips, QR SVG rendering, and mobile overflow checks) across both **mobile (`390×844`)** and **desktop (`1280×800`)** Chromium projects.
+
+```bash
+# Run all E2E tests (auto-installs Playwright/Chromium on first run)
+bin/e2e
+
+# Run against a custom URL (e.g. Docker container on port 3000)
+E2E_BASE_URL=http://localhost:3000 bin/e2e
+
+# Run only mobile viewport specs
+bin/e2e --project=mobile-chromium
+
+# Open the interactive HTML report
+npm --prefix e2e run report
+```
+
+If no server is already listening on `E2E_BASE_URL`, Playwright automatically boots `MERCADO_PAGO_MOCK=true bin/rails server -p 3000`.
+
+---
+
 ## Deployment
 
 For Docker, Docker Compose, and Kamal production deployment instructions, see [`DEPLOYMENT.md`](../DEPLOYMENT.md).
