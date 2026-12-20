@@ -1,5 +1,6 @@
 class ProductsController < ApplicationController
   before_action :login_required
+  before_action :set_product, only: [ :show, :edit, :update, :destroy ]
 
   def index
     @query = params[:q].to_s.strip
@@ -12,8 +13,6 @@ class ProductsController < ApplicationController
   end
 
   def show
-    @product = current_store.products.with_attached_photo.find(params[:id])
-
     respond_to do |format|
       format.html
       format.json { render json: product_json(@product) }
@@ -25,7 +24,6 @@ class ProductsController < ApplicationController
   end
 
   def edit
-    @product = current_store.products.with_attached_photo.find(params[:id])
   end
 
   def create
@@ -43,8 +41,6 @@ class ProductsController < ApplicationController
   end
 
   def update
-    @product = current_store.products.find(params[:id])
-
     respond_to do |format|
       if @product.update(product_params)
         format.html { redirect_to @product, notice: "Producto actualizado correctamente." }
@@ -57,7 +53,6 @@ class ProductsController < ApplicationController
   end
 
   def destroy
-    @product = current_store.products.find(params[:id])
     @product.destroy
 
     respond_to do |format|
@@ -79,6 +74,10 @@ class ProductsController < ApplicationController
   end
 
   private
+
+  def set_product
+    @product = current_store.products.with_attached_photo.find(params[:id])
+  end
 
   def product_params
     params.fetch(:product, {}).permit(

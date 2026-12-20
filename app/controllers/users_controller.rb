@@ -9,7 +9,7 @@ class UsersController < ApplicationController
     @user = User.new(user_params)
     if @user.save
       session[:user_id] = @user.id
-      redirect_to root_url, notice: "Thank you for signing up! You are now logged in."
+      redirect_to root_url, notice: "¡Cuenta creada! Ya iniciaste sesión."
     else
       render :new, status: :unprocessable_content
     end
@@ -22,7 +22,7 @@ class UsersController < ApplicationController
   def update
     @user = current_user
     if @user.update(user_params)
-      redirect_to root_url, notice: "Your profile has been updated."
+      redirect_to root_url, notice: "Tu perfil fue actualizado."
     else
       render :edit, status: :unprocessable_content
     end
