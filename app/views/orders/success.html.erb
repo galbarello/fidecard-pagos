@@ -94,6 +94,17 @@
     </ul>
   </div>
 
+  <% if @order.customer.present? && @order.customer.whatsapp_digits.present? %>
+    <% card_url = public_loyalty_card_url(@order.customer.loyalty_code) %>
+    <% receipt_wa = "Gracias por tu compra en #{current_store&.name || current_user.comercio}! Total: $#{format('%.2f', @order.amount.to_d)}. Sumaste +#{@order.points_earned} pts (Saldo: #{@order.customer.reload.points_balance} pts). Tu tarjeta digital: #{card_url}" %>
+    <a href="https://wa.me/<%= @order.customer.whatsapp_digits %>?text=<%= ERB::Util.url_encode(receipt_wa) %>"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="inline-flex w-full min-h-[48px] items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-xs hover:bg-emerald-700 transition">
+      Enviar comprobante y puntos por WhatsApp
+    </a>
+  <% end %>
+
   <%= button_to "Nueva Compra", root_path, method: :get,
         form: { data: { turbo_frame: "_top" } },
         class: "w-full min-h-[52px] cursor-pointer rounded-xl bg-blue-600 px-4 py-3 text-base font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 transition" %>

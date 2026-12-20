@@ -47,6 +47,19 @@ class Customer < ApplicationRecord
     phone.to_s.gsub(/\D/, "")
   end
 
+  def loyalty_qr_svg
+    return nil if loyalty_code.blank?
+
+    RQRCode::QRCode.new(loyalty_code).as_svg(
+      color: "0f172a",
+      shape_rendering: "crispEdges",
+      module_size: 5,
+      standalone: true,
+      use_path: true,
+      viewbox: true
+    )
+  end
+
   private
 
   def normalize_fields

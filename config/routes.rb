@@ -51,6 +51,7 @@ Rails.application.routes.draw do
 
   get "pay/:token" => "public/checkouts#show", as: :public_checkout
   post "pay/:token/confirm" => "public/checkouts#confirm", as: :confirm_public_checkout
+  get "fidelidad/:code" => "public/loyalty_cards#show", as: :public_loyalty_card
 
   namespace :webhooks do
     post "mercado_pago" => "mercado_pago#create", as: :mercado_pago
