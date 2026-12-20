@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2011_04_06_023039) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_143500) do
   create_table "cards", force: :cascade do |t|
     t.string "card_number", limit: 8
     t.string "first_name"
@@ -30,10 +30,15 @@ ActiveRecord::Schema[8.1].define(version: 2011_04_06_023039) do
     t.text "params"
     t.datetime "created_at"
     t.datetime "updated_at"
+    t.string "provider", default: "paypal", null: false
+    t.string "external_payment_id"
+    t.string "status"
+    t.string "status_detail"
+    t.index ["external_payment_id"], name: "index_order_transactions_on_external_payment_id"
   end
 
   create_table "orders", force: :cascade do |t|
-    t.integer "amount"
+    t.decimal "amount", precision: 10, scale: 2
     t.string "ip_address"
     t.string "first_name"
     t.string "last_name"
@@ -43,6 +48,16 @@ ActiveRecord::Schema[8.1].define(version: 2011_04_06_023039) do
     t.datetime "updated_at"
     t.integer "finana"
     t.string "description"
+    t.string "payment_provider", default: "paypal", null: false
+    t.string "status", default: "pending", null: false
+    t.string "external_reference"
+    t.string "external_order_id"
+    t.text "qr_data"
+    t.string "payer_email"
+    t.string "payment_method_id"
+    t.string "issuer_id"
+    t.index ["external_order_id"], name: "index_orders_on_external_order_id"
+    t.index ["external_reference"], name: "index_orders_on_external_reference", unique: true
   end
 
   create_table "users", force: :cascade do |t|

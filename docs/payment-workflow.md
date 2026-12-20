@@ -1,6 +1,12 @@
 # Payment Workflow
 
-The primary workflow of **Fidecard Pagos** is processing card payments from the merchant POS screen (`/` → `OrdersController#new`).
+**Fidecard Pagos** uses a pluggable `Payments::Gateway` adapter layer (`app/services/payments/`) supporting three payment modes selectable from the POS screen (`/` → `OrdersController#new`):
+
+1. **QR Interoperable (`mercado_pago_qr`)** — Mercado Pago unified Orders API (`POST /v1/orders`, `type: "qr"`, `mode: "dynamic"`), rendered inline as SVG via `rqrcode`.
+2. **Tarjeta MP (`mercado_pago`)** — Mercado Pago Card Payment Brick (`MercadoPago.js v2`) client-side tokenization + Payments API (`POST /v1/payments`).
+3. **Tarjeta Local (`paypal`)** — Legacy ActiveMerchant gateway (`PaypalGateway` / `BogusGateway` in test) with `Validar` card lookup.
+
+In `test` (and `development` without credentials, or whenever `MERCADO_PAGO_MOCK=true`), both Mercado Pago modes automatically route to **`Payments::MercadoPagoMockGateway`** for 100% offline, zero-cost execution.
 
 ---
 
@@ -9,70 +15,52 @@ The primary workflow of **Fidecard Pagos** is processing card payments from the 
 ```mermaid
 stateDiagram-v2
     [*] --> FormReady: GET / (OrdersController#new)
-    FormReady --> CardLookup: POST /orders (commit=Validar)
-    CardLookup --> FormReady: Render form (populated or cleared cardholder)
-    FormReady --> ValidatingOrder: POST /orders (Procesar)
-    ValidatingOrder --> FormReady: Validation failed (422 Unprocessable Content)
-    ValidatingOrder --> CallingGateway: Order saved in SQLite
-    CallingGateway --> RecordingTransaction: GATEWAY.purchase response
-    RecordingTransaction --> ApprovedReceipt: response.success? == true
-    RecordingTransaction --> FailureReceipt: response.success? == false / ActiveMerchantError
-    ApprovedReceipt --> FormReady: Click "Nueva Compra" (GET /)
-    FailureReceipt --> FormReady: Click "Nueva Compra" (GET /)
+    FormReady --> QrDisplayed: POST /orders (mercado_pago_qr)
+    QrDisplayed --> ApprovedReceipt: Webhook / Poll -> approved
+    QrDisplayed --> FailureReceipt: Webhook / Poll -> rejected or expired
+    QrDisplayed --> Cancelled: POST /orders/:id/cancel
+    FormReady --> CallingGateway: POST /orders (mercado_pago or paypal)
+    CallingGateway --> ApprovedReceipt: status == approved
+    CallingGateway --> PendingReceipt: status == in_process
+    CallingGateway --> FailureReceipt: status == rejected
+    PendingReceipt --> ApprovedReceipt: Webhook / Poll -> approved
+    PendingReceipt --> FailureReceipt: Webhook / Poll -> rejected
+    ApprovedReceipt --> FormReady: Nueva Compra (GET /)
+    FailureReceipt --> FormReady: Nueva Compra (GET /)
 ```
 
 ---
 
-## Step-by-Step Execution
+## 1. Mercado Pago Dynamic QR (`mercado_pago_qr`)
 
-### 1. Card Pre-Validation (`Validar`)
+1. Merchant enters amount (decimals supported) and optional description, then taps **Generar Código QR**.
+2. `OrdersController#create` saves the `Order` with a UUID `external_reference` and calls `Order#purchase`.
+3. `Payments::MercadoPagoQrGateway` calls `POST https://api.mercadopago.com/v1/orders` with `X-Idempotency-Key: order.external_reference`, `type: "qr"`, `config.qr.mode: "dynamic"`, and `external_pos_id: MercadoPagoConfig.pos_id`.
+4. The returned `external_order_id` (`ORD...`) and EMVCo `qr_data` string are saved on the `Order`, and the user is redirected to `GET /orders/:id` (`orders/qr.html.erb`), which renders `Order#qr_svg`.
+5. `order_status_controller.js` polls `GET /orders/:id/status` every 3 seconds while `Webhooks::MercadoPagoController` listens for HMAC-SHA256 verified `order` notifications (`POST /webhooks/mercado_pago`).
+6. Once approved, the terminal automatically navigates via Turbo to the LCD receipt (`orders/success.html.erb`). Merchants can also cancel an active QR via `POST /orders/:id/cancel`.
 
-On `app/views/orders/new.html.erb`, the merchant can type a card number (`order[card_number]`) and click **Validar**:
+---
 
-1. The form posts `POST /orders` with `commit=Validar`.
-2. `OrdersController#create` builds an unsaved `Order` from permitted parameters and queries `Card.find_by(card_number: @order.card_number)`.
-3. If a matching `Card` exists, `@order.first_name`, `@order.last_name`, and `@order.card_expires_on` are copied from the `Card` record; otherwise those fields are cleared to `nil`.
-4. The controller re-renders `orders/new` (`200 OK`) with the updated values so the merchant can complete the amount, card brand, installments (`finana`, 1–36), and PIN (`card_verification`).
+## 2. Mercado Pago Card Payment Brick (`mercado_pago`)
 
-### 2. Order Validation & Persistence (`Procesar`)
+1. In real mode, `mercado_pago_controller.js` loads `https://sdk.mercadopago.com/js/v2` and mounts the Card Payment Brick. Card number and CVV are tokenized directly in the browser (never hitting Rails).
+2. On submit, the Brick sends `card_token`, `payment_method_id`, `issuer_id`, `installments` (`finana`), and `payer_email` as JSON to `POST /orders` with `X-CSRF-Token`.
+3. `Payments::MercadoPagoGateway` submits `POST /v1/payments` via `mercadopago-sdk` with `X-Idempotency-Key: order.external_reference`.
+4. Depending on Mercado Pago's response (`approved`, `in_process`, `rejected`), the POS displays `orders/success`, `orders/pending`, or `orders/failure`.
 
-When the merchant clicks **Procesar**:
+---
 
-1. `OrdersController#create` initializes `@order = Order.new(order_params)` and sets `@order.ip_address = request.remote_ip`.
-2. `@order.save` validates:
-   - `card_number` is present (virtual attribute — not written to `orders` table).
-   - `card_verification` is present and 3–4 characters long (virtual attribute — not written to `orders` table).
-   - `amount` is present and numeric.
-3. If validation fails, `orders/new` is re-rendered with HTTP status `422 Unprocessable Content`, displaying Spanish error messages via `f.error_messages`.
+## 3. Legacy ActiveMerchant Card Flow (`paypal`)
 
-### 3. ActiveMerchant Gateway Call
+1. Merchant switches to the **Tarjeta Local** tab.
+2. Entering a card number and tapping **Validar** (`POST /orders`, `commit=Validar`) looks up `Card.find_by(card_number: ...)` and swaps `<turbo-frame id="pos_terminal">` with auto-populated cardholder fields.
+3. Tapping **Procesar** calls `Payments::ActiveMerchantGateway` (`::GATEWAY.purchase`), persists an `OrderTransaction`, and renders `orders/success` or `orders/failure`.
 
-Once `@order` is saved, `OrdersController#create` invokes `@order.purchase`:
+---
 
-```mermaid
-sequenceDiagram
-    participant Order
-    participant CC as ActiveMerchant::Billing::CreditCard
-    participant GW as ::GATEWAY
-    participant Tx as OrderTransaction
+## 4. Offline Mock Mode & Webhooks
 
-    Order->>CC: new(brand, number, verification_value, month, year, first_name, last_name)
-    Order->>Order: price_in_cents = (amount * 100).round
-    Order->>GW: purchase(price_in_cents, credit_card, purchase_options)
-    GW-->>Order: ActiveMerchant::Billing::Response
-    Order->>Tx: transactions.create!(action: "purchase", amount: price_in_cents, response: response)
-    Tx-->>Order: Saved audit row (success, authorization, message, YAML params)
-```
-
-- **Gateway Configuration (`config/initializers/active_merchant.rb`):**
-  - `ActiveMerchant::Billing::Base.mode = :test`
-  - **Test environment (`Rails.env.test?`):** `ActiveMerchant::Billing::BogusGateway.new`
-    - Card number `"1"` → forced approval (`success? == true`)
-    - Card number `"2"` → forced decline (`success? == false`)
-  - **Development / Production:** `ActiveMerchant::Billing::PaypalGateway.new` configured with `ENV["paypal_login"]`, `ENV["paypal_pass"]`, and `ENV["paypal_signature"]`.
-- **Error Resilience:** `OrderTransaction#response=` rescues `ActiveMerchant::ActiveMerchantError` and persists `success: false`, `authorization: nil`, `message: e.message`, and `params: {}`.
-
-### 4. Receipt Rendering
-
-- **Approved (`orders/success.html.erb`):** Displays `"Transaccion Aprobada"` inside a `.lcddisplay.dotmatrix` styled receipt panel showing the merchant store name (`current_user.comercio`), transaction status message, order ID, operation type, amount in cents, authorization code, and gateway parameters, plus a **Nueva Compra** button (`GET /`).
-- **Declined (`orders/failure.html.erb`):** Displays `"Error en el proceso"` with the failed `OrderTransaction` details and a **Nueva Compra** button (`GET /`).
+See [Mercado Pago Setup & Offline Mocking](mercado-pago-setup.md) for:
+- How `MERCADO_PAGO_MOCK=true` simulates QR scans (`POST /orders/:id/simulate`) and Card Brick outcomes (`MOCK_APPROVED`, `MOCK_PENDING`, `MOCK_REJECTED`, `MOCK_BAD_CVV`) without external network calls.
+- How to set up a Mercado Pago Developer account, Test Users, Store/POS (`bin/rails mercado_pago:setup_pos`), and HMAC-SHA256 webhooks.

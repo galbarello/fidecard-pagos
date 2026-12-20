@@ -2,12 +2,14 @@ class OrdersController < ApplicationController
   before_action :login_required
 
   def new
-    @order = Order.new
+    provider = params[:provider].presence
+    provider = MercadoPagoConfig.default_payment_provider unless provider.in?(Order::PAYMENT_PROVIDERS)
+    @order = Order.new(payment_provider: provider)
   end
 
   def create
     if params[:commit] == "Validar"
-      @order = Order.new(order_params)
+      @order = Order.new(order_params.merge(payment_provider: "paypal"))
       @card = Card.find_by(card_number: @order.card_number)
       if @card
         @order.first_name = @card.first_name
@@ -18,28 +20,94 @@ class OrdersController < ApplicationController
         @order.last_name = nil
         @order.card_expires_on = nil
       end
-      render :new
-    else
-      @order = Order.new(order_params)
-      @order.ip_address = request.remote_ip
+      return render :new
+    end
+
+    @order = Order.new(order_params)
+    @order.ip_address = request.remote_ip
+
+    respond_to do |format|
       if @order.save
-        if @order.purchase
-          render :success
-        else
-          render :failure
+        @order.purchase
+        format.html { render_order_outcome(@order) }
+        format.json do
+          render json: {
+            id: @order.id,
+            status: @order.status,
+            redirect_url: order_path(@order)
+          }, status: :created
         end
       else
-        render :new, status: :unprocessable_content
+        format.html { render :new, status: :unprocessable_content }
+        format.json { render json: { errors: @order.errors.full_messages }, status: :unprocessable_content }
       end
+    end
+  end
+
+  def show
+    @order = Order.find(params[:id])
+    render_order_outcome(@order, allow_redirect: false)
+  end
+
+  def status
+    @order = Order.find(params[:id])
+    @order.refresh_status!
+    render json: {
+      id: @order.id,
+      status: @order.status,
+      terminal: @order.terminal?,
+      redirect_url: order_path(@order)
+    }
+  end
+
+  def cancel
+    @order = Order.find(params[:id])
+    if @order.cancel_qr!
+      redirect_to root_path, notice: "Orden QR cancelada."
+    else
+      redirect_to order_path(@order), alert: "No se pudo cancelar la orden QR."
+    end
+  end
+
+  def simulate
+    unless MercadoPagoConfig.mock_mode?
+      return head :forbidden
+    end
+
+    @order = Order.find(params[:id])
+    result = Payments::MercadoPagoMockGateway.new.simulate(@order, outcome: params[:outcome])
+    @order.apply_payment_result!(result, action: "mock_simulate")
+
+    respond_to do |format|
+      format.html { redirect_to order_path(@order) }
+      format.json { render json: { id: @order.id, status: @order.status, redirect_url: order_path(@order) } }
     end
   end
 
   private
 
+  def render_order_outcome(order, allow_redirect: true)
+    if allow_redirect && order.mercado_pago?
+      return redirect_to order_path(order)
+    end
+
+    if order.qr_active?
+      render :qr
+    elsif order.approved?
+      render :success
+    elsif order.pending_payment?
+      render :pending
+    else
+      render :failure
+    end
+  end
+
   def order_params
     params.fetch(:order, {}).permit(
-      :card_number, :first_name, :last_name, :amount,
-      :card_type, :finana, :card_verification, :card_expires_on, :description
+      :payment_provider, :card_number, :first_name, :last_name, :amount,
+      :card_type, :finana, :card_verification, :card_expires_on, :description,
+      :card_token, :payer_email, :payment_method_id, :issuer_id,
+      :payer_identification_type, :payer_identification_number
     )
   end
 end

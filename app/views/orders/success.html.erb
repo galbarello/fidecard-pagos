@@ -10,7 +10,7 @@
     </div>
     <div>
       <h2 class="text-lg font-bold text-emerald-800">Transacción Aprobada</h2>
-      <p class="text-xs text-slate-500">Comprobante electrónico generado</p>
+      <p class="text-xs text-slate-500">Comprobante electrónico generado (<%= @order.payment_provider %>)</p>
     </div>
   </div>
 
@@ -24,9 +24,16 @@
       <% @order.transactions.each do |transaction| %>
         <li>Estado: <%= transaction.message %></li>
         <li>Orden: <%= transaction.order_id %></li>
+        <li>Pasarela: <%= transaction.provider %></li>
         <li>Tipo Operación: <%= transaction.action %></li>
         <li>Monto en centavos: <%= transaction.amount %></li>
         <li>Autorización: <%= transaction.authorization %></li>
+        <% if transaction.external_payment_id.present? %>
+          <li>ID Externo: <%= transaction.external_payment_id %></li>
+        <% end %>
+        <% if transaction.status_detail.present? %>
+          <li>Detalle: <%= transaction.status_detail %></li>
+        <% end %>
         <% if transaction.params.present? %>
           <li class="pt-1 font-semibold">Data:</li>
           <% transaction.params.each do |k, v| %>
@@ -38,6 +45,7 @@
   </div>
 
   <%= button_to "Nueva Compra", root_path, method: :get,
+        form: { data: { turbo_frame: "_top" } },
         class: "w-full min-h-[52px] cursor-pointer rounded-xl bg-blue-600 px-4 py-3 text-base font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 transition" %>
 </section>
 <% end %>
