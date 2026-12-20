@@ -251,5 +251,6 @@ Detailed guides covering every aspect of the application live in [`docs/`](docs/
 | [Mercado Pago Setup & Mocking](docs/mercado-pago-setup.md) | Account requirements, Store/POS setup, webhooks, and zero-cost offline mock infrastructure |
 | [Authentication & Security](docs/authentication-and-security.md) | Session management, BCrypt hashing, Strong Parameters, CSRF/CSP, and log filtering |
 | [Routes & Controllers](docs/routes-and-controllers.md) | Complete HTTP endpoint reference, request parameters, and controller behaviors |
-| [Development & Testing](docs/development-and-testing.md) | Local setup, environment variables, fixtures, `BogusGateway`, and testing conventions |
+| [Development & Testing](docs/development-and-testing.md) | Local setup, environment variables, fixtures, and testing conventions |
 | [Docker Deployment Guide](DEPLOYMENT.md) | Production deployment via Docker Compose, Docker CLI, and Kamal |
+| [RFC-001: International Apple/Google Pay (Stripe)](docs/rfcs/001-international-apple-google-pay-stripe.md) | Deferred next-phase RFC for international expansion via Stripe Express Checkout |
