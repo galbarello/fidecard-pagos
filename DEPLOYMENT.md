@@ -67,3 +67,29 @@ docker run -d \
    - `bin/kamal console` — open a production Rails console
    - `bin/kamal logs` — stream container logs
    - `bin/kamal dbc` — open SQLite console
+
+---
+
+## SQLite Backups & Disaster Recovery
+
+Production stores both the SQLite database (`/rails/storage/production.sqlite3`) and Active Storage product photos inside the `fidecard_storage` volume.
+
+### Online Hot Backup (`bin/backup-db`)
+
+`bin/backup-db` uses `SQLite3::Backup` to create a consistent snapshot without stopping Puma (safe under WAL mode) and automatically prunes snapshots older than `BACKUP_KEEP_DAYS` (default `14`):
+
+```bash
+# Run inside the running Docker Compose container
+docker compose exec web bin/backup-db
+
+# Schedule daily at 03:00 via host cron (copying offsite with rclone/aws s3)
+0 3 * * * docker compose -f /path/to/compose.yaml exec -T web bin/backup-db
+```
+
+### Restore Procedure
+
+1. Stop the web container (`docker compose stop web`).
+2. Copy the chosen snapshot over `/rails/storage/production.sqlite3` and remove stale `-wal`/`-shm` sidecar files.
+3. Start the container (`docker compose start web`) and verify `GET /up`.
+
+For continuous point-in-time replication to S3/Backblaze B2, run [Litestream](https://litestream.io/) as a sidecar mounting the same `fidecard_storage` volume.
