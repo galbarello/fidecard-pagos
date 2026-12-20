@@ -1,0 +1,28 @@
+<% if pagination[:total_pages] > 1 %>
+  <% base_params = request.query_parameters.except("page") %>
+  <nav aria-label="Paginación" class="flex items-center justify-between gap-2 pt-2">
+    <% if pagination[:prev_page] %>
+      <%= link_to "← Anterior",
+            url_for(base_params.merge(page: pagination[:prev_page])),
+            class: "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+    <% else %>
+      <span class="inline-flex min-h-[44px] items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400">
+        ← Anterior
+      </span>
+    <% end %>
+
+    <span class="text-xs font-semibold text-slate-600">
+      Página <%= pagination[:page] %> de <%= pagination[:total_pages] %>
+    </span>
+
+    <% if pagination[:next_page] %>
+      <%= link_to "Siguiente →",
+            url_for(base_params.merge(page: pagination[:next_page])),
+            class: "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+    <% else %>
+      <span class="inline-flex min-h-[44px] items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-400">
+        Siguiente →
+      </span>
+    <% end %>
+  </nav>
+<% end %>

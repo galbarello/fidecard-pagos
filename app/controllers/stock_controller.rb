@@ -4,7 +4,8 @@ class StockController < ApplicationController
   def index
     @query = params[:q].to_s.strip
     @low_stock_products = current_store.products.low_stock.with_attached_photo.order(:stock_quantity, :name)
-    @products = current_store.products.with_attached_photo.search(@query).order(:stock_quantity, :name)
+    scope = current_store.products.with_attached_photo.search(@query).order(:stock_quantity, :name)
+    @products, @pagination = paginate(scope)
     @recent_movements = current_store.stock_movements.includes(:product, :user).recent.limit(20)
   end
 

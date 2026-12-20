@@ -91,6 +91,7 @@
         </article>
       <% end %>
     </div>
+    <%= render "shared/pagination", pagination: @pagination %>
   <% else %>
     <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center space-y-2">
       <p class="text-sm font-semibold text-slate-700">

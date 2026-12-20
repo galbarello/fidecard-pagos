@@ -12,16 +12,20 @@ class SalesController < ApplicationController
     @date = parse_date(params[:date])
     @range = @date.beginning_of_day..@date.end_of_day
 
-    @orders = current_store.orders
-                           .where(created_at: @range)
-                           .includes(:order_items, :user)
-                           .order(created_at: :desc)
+    orders_scope = current_store.orders
+                                .where(created_at: @range)
+                                .includes(:order_items, :user)
+                                .order(created_at: :desc)
 
-    @approved_orders = @orders.select(&:approved?)
+    all_day_orders = orders_scope.to_a
+    @approved_orders = all_day_orders.select(&:approved?)
     @total_revenue = @approved_orders.sum { |order| order.amount.to_d }
     @approved_count = @approved_orders.size
-    @pending_count = @orders.count(&:pending_payment?)
+    @pending_count = all_day_orders.count(&:pending_payment?)
     @items_sold_count = @approved_orders.sum { |order| order.order_items.sum(&:quantity) }
+    @total_orders_count = all_day_orders.size
+
+    @orders, @pagination = paginate(orders_scope)
 
     @breakdown = PROVIDER_LABELS.map do |provider, label|
       matching = @approved_orders.select { |order| order.payment_provider == provider }

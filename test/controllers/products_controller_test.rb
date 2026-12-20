@@ -76,4 +76,25 @@ class ProductsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_response :not_found
   end
+
+  test "paginates products list across multiple pages" do
+    sign_in_as(@foo_user)
+    26.times do |i|
+      Product.create!(
+        store: stores(:foo_store),
+        name: format("Producto Paginado %02d", i),
+        price: 100 + i
+      )
+    end
+
+    get products_url
+    assert_response :success
+    assert_includes response.body, "Página 1 de 2"
+    assert_includes response.body, "Siguiente →"
+
+    get products_url(page: 2)
+    assert_response :success
+    assert_includes response.body, "Página 2 de 2"
+    assert_includes response.body, "← Anterior"
+  end
 end
