@@ -1,5 +1,6 @@
 class CardsController < ApplicationController
   before_action :login_required
+  before_action :set_card, only: [ :show, :edit, :update, :destroy ]
 
   # GET /cards
   # GET /cards.json
@@ -15,8 +16,6 @@ class CardsController < ApplicationController
   # GET /cards/1
   # GET /cards/1.json
   def show
-    @card = current_store.cards.find(params[:id])
-
     respond_to do |format|
       format.html
       format.json { render json: @card }
@@ -36,7 +35,6 @@ class CardsController < ApplicationController
 
   # GET /cards/1/edit
   def edit
-    @card = current_store.cards.find(params[:id])
   end
 
   # POST /cards
@@ -46,7 +44,7 @@ class CardsController < ApplicationController
 
     respond_to do |format|
       if @card.save
-        format.html { redirect_to @card, notice: "Card was successfully created." }
+        format.html { redirect_to @card, notice: "Tarjeta creada correctamente." }
         format.json { render json: @card, status: :created, location: @card }
       else
         format.html { render :new, status: :unprocessable_content }
@@ -58,11 +56,9 @@ class CardsController < ApplicationController
   # PATCH/PUT /cards/1
   # PATCH/PUT /cards/1.json
   def update
-    @card = current_store.cards.find(params[:id])
-
     respond_to do |format|
       if @card.update(card_params)
-        format.html { redirect_to @card, notice: "Card was successfully updated." }
+        format.html { redirect_to @card, notice: "Tarjeta actualizada correctamente." }
         format.json { head :ok }
       else
         format.html { render :edit, status: :unprocessable_content }
@@ -74,16 +70,19 @@ class CardsController < ApplicationController
   # DELETE /cards/1
   # DELETE /cards/1.json
   def destroy
-    @card = current_store.cards.find(params[:id])
     @card.destroy
 
     respond_to do |format|
-      format.html { redirect_to cards_url }
+      format.html { redirect_to cards_url, notice: "Tarjeta eliminada." }
       format.json { head :ok }
     end
   end
 
   private
+
+  def set_card
+    @card = current_store.cards.find(params[:id])
+  end
 
   def card_params
     params.fetch(:card, {}).permit(:card_number, :first_name, :last_name, :card_expires_on)
