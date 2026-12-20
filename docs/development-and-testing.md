@@ -53,6 +53,14 @@ RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:clobber
 | `RAILS_LOG_LEVEL` | Production | No (default: `info`) | Logger verbosity (`debug`, `info`, `warn`, `error`) |
 | `RAILS_MAX_THREADS` | All | No (default: `3` Puma / `5` DB) | Puma thread pool and SQLite connection pool size |
 | `PORT` | All | No (default: `3000`) | Listening port for Puma (or host port in `compose.yaml`) |
+| `MERCADO_PAGO_MOCK` | All | No (auto `true` in test & keyless dev) | Enables zero-network, zero-cost Mercado Pago mock gateway & POS simulator |
+| `MERCADO_PAGO_PUBLIC_KEY` | Dev / Prod | For real Card Brick | Mercado Pago frontend Public Key |
+| `MERCADO_PAGO_ACCESS_TOKEN` | Dev / Prod | For real MP API | Mercado Pago backend Access Token (`APP_USR-...`) |
+| `MERCADO_PAGO_POS_ID` | Dev / Prod | For real Dynamic QR | Mercado Pago POS `external_id` (create with `bin/rails mercado_pago:setup_pos`) |
+| `MERCADO_PAGO_WEBHOOK_SECRET` | Dev / Prod | For real webhooks | HMAC-SHA256 webhook signature secret from Mercado Pago Developers |
+| `MERCADO_PAGO_LOCALE` | All | No (default: `es-AR`) | Mercado Pago Brick locale (`es-AR`, `es-UY`, `es-CL`, `es-MX`, `pt-BR`) |
+| `MERCADO_PAGO_NOTIFICATION_URL` | Prod | Optional | Public HTTPS URL for Mercado Pago webhook delivery |
+| `DEFAULT_PAYMENT_PROVIDER` | All | No (auto-detected) | Default POS tab (`mercado_pago_qr`, `mercado_pago`, or `paypal`) |
 | `paypal_login` | Dev / Prod | Optional (has sandbox default) | ActiveMerchant PayPal API username |
 | `paypal_pass` | Dev / Prod | Optional (has sandbox default) | ActiveMerchant PayPal API password |
 | `paypal_signature` | Dev / Prod | Optional (has sandbox default) | ActiveMerchant PayPal API signature |

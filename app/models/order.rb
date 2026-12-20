@@ -1,29 +1,146 @@
+require "securerandom"
+
 class Order < ApplicationRecord
-  has_many :transactions, class_name: "OrderTransaction"
+  PAYMENT_PROVIDERS = %w[mercado_pago_qr mercado_pago paypal].freeze
+  TERMINAL_STATUSES = %w[approved rejected cancelled expired].freeze
+  PENDING_STATUSES  = %w[pending created in_process].freeze
 
-  validates :card_number, presence: true
-  validates :card_verification, presence: true, length: { in: 3..4 }
-  validates :amount, presence: true, numericality: true
+  has_many :transactions, class_name: "OrderTransaction", dependent: :destroy
 
-  attr_accessor :card_number, :card_verification
+  attr_accessor :card_number, :card_verification, :card_token,
+                :payer_identification_type, :payer_identification_number
+
+  before_validation :assign_defaults, on: :create
+
+  validates :payment_provider, inclusion: { in: PAYMENT_PROVIDERS }
+  validates :amount, presence: true, numericality: { greater_than: 0 }
+
+  # Legacy ActiveMerchant / PayPal validations
+  validates :card_number, presence: true, if: :paypal?
+  validates :card_verification, presence: true, length: { in: 3..4 }, if: :paypal?
+
+  # Mercado Pago Card Payment Brick validations (PCI-safe token, never raw PAN/CVV)
+  validates :card_token, presence: true, on: :create, if: :mercado_pago_card?
+  validates :payer_email, presence: true,
+                          format: { with: /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/ },
+                          if: :mercado_pago_card?
+
+  def paypal?
+    payment_provider == "paypal"
+  end
+
+  def mercado_pago_card?
+    payment_provider == "mercado_pago"
+  end
+
+  def mercado_pago_qr?
+    payment_provider == "mercado_pago_qr"
+  end
+
+  def mercado_pago?
+    mercado_pago_card? || mercado_pago_qr?
+  end
+
+  def approved?
+    status == "approved"
+  end
+
+  def rejected?
+    status == "rejected"
+  end
+
+  def cancelled?
+    status == "cancelled" || status == "expired"
+  end
+
+  def qr_active?
+    mercado_pago_qr? && status == "created" && qr_data.present?
+  end
+
+  def pending_payment?
+    status.in?(PENDING_STATUSES)
+  end
+
+  def terminal?
+    status.in?(TERMINAL_STATUSES)
+  end
 
   def purchase
-    response = GATEWAY.purchase(price_in_cents, credit_card, purchase_options)
-    transactions.create!(action: "purchase", amount: price_in_cents, response: response)
-    response.success?
+    result = Payments::Gateway.for(payment_provider).purchase(self)
+    apply_payment_result!(result, action: mercado_pago_qr? ? "qr_create" : "purchase")
+    result.success?
+  end
+
+  def refresh_status!
+    return self if terminal? || !mercado_pago?
+
+    result = Payments::Gateway.for(payment_provider).fetch_status(self)
+    apply_payment_result!(result, action: "status_check") if result
+    self
+  end
+
+  def cancel_qr!
+    return false unless qr_active?
+
+    result = Payments::Gateway.for(payment_provider).cancel(self)
+    apply_payment_result!(result, action: "cancel")
+    result.status == "cancelled"
+  end
+
+  def apply_payment_result!(result, action: "purchase")
+    updates = { status: result.status }
+    updates[:external_order_id] = result.external_order_id if result.external_order_id.present?
+    updates[:qr_data] = result.qr_data if result.qr_data.present?
+    update_columns(updates.merge(updated_at: Time.current))
+
+    # Avoid recording duplicate transactions for idempotent webhook/polling deliveries
+    if result.external_payment_id.present? &&
+       transactions.exists?(external_payment_id: result.external_payment_id, status: result.status)
+      return result
+    end
+
+    if action == "status_check" && transactions.last&.status == result.status
+      return result
+    end
+
+    transactions.create!(
+      action: action,
+      amount: price_in_cents,
+      provider: result.provider,
+      external_payment_id: result.external_payment_id,
+      status: result.status,
+      status_detail: result.status_detail,
+      success: result.success?,
+      authorization: result.authorization,
+      message: result.message,
+      params: result.params
+    )
+
+    result
   end
 
   def price_in_cents
-    (amount * 100).round
+    (amount.to_d * 100).round.to_i
   end
 
-  private
+  def qr_svg
+    return nil if qr_data.blank?
+
+    RQRCode::QRCode.new(qr_data).as_svg(
+      color: "0f172a",
+      shape_rendering: "crispEdges",
+      module_size: 6,
+      standalone: true,
+      use_path: true,
+      viewbox: true
+    )
+  end
 
   def purchase_options
     {
       ip: ip_address,
       billing_address: {
-        name: "Ryan Bates",
+        name: [ first_name, last_name ].compact.join(" ").presence || "Ryan Bates",
         address1: "123 Main St.",
         city: "New York",
         state: "NY",
@@ -31,14 +148,6 @@ class Order < ApplicationRecord
         zip: "10001"
       }
     }
-  end
-
-  def validate_card
-    unless credit_card.valid?
-      credit_card.errors.full_messages.each do |message|
-        errors.add(:base, message)
-      end
-    end
   end
 
   def credit_card
@@ -51,5 +160,13 @@ class Order < ApplicationRecord
       first_name: first_name,
       last_name: last_name
     )
+  end
+
+  private
+
+  def assign_defaults
+    self.payment_provider = "paypal" if payment_provider.blank?
+    self.status = "pending" if status.blank?
+    self.external_reference ||= SecureRandom.uuid
   end
 end

@@ -27,12 +27,20 @@ registry:
 env:
   secret:
     - SECRET_KEY_BASE
+    - MERCADO_PAGO_ACCESS_TOKEN
+    - MERCADO_PAGO_WEBHOOK_SECRET
     - paypal_login
     - paypal_pass
     - paypal_signature
   clear:
     RAILS_LOG_LEVEL: info
     WEB_CONCURRENCY: auto
+    MERCADO_PAGO_MOCK: "false"
+    MERCADO_PAGO_LOCALE: es-AR
+    # Set these to your Mercado Pago public key, POS external_id, and public webhook URL:
+    # MERCADO_PAGO_PUBLIC_KEY: APP_USR-...
+    # MERCADO_PAGO_POS_ID: SUC001POS01
+    # MERCADO_PAGO_NOTIFICATION_URL: https://pagos.example.com/webhooks/mercado_pago
 
 # Aliases are triggered with "bin/kamal <alias>".
 aliases:

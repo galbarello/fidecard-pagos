@@ -11,6 +11,14 @@ services:
       RAILS_ENV: production
       RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE (e.g. bin/rails secret)}
+      MERCADO_PAGO_MOCK: ${MERCADO_PAGO_MOCK:-false}
+      MERCADO_PAGO_PUBLIC_KEY: ${MERCADO_PAGO_PUBLIC_KEY:-}
+      MERCADO_PAGO_ACCESS_TOKEN: ${MERCADO_PAGO_ACCESS_TOKEN:-}
+      MERCADO_PAGO_POS_ID: ${MERCADO_PAGO_POS_ID:-}
+      MERCADO_PAGO_WEBHOOK_SECRET: ${MERCADO_PAGO_WEBHOOK_SECRET:-}
+      MERCADO_PAGO_LOCALE: ${MERCADO_PAGO_LOCALE:-es-AR}
+      MERCADO_PAGO_NOTIFICATION_URL: ${MERCADO_PAGO_NOTIFICATION_URL:-}
+      DEFAULT_PAYMENT_PROVIDER: ${DEFAULT_PAYMENT_PROVIDER:-}
       paypal_login: ${paypal_login:-}
       paypal_pass: ${paypal_pass:-}
       paypal_signature: ${paypal_signature:-}

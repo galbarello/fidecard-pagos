@@ -41,6 +41,17 @@ All HTTP routes are defined in `config/routes.rb`.
 | `GET` | `/orders/new` | `orders#new` | `new_order` | Yes | Renders new payment order form |
 | `POST` | `/orders` | `orders#create` | `orders` | Yes | If `commit == "Validar"`, looks up card and re-renders `new`; otherwise validates, saves, executes `Order#purchase`, and renders `success` or `failure` (`422` if invalid) |
 
+| `GET` | `/orders/:id` | `orders#show` | `order` | Yes | Displays QR code, pending slip, or final LCD receipt based on order status |
+| `GET` | `/orders/:id/status` | `orders#status` | `status_order` | Yes | Refreshes & returns JSON order status for live POS polling |
+| `POST` | `/orders/:id/cancel` | `orders#cancel` | `cancel_order` | Yes | Cancels an active Dynamic QR order |
+| `POST` | `/orders/:id/simulate` | `orders#simulate` | `simulate_order` | Yes | Simulates QR/pending outcome (enabled only in `MERCADO_PAGO_MOCK` mode; `403` otherwise) |
+
+### Webhooks (`Webhooks::MercadoPagoController`)
+
+| Method | Path | Controller#Action | Named Route | Auth Required | Description |
+| --- | --- | --- | --- | --- | --- |
+| `POST` | `/webhooks/mercado_pago` | `webhooks/mercado_pago#create` | `webhooks_mercado_pago` | HMAC-SHA256 | Reconciles `payment` and `order` notifications after verifying `X-Signature` (`401` if invalid) |
+
 ### Card Registry (`CardsController`)
 
 Supports both **HTML** and **JSON** (`.json` or `Accept: application/json`) responses.

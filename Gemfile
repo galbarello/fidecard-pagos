@@ -36,8 +36,10 @@ gem "bootsnap", require: false
 # Password hashing
 gem "bcrypt", "~> 3.1.7"
 
-# Payment gateway integration
+# Payment gateway integrations
 gem "activemerchant"
+gem "mercadopago-sdk", "~> 3.5"
+gem "rqrcode", "~> 2.2"
 # Standard library gems extracted in Ruby 4.0 required by activemerchant
 gem "benchmark"
 gem "cgi"

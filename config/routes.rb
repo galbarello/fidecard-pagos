@@ -15,7 +15,17 @@ Rails.application.routes.draw do
 
   resources :sessions, only: [ :new, :create, :destroy ]
   resources :users, only: [ :new, :create, :edit, :update ]
-  resources :orders, only: [ :new, :create ]
+  resources :orders, only: [ :new, :create, :show ] do
+    member do
+      get :status
+      post :cancel
+      post :simulate
+    end
+  end
+
+  namespace :webhooks do
+    post "mercado_pago" => "mercado_pago#create", as: :mercado_pago
+  end
 
   root "orders#new"
 end

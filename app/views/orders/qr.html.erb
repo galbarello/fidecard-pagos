@@ -1,0 +1,72 @@
+<% title "Cobro con QR" %>
+
+<%= turbo_frame_tag "pos_terminal" do %>
+<section data-controller="order-status"
+         data-order-status-url-value="<%= status_order_path(@order) %>"
+         data-order-status-initial-status-value="<%= @order.status %>"
+         class="rounded-2xl border border-sky-200 bg-white p-5 sm:p-6 shadow-xs space-y-5 text-center">
+
+  <div class="space-y-1">
+    <p class="text-xs font-semibold uppercase tracking-wider text-sky-600">QR Interoperable · <%= current_user.comercio %></p>
+    <p class="text-3xl font-extrabold tracking-tight text-slate-900">
+      $<%= format("%.2f", @order.amount.to_d) %>
+    </p>
+    <% if @order.description.present? %>
+      <p class="text-sm text-slate-500"><%= @order.description %></p>
+    <% end %>
+  </div>
+
+  <div class="mx-auto max-w-[260px] rounded-2xl border-2 border-slate-200 bg-white p-4 shadow-inner">
+    <%= raw @order.qr_svg %>
+  </div>
+
+  <div class="space-y-2">
+    <p class="text-sm font-semibold text-slate-800">
+      Escaneá el código con tu billetera o app bancaria
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-semibold">
+      <span class="rounded-full bg-sky-100 px-3 py-1 text-sky-800">Mercado Pago</span>
+      <span class="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">MODO</span>
+      <span class="rounded-full bg-violet-100 px-3 py-1 text-violet-800">Ualá</span>
+      <span class="rounded-full bg-slate-100 px-3 py-1 text-slate-700">Bancos</span>
+    </div>
+    <p class="inline-flex items-center gap-2 text-xs text-slate-500 pt-1">
+      <span class="inline-block h-2 w-2 rounded-full bg-sky-500 animate-pulse"></span>
+      Esperando confirmación del pago... (Orden: <span class="font-mono"><%= @order.external_order_id %></span>)
+    </p>
+  </div>
+
+  <% if MercadoPagoConfig.mock_mode? %>
+    <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-4 space-y-2.5 text-left">
+      <p class="text-xs font-bold uppercase tracking-wider text-indigo-900">Simulador Offline (Sin Red / Sin Costos)</p>
+      <p class="text-xs text-indigo-800">Simulá el escaneo del cliente para probar la transición automática al comprobante LCD:</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <%= button_to "Simular Aprobado", simulate_order_path(@order, outcome: "approved"),
+              method: :post,
+              form: { data: { turbo_frame: "_top" } },
+              class: "w-full min-h-[44px] cursor-pointer rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition" %>
+        <%= button_to "Simular Pendiente", simulate_order_path(@order, outcome: "in_process"),
+              method: :post,
+              form: { data: { turbo_frame: "_top" } },
+              class: "w-full min-h-[44px] cursor-pointer rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-white hover:bg-amber-600 transition" %>
+        <%= button_to "Simular Rechazado", simulate_order_path(@order, outcome: "rejected"),
+              method: :post,
+              form: { data: { turbo_frame: "_top" } },
+              class: "w-full min-h-[44px] cursor-pointer rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white hover:bg-rose-700 transition" %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-2 gap-3 pt-1">
+    <button type="button"
+            data-action="order-status#check"
+            class="min-h-[48px] cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+      Verificar estado
+    </button>
+    <%= button_to "Cancelar QR", cancel_order_path(@order),
+          method: :post,
+          form: { data: { turbo_frame: "_top", turbo_confirm: "¿Cancelar este cobro QR?" } },
+          class: "w-full min-h-[48px] cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 transition" %>
+  </div>
+</section>
+<% end %>
