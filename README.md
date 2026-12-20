@@ -251,3 +251,4 @@ Detailed guides covering every aspect of the application live in [`docs/`](docs/
 | [Development & Testing](docs/development-and-testing.md) | Local setup, environment variables, fixtures, and testing conventions |
 | [Docker Deployment Guide](DEPLOYMENT.md) | Production deployment via Docker Compose, Docker CLI, and Kamal |
 | [RFC-001: International Apple/Google Pay (Stripe)](docs/rfcs/001-international-apple-google-pay-stripe.md) | Deferred next-phase RFC for international expansion via Stripe Express Checkout |
+| [RFC-002: Post-PMF Tech Stack & Scaling Upgrades](docs/rfcs/002-post-pmf-tech-stack-and-scaling-upgrades.md) | Deferred post-PMF RFC: keep Rails 8.1 and scale via Solid Cable, Solid Queue, PostgreSQL/Litestream, and Hotwire Native |
