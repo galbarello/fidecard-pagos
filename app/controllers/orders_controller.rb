@@ -116,8 +116,9 @@ class OrdersController < ApplicationController
   def sanitized_order_params
     permitted = order_params
     if permitted[:order_items_attributes].present?
-      store_product_ids = current_store.products.pluck(:id).to_set
       items = permitted[:order_items_attributes].to_h
+      requested_ids = items.values.filter_map { |attrs| attrs["product_id"].presence&.to_i }.uniq
+      store_product_ids = requested_ids.any? ? current_store.products.where(id: requested_ids).pluck(:id).to_set : Set.new
       items.each_value do |attrs|
         pid = attrs["product_id"].presence&.to_i
         attrs["product_id"] = nil if pid && !store_product_ids.include?(pid)
