@@ -7,6 +7,11 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker, defaults: { format: :js }
 
   resources :cards
+  resources :products do
+    collection do
+      get :lookup
+    end
+  end
 
   get "user/edit" => "users#edit", as: :edit_current_user
   get "signup" => "users#new", as: :signup

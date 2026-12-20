@@ -37,6 +37,7 @@
         <nav aria-label="Navegación principal" class="flex items-center gap-1.5 overflow-x-auto sm:shrink-0">
           <% if logged_in? %>
             <%= link_to "Cobrar", root_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+            <%= link_to "Productos", products_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
             <%= link_to "Tarjetas", cards_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
             <%= link_to "Perfil", edit_current_user_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
             <%= link_to "Salir", logout_path, class: "ml-auto sm:ml-0 rounded-lg bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-medium text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 transition whitespace-nowrap" %>
