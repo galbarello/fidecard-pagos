@@ -69,9 +69,15 @@ Static assets live under `app/assets/` and `app/javascript/`, compiled without N
   - Tailwind CSS v4 mobile-first responsive utilities, safe-area inset helpers, `.lcddisplay` dot-matrix receipt styling, and `@font-face` declarations for `LCDDotRegular` and `Digital7` (`app/assets/stylesheets/font/`).
 - **JavaScript (`app/javascript/` via Importmap):**
   - `@hotwired/turbo-rails` (SPA-like transitions, Turbo confirm dialogs) and `@hotwired/stimulus`.
+  - `barcode_scanner_controller.js` — Live rear-camera EAN barcode scanner using native `BarcodeDetector` on Android Chrome with `@zxing/browser` fallback on iOS Safari (supports both form-fill mode and cashier `event` mode).
+  - `photo_capture_controller.js` — Client-side rear-camera photo capture & JPEG compression before Active Storage upload.
+  - `cart_controller.js` — Mobile Cashier live cart, scan-to-cart lookup, low/zero-stock warning banner, Cash *vuelto* calculator, and QR checkout submission.
   - `keypad_controller.js` — Optional touch-friendly POS numeric keypad drawer (mobile devices default to native `inputmode="decimal"` / `"numeric"` keyboards).
-  - `range_controller.js` — Live installments (`1–36 cuotas`) counter and quick-select buttons.
-  - `flash_controller.js` — Dismissible flash notifications.
+  - `mercado_pago_controller.js` & `order_status_controller.js` — Card Payment Brick tokenization and live QR status polling.
+  - `payment_tabs_controller.js`, `range_controller.js`, and `flash_controller.js` — Payment tabs, installments slider, and dismissible flash banners.
+- **Navigation & Responsive Layout:**
+  - Desktop (`>= 640px`): two-row dark header with brand/title + `Perfil`/`Salir` on row 1 and store tabs (`Caja`, `Cobrar`, `Productos`, `Stock`, `Ventas`, `Tarjetas`) on row 2.
+  - Mobile (`< 640px`): fixed thumb-friendly bottom tab bar (`Caja`, `Productos`, `Stock`, `Ventas`, `Cobrar`) with `safe-bottom` inset support and a compact `Tarjetas` link in the store sub-bar.
 - **PWA (`app/views/pwa/` & `public/icon.{svg,png}`):**
   - `GET /manifest` and `GET /service-worker` enable fullscreen home-screen installation on iOS, Android, and POS tablets while keeping all payment POST requests network-only.
 - **Images (`app/assets/images/`):**

@@ -20,7 +20,7 @@
   <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>
 </head>
-<body class="min-h-full flex flex-col text-slate-900 antialiased selection:bg-blue-100">
+<body class="min-h-full flex flex-col text-slate-900 antialiased selection:bg-blue-100 <%= 'pb-16 sm:pb-0' if logged_in? %>">
   <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md safe-top">
     <div class="mx-auto max-w-2xl px-4 py-3 space-y-2.5">
       <div class="flex items-center justify-between gap-3">
@@ -46,17 +46,23 @@
       </div>
 
       <% if logged_in? %>
-        <nav aria-label="Navegación principal" class="flex items-center gap-1.5 overflow-x-auto border-t border-slate-800 pt-2">
-          <%= link_to "Caja", cashier_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
-          <%= link_to "Cobrar", root_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
-          <%= link_to "Productos", products_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
-          <%= link_to "Stock", stock_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
-          <%= link_to "Tarjetas", cards_path, class: "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" %>
+        <% desktop_link_class = ->(active) { active ? "rounded-lg bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-semibold text-white transition whitespace-nowrap" : "rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition whitespace-nowrap" } %>
+        <nav aria-label="Navegación principal" class="hidden sm:flex items-center gap-1.5 overflow-x-auto border-t border-slate-800 pt-2">
+          <%= link_to "Caja", cashier_path, class: desktop_link_class.call(current_page?(cashier_path)) %>
+          <%= link_to "Cobrar", root_path, class: desktop_link_class.call(current_page?(root_path) || controller_name == "orders") %>
+          <%= link_to "Productos", products_path, class: desktop_link_class.call(controller_name == "products") %>
+          <%= link_to "Stock", stock_path, class: desktop_link_class.call(controller_name == "stock") %>
+          <%= link_to "Ventas", sales_path, class: desktop_link_class.call(controller_name == "sales") %>
+          <%= link_to "Tarjetas", cards_path, class: desktop_link_class.call(controller_name == "cards") %>
         </nav>
 
-        <div class="flex items-center justify-between border-t border-slate-800/80 pt-1.5 text-xs text-slate-300">
-          <span>Bienvenido, <strong class="text-white"><%= current_user.nombre %></strong></span>
-          <span class="truncate text-blue-300 font-medium"><%= current_store&.name || current_user.comercio %></span>
+        <div class="flex items-center justify-between gap-2 border-t border-slate-800/80 pt-1.5 text-xs text-slate-300">
+          <div class="min-w-0 truncate">
+            <span>Bienvenido, <strong class="text-white"><%= current_user.nombre %></strong></span>
+            <span class="mx-1 text-slate-500">·</span>
+            <span class="text-blue-300 font-medium"><%= current_store&.name || current_user.comercio %></span>
+          </div>
+          <%= link_to "Tarjetas", cards_path, class: "sm:hidden shrink-0 rounded-md bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:text-white transition" %>
         </div>
       <% end %>
     </div>
@@ -86,7 +92,7 @@
     <%= yield %>
   </main>
 
-  <footer class="mt-auto border-t border-slate-200 bg-white safe-bottom">
+  <footer class="mt-auto border-t border-slate-200 bg-white <%= 'safe-bottom' unless logged_in? %>">
     <div class="mx-auto max-w-2xl px-4 py-3 text-center text-xs font-medium text-slate-500">
       <% if logged_in? %>
         <h4><%= current_store&.name || current_user.comercio %> · Terminal Electrónico</h4>
@@ -95,5 +101,48 @@
       <% end %>
     </div>
   </footer>
+
+  <% if logged_in? %>
+    <% mobile_tab_class = ->(active) { active ? "flex flex-col items-center justify-center gap-0.5 py-2 min-h-[56px] text-[11px] font-semibold text-blue-600" : "flex flex-col items-center justify-center gap-0.5 py-2 min-h-[56px] text-[11px] font-medium text-slate-600 hover:text-slate-900" } %>
+    <nav aria-label="Navegación móvil"
+         class="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-xs shadow-[0_-2px_10px_rgba(15,23,42,0.08)] safe-bottom">
+      <div class="mx-auto grid max-w-2xl grid-cols-5">
+        <%= link_to cashier_path, class: mobile_tab_class.call(controller_name == "cashier") do %>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span>Caja</span>
+        <% end %>
+
+        <%= link_to products_path, class: mobile_tab_class.call(controller_name == "products") do %>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          <span>Productos</span>
+        <% end %>
+
+        <%= link_to stock_path, class: mobile_tab_class.call(controller_name == "stock") do %>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>Stock</span>
+        <% end %>
+
+        <%= link_to sales_path, class: mobile_tab_class.call(controller_name == "sales") do %>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Ventas</span>
+        <% end %>
+
+        <%= link_to root_path, class: mobile_tab_class.call(controller_name == "orders") do %>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <span>Cobrar</span>
+        <% end %>
+      </div>
+    </nav>
+  <% end %>
 </body>
 </html>

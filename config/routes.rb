@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   get "cashier" => "cashier#show", as: :cashier
   get "stock" => "stock#index", as: :stock
   post "stock/adjust" => "stock#adjust", as: :adjust_stock
+  get "sales" => "sales#index", as: :sales
 
   get "user/edit" => "users#edit", as: :edit_current_user
   get "signup" => "users#new", as: :signup

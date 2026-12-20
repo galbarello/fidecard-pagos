@@ -154,10 +154,34 @@ Immutable audit trail recording every gateway purchase attempt and response for 
 
 ---
 
+## Multi-Tenant Store, Catalog & Inventory Models
+
+In addition to `User`, `Card`, `Order`, and `OrderTransaction`, the store POS extension adds:
+
+### 5. `Store` (`app/models/store.rb`) & `StoreScoped` (`app/models/concerns/store_scoped.rb`)
+- Each merchant account belongs to a `Store` (`name`, unique `slug`, `currency`).
+- `ApplicationController` sets `Current.store` from `current_user.store` on every authenticated request.
+- `Product`, `Card`, `Order`, and `StockMovement` include `StoreScoped`, which provides `belongs_to :store`, `for_store(store)` scoping, and `before_validation :assign_current_store` on create; controllers always query through `current_store` so tenants can never read or mutate each other's records.
+
+### 6. `Product` (`app/models/product.rb`)
+- `StoreScoped` catalog item with `ean` (unique per store when present), `name`, `description`, `price` (`decimal(10,2)`), `stock_quantity` (integer, default `0`), `min_stock_threshold` (integer, default `5`), `active`, and `has_one_attached :photo` (Active Storage).
+- Provides `low_stock?` (`stock_quantity <= min_stock_threshold`) and `Product.find_by_ean(code)`.
+
+### 7. `OrderItem` (`app/models/order_item.rb`)
+- Line items belonging to an `Order` (optional `belongs_to :product`).
+- Snapshots `product_name`, `ean`, and `unit_price` at purchase time and computes `subtotal = unit_price * quantity`, ensuring historical receipts remain accurate even if product prices or names change later.
+
+### 8. `StockMovement` (`app/models/stock_movement.rb`)
+- Immutable `StoreScoped` inventory ledger recording `movement_type` (`"sale"`, `"restock"`, `"adjustment"`), `delta`, `stock_after`, `note`, and references to `product`, `order` (optional), and `user` (optional).
+- `StockMovement.record!` wraps the update inside `product.with_lock` for concurrency safety and allows negative stock on sales so checkout is never blocked.
+- `Order#deduct_stock_once!` atomically deducts stock for all `order_items` exactly once when an order becomes `approved` (safe against duplicate Mercado Pago webhooks or polling).
+
+---
+
 ## Database Storage & Migrations
 
-- **Schema:** `db/schema.rb` (`ActiveRecord::Schema[8.1]`, version `2011_04_06_023039`).
-- **Migrations:** 10 historical migrations in `db/migrate/` versioned as `ActiveRecord::Migration[4.2]`.
+- **Schema:** `db/schema.rb` (`ActiveRecord::Schema[8.1]`).
+- **Migrations:** Historical migrations plus Rails 8.1 migrations for Mercado Pago, Multi-Tenancy (`stores`), Active Storage, `products`, `order_items`, and `stock_movements`.
 - **SQLite File Paths (`config/database.yml`):**
   - `development`: `db/development.sqlite3`
   - `test`: `db/test.sqlite3`
