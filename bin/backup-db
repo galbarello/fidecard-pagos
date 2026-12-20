@@ -1,0 +1,44 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Safe online SQLite hot backup using SQLite3::Backup (works under WAL mode without stopping Puma).
+# Usage:
+#   bin/backup-db [source_db_path] [backup_dir]
+# Environment:
+#   BACKUP_KEEP_DAYS (default: 14)
+
+require "fileutils"
+require "sqlite3"
+
+source_path = ARGV[0] || ENV.fetch("SQLITE_DB_PATH", File.expand_path("../storage/production.sqlite3", __dir__))
+backup_dir  = ARGV[1] || ENV.fetch("BACKUP_DIR", File.expand_path("../storage/backups", __dir__))
+keep_days   = Integer(ENV.fetch("BACKUP_KEEP_DAYS", "14"))
+
+unless File.exist?(source_path)
+  warn "Database file not found: #{source_path}"
+  exit 1
+end
+
+FileUtils.mkdir_p(backup_dir)
+timestamp = Time.now.utc.strftime("%Y%m%d_%H%M%S")
+target_path = File.join(backup_dir, "#{File.basename(source_path, '.sqlite3')}_#{timestamp}.sqlite3")
+
+source_db = SQLite3::Database.new(source_path, readonly: true)
+target_db = SQLite3::Database.new(target_path)
+
+begin
+  backup = SQLite3::Backup.new(target_db, "main", source_db, "main")
+  backup.step(-1)
+  backup.finish
+ensure
+  target_db.close
+  source_db.close
+end
+
+# Prune backups older than keep_days
+cutoff = Time.now - (keep_days * 86_400)
+Dir.glob(File.join(backup_dir, "*.sqlite3")).each do |file|
+  File.delete(file) if File.mtime(file) < cutoff
+end
+
+puts "SQLite backup completed: #{target_path} (#{File.size(target_path)} bytes)"
