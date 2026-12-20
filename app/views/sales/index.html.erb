@@ -49,6 +49,37 @@
     <% end %>
   </div>
 
+  <%# Compact Monotributo Rolling 12m Gauge %>
+  <% if @monitor&.applicable %>
+    <% pill_classes = case @monitor.alert_level
+       when :exclusion_risk then "border-rose-300 bg-rose-50 text-rose-950"
+       when :category_exceeded, :critical then "border-orange-300 bg-orange-50 text-orange-950"
+       when :warning then "border-amber-300 bg-amber-50 text-amber-950"
+       else "border-indigo-200 bg-indigo-50/70 text-slate-900"
+       end %>
+    <%= link_to fiscal_path,
+          data: { testid: "sales-monotributo-pill" },
+          class: "block rounded-2xl border p-3.5 shadow-xs transition hover:brightness-[0.98] #{pill_classes}" do %>
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-xs font-bold uppercase tracking-wider">
+            Monotributo Cat. <%= @monitor.category %> · <%= @monitor.category_pct %>%
+          </p>
+          <p class="text-xs opacity-80 truncate">
+            <% if @monitor.alert_title.present? %>
+              <%= @monitor.alert_title %>
+            <% else %>
+              12m: $<%= format("%.2f", @monitor.rolling_12m_total) %> · Margen Cat. <%= @monitor.category %>: $<%= format("%.2f", @monitor.remaining_in_category) %>
+            <% end %>
+          </p>
+        </div>
+        <span class="shrink-0 rounded-full bg-white/80 px-2.5 py-1 text-xs font-bold text-slate-800">
+          Panel Fiscal &rarr;
+        </span>
+      </div>
+    <% end %>
+  <% end %>
+
   <%# Daily KPI summary cards %>
   <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
     <div class="col-span-2 sm:col-span-1 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-xs">
@@ -130,6 +161,20 @@
                 <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
                   <%= provider_label %>
                 </span>
+                <% authorized_factura = order.invoices.find { |inv| inv.authorized? && !inv.credit_note? } %>
+                <% authorized_nc = order.invoices.find { |inv| inv.authorized? && inv.credit_note? } %>
+                <% if authorized_factura %>
+                  <%= link_to "FC #{authorized_factura.formatted_number}",
+                        invoice_path(authorized_factura),
+                        data: { testid: "order-invoice-badge" },
+                        class: "rounded-full bg-indigo-100 px-2 py-0.5 font-mono text-[11px] font-bold text-indigo-800 hover:bg-indigo-200 transition" %>
+                <% end %>
+                <% if authorized_nc %>
+                  <%= link_to "NC #{authorized_nc.formatted_number}",
+                        invoice_path(authorized_nc),
+                        data: { testid: "order-credit-note-badge" },
+                        class: "rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-900 hover:bg-amber-200 transition" %>
+                <% end %>
                 <span class="text-xs text-slate-400"><%= order.created_at.strftime("%H:%M") %></span>
               </div>
 

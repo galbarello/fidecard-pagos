@@ -177,6 +177,16 @@ In addition to `User`, `Card`, `Order`, and `OrderTransaction`, the store POS ex
 - `StockMovement.record!` wraps the update inside `product.with_lock` for concurrency safety and allows negative stock on sales so checkout is never blocked.
 - `Order#deduct_stock_once!` atomically deducts stock for all `order_items` exactly once when an order becomes `approved` (safe against duplicate Mercado Pago webhooks or polling).
 
+### 9. `Customer`, `LoyaltyRule` & `LoyaltyTransaction` (`app/models/customer.rb`, `loyalty_rule.rb`, `loyalty_transaction.rb`)
+- `Customer` (`StoreScoped`) stores shopper contact details, social handles (`instagram_handle`, `facebook_handle`, `tiktok_handle`), unique `loyalty_code` (`FID-XXXXXX`), and atomic `points_balance`.
+- `LoyaltyRule` (`StoreScoped`) defines quantity, day-of-week, payment-method, and visit-milestone accelerators evaluated by `Loyalty::Calculator` (best single accelerator wins; points earned on net amount paid).
+- `LoyaltyTransaction` records immutable `earn`, `redeem`, and `adjust` ledger entries via `LoyaltyTransaction.record!`.
+
+### 10. `Invoice` (`app/models/invoice.rb`) & Store Fiscal Fields
+- `Store` includes CUIT (Argentine Modulo-11 validated), `tax_condition` (`monotributo`, `responsable_inscripto`, `exento`), `monotributo_category` (`A`–`K`), `fiscal_activity_type` (`goods` / `services`), `punto_de_venta`, `prior_12m_external_revenue`, `monotributo_warn_pct`, `monotributo_critical_pct`, and `arca_environment` (`mock`, `homologacion`, `produccion`).
+- `Invoice` (`StoreScoped`) stores authorized electronic vouchers (`factura_c` = `cbte_tipo 11`, `nota_credito_c` = `cbte_tipo 13`, schema ready for `factura_a`/`factura_b`), unique `(store_id, punto_de_venta, cbte_tipo, cbte_nro)`, `associated_invoice_id` for credit notes, `cae`, `cae_due_date`, `public_token`, and official RG 4892/2020 Base64 JSON QR generation (`#arca_qr_url`, `#arca_qr_svg`).
+- `Fiscal::MonotributoMonitor` computes rolling 365-day net invoiced revenue (`facturas - credit_notes + prior_12m_external_revenue`) against `config/monotributo_scales.yml`.
+
 ---
 
 ## Database Storage & Migrations

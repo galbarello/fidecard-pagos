@@ -81,4 +81,54 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
     post invoices_url(order_id: bar_order.id)
     assert_response :not_found
   end
+
+  test "emits Nota de Credito C, subtracts from rolling 12m Monotributo total, prevents duplicates, and shows badges on /sales" do
+    sign_in_as(@foo_user)
+    order = Order.create!(store: @store, user: @foo_user, payment_provider: "cash", amount: 4500.00, status: "approved")
+
+    post invoices_url(order_id: order.id)
+    factura = Invoice.last
+    assert_equal 4500.to_d, Fiscal::MonotributoMonitor.new(store: @store).call.invoiced_12m_total
+
+    # /sales displays Monotributo pill and FC badge
+    get sales_url
+    assert_response :success
+    assert_includes response.body, "FC #{factura.formatted_number}"
+    assert_includes response.body, "Monotributo Cat. A"
+
+    # Emit Nota de Credito C
+    assert_difference("Invoice.count") do
+      post credit_note_invoice_url(factura)
+    end
+    nc = Invoice.last
+    assert_redirected_to invoice_url(nc)
+    assert nc.credit_note?
+    assert_equal 13, nc.cbte_tipo
+    assert_equal factura.id, nc.associated_invoice_id
+    assert_equal 4500.to_d, nc.total_amount.to_d
+
+    # Rolling 12m Monotributo total drops back to 0
+    assert_equal 0.to_d, Fiscal::MonotributoMonitor.new(store: @store).call.invoiced_12m_total
+
+    # Duplicate credit note is prevented
+    assert_no_difference("Invoice.count") do
+      post credit_note_invoice_url(factura)
+    end
+    assert_redirected_to invoice_url(nc)
+
+    # /sales now shows both FC and NC badges
+    get sales_url
+    assert_response :success
+    assert_includes response.body, "NC #{nc.formatted_number}"
+  end
+
+  test "cannot emit credit note for another store invoice" do
+    bar_store = stores(:bar_store)
+    bar_order = Order.create!(store: bar_store, user: @bar_user, payment_provider: "cash", amount: 300.00, status: "approved")
+    bar_invoice = Fiscal::ArcaMockGateway.new.authorize!(store: bar_store, order: bar_order, total_amount: 300.00)
+
+    sign_in_as(@foo_user)
+    post credit_note_invoice_url(bar_invoice)
+    assert_response :not_found
+  end
 end

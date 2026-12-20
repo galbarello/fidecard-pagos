@@ -17,7 +17,7 @@ class SalesController < ApplicationController
 
     orders_scope = current_store.orders
                                 .where(created_at: @range)
-                                .includes(:order_items, :user, :customer)
+                                .includes(:order_items, :user, :customer, :invoices)
                                 .order(created_at: :desc)
 
     all_day_orders = orders_scope.to_a
@@ -29,6 +29,7 @@ class SalesController < ApplicationController
     @total_orders_count = all_day_orders.size
 
     @orders, @pagination = paginate(orders_scope)
+    @monitor = Fiscal::MonotributoMonitor.new(store: current_store).call
 
     @breakdown = PROVIDER_LABELS.map do |provider, label|
       matching = @approved_orders.select { |order| order.payment_provider == provider }

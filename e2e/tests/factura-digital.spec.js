@@ -47,6 +47,27 @@ test.describe("Factura Digital C (ARCA Mock) & Printable /factura/:token", () =>
     await expect(page.locator('[data-testid="invoice-number"]')).toHaveText("0002-00000001");
     await expect(page.locator("main svg").first()).toBeVisible();
 
+    // 5. Verify /sales shows Monotributo pill and FC invoice badge
+    await page.goto("/sales");
+    await expectNoHorizontalOverflow(page);
+    await expect(page.locator('[data-testid="sales-monotributo-pill"]')).toBeVisible();
+    await expect(page.locator('[data-testid="order-invoice-badge"]')).toHaveText("FC 0002-00000001");
+
+    // 6. Click FC badge -> Emit Nota de Crédito C -> verify associated invoice & rolling 12m drops back to $0.00
+    await page.locator('[data-testid="order-invoice-badge"]').click();
+    await expect(page).toHaveURL(/\/invoices\/\d+$/);
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Emitir Nota de Crédito C" }).click();
+    await expect(page.locator('[data-testid="associated-invoice"]')).toContainText("Factura C 0002-00000001");
+    await expect(page.locator('[data-testid="invoice-cae"]')).toHaveText(/^\d{14}$/);
+
+    await page.goto("/sales");
+    await expect(page.locator('[data-testid="order-credit-note-badge"]')).toHaveText("NC 0002-00000001");
+
+    await page.goto("/fiscal");
+    await expect(page.locator('[data-testid="rolling-12m-total"]')).toHaveText("$0.00");
+
     expect(errors).toEqual([]);
   });
 });
