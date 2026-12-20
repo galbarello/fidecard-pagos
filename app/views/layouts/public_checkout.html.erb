@@ -19,9 +19,9 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <img src="/icon.svg" alt="Fidecard Pagos" class="h-7 w-7 rounded-lg shrink-0">
         <div class="min-w-0">
-          <p class="text-[11px] font-medium uppercase tracking-wider text-blue-300 leading-none">Pago Seguro</p>
+          <p class="text-[11px] font-medium uppercase tracking-wider text-blue-300 leading-none"><%= content_for?(:header_kicker) ? yield(:header_kicker) : "Pago Seguro" %></p>
           <h1 class="truncate text-sm font-semibold text-white">
-            <%= @order&.store&.name || "Fidecard Pagos" %>
+            <%= @store&.name || @order&.store&.name || "Fidecard Pagos" %>
           </h1>
         </div>
       </div>

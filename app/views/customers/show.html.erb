@@ -46,8 +46,11 @@
             class: "min-h-[44px] inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition" %>
       <%= link_to "Editar cliente", edit_customer_path(@customer),
             class: "min-h-[44px] inline-flex items-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 transition" %>
+      <%= link_to "Tarjeta digital", public_loyalty_card_path(@customer.loyalty_code),
+            class: "min-h-[44px] inline-flex items-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 transition" %>
       <% if @customer.whatsapp_digits.present? %>
-        <% wa_msg = "Hola #{@customer.name}! Tenés #{@customer.points_balance} puntos disponibles en #{current_store&.name || current_user.comercio} (Código: #{@customer.loyalty_code})." %>
+        <% card_url = public_loyalty_card_url(@customer.loyalty_code) %>
+        <% wa_msg = "Hola #{@customer.name}! Tenés #{@customer.points_balance} puntos en #{current_store&.name || current_user.comercio} (Código: #{@customer.loyalty_code}). Mirá tu tarjeta digital y promos vigentes acá: #{card_url}" %>
         <a href="https://wa.me/<%= @customer.whatsapp_digits %>?text=<%= ERB::Util.url_encode(wa_msg) %>"
            target="_blank"
            rel="noopener noreferrer"

@@ -68,3 +68,18 @@ All HTTP routes are defined in `config/routes.rb`. All authenticated endpoints e
 | `GET` | `/stock` | `stock#index` | `stock` | Yes | Paginated live stock overview, low-stock alerts, quick restock/adjust forms, and movement ledger |
 | `POST` | `/stock/adjust` | `stock#adjust` | `adjust_stock` | Yes | Records an atomic `StockMovement` (`restock` or `adjustment`) by `product_id` or `ean` |
 | `GET` | `/sales` | `sales#index` | `sales` | Yes | Daily register summary (`?date=YYYY-MM-DD&page=...`), payment-method breakdown, and receipt links |
+
+### Customer Fidelization, Accelerators & Digital Card (`CustomersController`, `LoyaltyController`, `Public::LoyaltyCardsController`)
+
+| Method | Path | Controller#Action | Named Route | Auth Required | Description |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | `/customers` | `customers#index` | `customers` | Yes | Paginated, searchable customer directory (name, WhatsApp, DNI, `FID-` code, social handles) |
+| `GET` / `POST` | `/customers/new`, `/customers` | `customers#new`, `#create` | `new_customer` | Yes | Register frequent customer with Instagram/Facebook/TikTok handles (HTML & JSON quick-add) |
+| `GET` | `/customers/lookup` | `customers#lookup` | `lookup_customers` | Yes | JSON lookup by `loyalty_code`, `phone`, or search query for `/cashier` |
+| `POST` | `/customers/:id/adjust_points` | `customers#adjust_points` | `adjust_points_customer` | Yes | Atomic manual points adjustment (`LoyaltyTransaction.record!`) |
+| `GET` | `/loyalty` | `loyalty#index` | `loyalty` | Yes | Store base loyalty settings & accelerator rules management (presets + custom builder) |
+| `PATCH` | `/loyalty/settings` | `loyalty#update_settings` | `loyalty_settings` | Yes | Update store earn rate, point value, and max discount % cap |
+| `POST` | `/loyalty/rules` | `loyalty#create_rule` | `loyalty_rules` | Yes | Create quantity, day-of-week, payment-method, or visit-milestone accelerator |
+| `POST` / `DELETE` | `/loyalty/rules/:id/toggle`, `/loyalty/rules/:id` | `loyalty#toggle_rule`, `#destroy_rule` | `toggle_loyalty_rule` | Yes | Pause/activate or delete an accelerator rule |
+| `POST` | `/cashier/loyalty_preview` | `cashier#loyalty_preview` | `cashier_loyalty_preview` | Yes | Live JSON calculation of best matching accelerators, discounts, and points to earn |
+| `GET` | `/fidelidad/:code` | `public/loyalty_cards#show` | `public_loyalty_card` | No | Public customer digital loyalty card with scannable QR, points balance, active promos, and history |
