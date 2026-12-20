@@ -54,14 +54,38 @@ All HTTP routes are defined in `config/routes.rb`.
 
 ### Card Registry (`CardsController`)
 
-Supports both **HTML** and **JSON** (`.json` or `Accept: application/json`) responses.
+Supports both **HTML** and **JSON** (`.json` or `Accept: application/json`) responses. All records are scoped to `Current.store`.
 
 | Method | Path | Controller#Action | Named Route | Auth Required | Description |
 | --- | --- | --- | --- | --- | --- |
-| `GET` | `/cards` | `cards#index` | `cards` | Yes | Lists all registered cards |
+| `GET` | `/cards` | `cards#index` | `cards` | Yes | Lists all registered cards for the current store |
 | `GET` | `/cards/new` | `cards#new` | `new_card` | Yes | New card form |
 | `POST` | `/cards` | `cards#create` | `cards` | Yes | Creates a card (`302` HTML / `201 Created` JSON; `422` on error) |
 | `GET` | `/cards/:id` | `cards#show` | `card` | Yes | Shows a single card |
 | `GET` | `/cards/:id/edit` | `cards#edit` | `edit_card` | Yes | Edit card form |
 | `PATCH` / `PUT` | `/cards/:id` | `cards#update` | `card` | Yes | Updates a card (`302` HTML / `200 OK` JSON; `422` on error) |
 | `DELETE` | `/cards/:id` | `cards#destroy` | `card` | Yes | Deletes a card (`302` HTML / `200 OK` JSON) |
+
+### Product Catalog (`ProductsController`)
+
+All products are isolated per store via `StoreScoped` and support rear-camera photos (Active Storage) and EAN barcode lookup.
+
+| Method | Path | Controller#Action | Named Route | Auth Required | Description |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | `/products` | `products#index` | `products` | Yes | Lists/searches store products (`?q=...`) |
+| `GET` | `/products/new` | `products#new` | `new_product` | Yes | New product form with camera photo capture & EAN scanner |
+| `POST` | `/products` | `products#create` | `products` | Yes | Creates a product (`422` on error) |
+| `GET` | `/products/:id` | `products#show` | `product` | Yes | Shows product details, photo, and current stock |
+| `GET` | `/products/:id/edit` | `products#edit` | `edit_product` | Yes | Edit product form |
+| `PATCH` / `PUT` | `/products/:id` | `products#update` | `product` | Yes | Updates a product (`422` on error) |
+| `DELETE` | `/products/:id` | `products#destroy` | `product` | Yes | Deletes a product |
+| `GET` | `/products/lookup` | `products#lookup` | `lookup_products` | Yes | JSON lookup by `?ean=...` for live scanner-to-cart (`200` / `404`) |
+
+### Mobile Cashier, Stock & Daily Register (`CashierController`, `StockController`, `SalesController`)
+
+| Method | Path | Controller#Action | Named Route | Auth Required | Description |
+| --- | --- | --- | --- | --- | --- |
+| `GET` | `/cashier` | `cashier#show` | `cashier` | Yes | Mobile scan-to-cart cashier with Cash (*vuelto*) and Mercado Pago QR checkout |
+| `GET` | `/stock` | `stock#index` | `stock` | Yes | Live stock overview, low-stock alerts, quick restock/adjust forms, and movement ledger |
+| `POST` | `/stock/adjust` | `stock#adjust` | `adjust_stock` | Yes | Records an atomic `StockMovement` (`restock` or `adjustment`) by `product_id` or `ean` |
+| `GET` | `/sales` | `sales#index` | `sales` | Yes | Daily register summary (`?date=YYYY-MM-DD`), payment-method breakdown, and receipt links |

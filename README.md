@@ -1,6 +1,6 @@
 # Fidecard Pagos
 
-**Fidecard Pagos** is a Spanish-localized electronic payment terminal (POS) web application built with **Ruby on Rails 8.1** and **Ruby 4.0**. It allows authenticated merchants (*comercios*) to manage registered payment cards, validate cardholder details on the fly, process credit/debit card transactions via **ActiveMerchant**, and display LCD-style transaction receipts.
+**Fidecard Pagos** is a Spanish-localized, multi-tenant mobile store POS, inventory, and electronic payment terminal web application built with **Ruby on Rails 8.1** and **Ruby 4.0**. A merchant (*comercio*) can run an entire shop from a cellphone: capture product photos and EAN barcodes with the camera, ring up carts in **Caja** (Cash with live *vuelto* or Mercado Pago Interoperable QR / Card), track atomic stock movements, review the **Daily Register (`/sales`)**, and display LCD-style transaction receipts.
 
 ---
 
@@ -69,70 +69,115 @@ sequenceDiagram
 
 ```mermaid
 erDiagram
+    STORES {
+        integer id PK
+        string name
+        string slug
+        string currency
+    }
+
     USERS {
         integer id PK
+        integer store_id FK
         string username
         string email
-        string password_hash
-        string password_salt
         string comercio
         string nombre
-        datetime created_at
-        datetime updated_at
+    }
+
+    PRODUCTS {
+        integer id PK
+        integer store_id FK
+        string ean
+        string name
+        decimal price
+        integer stock_quantity
+        integer min_stock_threshold
+        boolean active
     }
 
     CARDS {
         integer id PK
-        string card_number "limit 8"
+        integer store_id FK
+        string card_number
         string first_name
         string last_name
         date card_expires_on
-        datetime created_at
-        datetime updated_at
     }
 
     ORDERS {
         integer id PK
-        integer amount
-        string ip_address
-        string first_name
-        string last_name
-        string card_type
-        date card_expires_on
-        integer finana "installments 1..36"
-        string description
-        datetime created_at
-        datetime updated_at
+        integer store_id FK
+        integer user_id FK
+        string payment_provider
+        string status
+        decimal amount
+        decimal cash_received
+        decimal cash_change
+        datetime stock_deducted_at
+        string external_reference
+    }
+
+    ORDER_ITEMS {
+        integer id PK
+        integer order_id FK
+        integer product_id FK
+        string product_name
+        string ean
+        decimal unit_price
+        integer quantity
+        decimal subtotal
+    }
+
+    STOCK_MOVEMENTS {
+        integer id PK
+        integer store_id FK
+        integer product_id FK
+        integer order_id FK
+        integer user_id FK
+        string movement_type
+        integer delta
+        integer stock_after
+        string note
     }
 
     ORDER_TRANSACTIONS {
         integer id PK
         integer order_id FK
         string action
-        integer amount "in cents"
+        string provider
+        string status
+        integer amount
         boolean success
         string authorization
-        string message
-        text params "YAML serialized hash"
-        datetime created_at
-        datetime updated_at
     }
 
+    STORES ||--o{ USERS : "has_many"
+    STORES ||--o{ PRODUCTS : "has_many"
+    STORES ||--o{ CARDS : "has_many"
+    STORES ||--o{ ORDERS : "has_many"
+    STORES ||--o{ STOCK_MOVEMENTS : "has_many"
+    ORDERS ||--o{ ORDER_ITEMS : "has_many"
     ORDERS ||--o{ ORDER_TRANSACTIONS : "has_many :transactions"
+    ORDERS ||--o{ STOCK_MOVEMENTS : "has_many"
+    PRODUCTS ||--o{ ORDER_ITEMS : "has_many"
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : "has_many"
 ```
 
 ---
 
 ## Key Features
 
-- **Merchant Authentication:** Sign up, login (via username or email), profile editing, and session-based access control backed by `BCrypt` password hashing.
-- **Card Registry (CRUD):** Manage registered cards (`card_number`, cardholder name, and expiration date) via HTML views or JSON endpoints.
-- **One-Click Card Lookup:** Entering a card number on the payment terminal and pressing **Validar** auto-populates the cardholder's name and expiration date from the `cards` table.
+- **Multi-Tenant Store Isolation (`Store` & `StoreScoped`):** Every merchant account belongs to a `Store`, automatically isolating products, stock movements, orders, and cards via `Current.store`.
+- **Camera Product Catalog (`/products`):** Add and edit store products on a phone with rear-camera photo capture (client-side compression + Active Storage) and live EAN barcode scanning (`BarcodeDetector` on Android Chrome + `@zxing/browser` fallback on iOS Safari).
+- **Mobile Cashier (`/cashier`):** Scan EAN barcodes or tap product tiles into a live cart, see low/zero-stock warnings without blocking sales, calculate Cash *vuelto* with quick bill buttons, or charge via **Mercado Pago Interoperable Dynamic QR**.
+- **Atomic Stock Ledger (`/stock`):** Idempotent stock deduction upon order approval (`Order#deduct_stock_once!`), manual restock/adjustment by product or EAN, low-stock alerts, and full `StockMovement` audit history.
+- **Daily Register (`/sales`):** Date-filterable summary of daily approved revenue, order count, units sold, payment-method breakdown (`Efectivo`, `QR Interoperable`, `Tarjeta MP`, `Tarjeta Local`), and direct links to itemized LCD receipts.
+- **Mobile-First PWA Navigation:** Thumb-friendly fixed bottom tab bar (`Caja`, `Productos`, `Stock`, `Ventas`, `Cobrar`) on phones with `safe-bottom` support and desktop top navigation on wider screens.
 - **Mercado Pago Dynamic QR (Interoperable) & Card Payment Brick:** Generate on-screen EMVCo QR codes compatible with Mercado Pago, MODO, Ualá, and bank apps (via Orders API `/v1/orders`), or accept tokenized cards via Mercado Pago Card Payment Brick (`/v1/payments`) with HMAC-SHA256 verified webhooks.
 - **Offline Mocking Infrastructure (`MERCADO_PAGO_MOCK=true`):** Develop, demo, and test all QR and card flows with zero network calls and zero transaction fees (built-in QR payment simulator & deterministic mock card tokens).
-- **Electronic Payment Processing (Legacy):** Preserves existing ActiveMerchant support (`PortaCash`, `Visa`, `MasterCard`, `Discover`, `American Express`) and `Validar` card registry lookup.
-- **Transaction Audit Log & LCD Receipts:** Every purchase attempt records an `OrderTransaction` with authorization code, status message, and serialized gateway response parameters, rendered in a dot-matrix LCD receipt view.
-- **Production-Ready Container Deployment:** Multi-stage `Dockerfile`, `Thruster`, `Docker Compose`, and `Kamal` configurations with automatic `db:prepare` and persistent SQLite volume mounting.
+- **Card Registry & Legacy POS (`/cards`, `/`):** Manage registered cards (`Validar` auto-fill) and legacy ActiveMerchant card flows.
+- **Production-Ready Container Deployment & Local CI:** Multi-stage `Dockerfile`, `Thruster`, `Docker Compose`, `Kamal`, and `bin/ci` (Zeitwerk + Minitest + Playwright E2E across iPhone 15 WebKit, Android Pixel 7, and Desktop Chrome).
 
 ---
 
