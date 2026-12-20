@@ -3,7 +3,8 @@ require "securerandom"
 class Order < ApplicationRecord
   include StoreScoped
 
-  PAYMENT_PROVIDERS = %w[cash mercado_pago_qr mercado_pago].freeze
+  PAYMENT_PROVIDERS = %w[cash mercado_pago_qr mercado_pago express_wallet apple_pay google_pay].freeze
+  WALLET_PROVIDERS  = %w[express_wallet apple_pay google_pay].freeze
   TERMINAL_STATUSES = %w[approved rejected cancelled expired].freeze
   PENDING_STATUSES  = %w[pending created in_process].freeze
 
@@ -45,6 +46,18 @@ class Order < ApplicationRecord
     mercado_pago_card? || mercado_pago_qr?
   end
 
+  def express_wallet?
+    payment_provider.in?(WALLET_PROVIDERS)
+  end
+
+  def expired?
+    expires_at.present? && expires_at < Time.current
+  end
+
+  def wallet_active?
+    express_wallet? && status == "created" && public_token.present? && !expired?
+  end
+
   def approved?
     status == "approved"
   end
@@ -84,7 +97,7 @@ class Order < ApplicationRecord
   end
 
   def cancel_qr!
-    return false unless qr_active?
+    return false unless qr_active? || wallet_active?
 
     result = Payments::Gateway.for(payment_provider).cancel(self)
     apply_payment_result!(result, action: "cancel")
@@ -95,6 +108,7 @@ class Order < ApplicationRecord
     updates = { status: result.status }
     updates[:external_order_id] = result.external_order_id if result.external_order_id.present?
     updates[:qr_data] = result.qr_data if result.qr_data.present?
+    updates[:payment_provider] = result.provider if result.provider.in?(%w[apple_pay google_pay])
     update_columns(updates.merge(updated_at: Time.current))
 
     # Avoid recording duplicate transactions for idempotent webhook/polling deliveries
@@ -155,7 +169,19 @@ class Order < ApplicationRecord
   def qr_svg
     return nil if qr_data.blank?
 
-    RQRCode::QRCode.new(qr_data).as_svg(
+    build_qr_svg(qr_data)
+  end
+
+  def checkout_qr_svg(url)
+    return nil if url.blank?
+
+    build_qr_svg(url)
+  end
+
+  private
+
+  def build_qr_svg(content)
+    RQRCode::QRCode.new(content).as_svg(
       color: "0f172a",
       shape_rendering: "crispEdges",
       module_size: 6,
@@ -165,12 +191,14 @@ class Order < ApplicationRecord
     )
   end
 
-  private
-
   def assign_defaults
     self.payment_provider = "mercado_pago_qr" if payment_provider.blank?
     self.status = "pending" if status.blank?
     self.external_reference ||= SecureRandom.uuid
+    if express_wallet?
+      self.public_token ||= SecureRandom.urlsafe_base64(24)
+      self.expires_at ||= 15.minutes.from_now
+    end
   end
 
   def compute_amount_from_items

@@ -32,6 +32,9 @@ Rails.application.routes.draw do
     end
   end
 
+  get "pay/:token" => "public/checkouts#show", as: :public_checkout
+  post "pay/:token/confirm" => "public/checkouts#confirm", as: :confirm_public_checkout
+
   namespace :webhooks do
     post "mercado_pago" => "mercado_pago#create", as: :mercado_pago
   end

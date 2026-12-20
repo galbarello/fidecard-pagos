@@ -272,8 +272,13 @@ export default class extends Controller {
       this.cashSectionTarget.classList.toggle("hidden", this.provider !== "cash")
     }
     if (this.hasSubmitBtnTarget) {
-      this.submitBtnTarget.textContent =
-        this.provider === "cash" ? "Cobrar en Efectivo" : "Cobrar con QR Interoperable"
+      if (this.provider === "cash") {
+        this.submitBtnTarget.textContent = "Cobrar en Efectivo"
+      } else if (this.provider === "express_wallet") {
+        this.submitBtnTarget.textContent = "Cobrar con Apple / Google Pay"
+      } else {
+        this.submitBtnTarget.textContent = "Cobrar con QR Interoperable"
+      }
     }
   }
 
