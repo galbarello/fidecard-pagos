@@ -13,9 +13,10 @@ class OrderItem < ApplicationRecord
 
   def snapshot_product_and_subtotal
     if product.present?
-      self.product_name = product.name if product_name.blank?
-      self.ean = product.ean if ean.blank?
-      self.unit_price = product.price if unit_price.blank?
+      # Authoritatively snapshot catalog product fields server-side to prevent client price tampering
+      self.product_name = product.name
+      self.ean = product.ean
+      self.unit_price = product.price
     end
 
     if unit_price.present? && quantity.present?

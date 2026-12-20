@@ -212,7 +212,7 @@ class Order < ApplicationRecord
     return if order_items.empty?
 
     total = order_items.reject(&:marked_for_destruction?).sum do |item|
-      price = item.unit_price.presence || item.product&.price || 0
+      price = item.product&.price || item.unit_price.presence || 0
       (price.to_d * item.quantity.to_i).round(2)
     end
     self.amount = total if total > 0

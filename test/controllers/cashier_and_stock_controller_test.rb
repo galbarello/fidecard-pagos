@@ -96,4 +96,26 @@ class CashierAndStockControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to stock_url
     assert_equal bar_initial, @bar_product.reload.stock_quantity
   end
+
+  test "ignores client-tampered unit_price and amount for catalog products" do
+    sign_in_as(@foo_user)
+
+    post orders_url, params: {
+      order: {
+        payment_provider: "cash",
+        amount: "0.02",
+        cash_received: "5000.00",
+        order_items_attributes: {
+          "0" => { product_id: @yerba.id, product_name: "Hacked", unit_price: "0.01", quantity: 2 }
+        }
+      }
+    }
+
+    order = Order.last
+    assert_redirected_to order_url(order)
+    assert_equal (@yerba.price * 2).round(2), order.amount.to_d
+    item = order.order_items.first
+    assert_equal @yerba.price, item.unit_price.to_d
+    assert_equal @yerba.name, item.product_name
+  end
 end
