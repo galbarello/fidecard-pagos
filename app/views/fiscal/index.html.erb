@@ -177,4 +177,67 @@
       </button>
     <% end %>
   </div>
+
+  <!-- ARCA X.509 Certificate Onboarding (Zero-CLI CSR Generator) -->
+  <div class="fc-card p-5 space-y-4">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-ink-700">Certificado Digital ARCA (WSAA / WSFEv1)</h3>
+        <p class="text-xs text-ink-600 mt-0.5">
+          Emisor principal: <strong><%= @issuer.name %></strong>
+          <% if @issuer.formatted_cuit %>
+            · <span class="font-mono"><%= @issuer.formatted_cuit %></span>
+          <% end %>
+        </p>
+      </div>
+      <% if @issuer.arca_credentials_ready? %>
+        <span data-testid="arca-cert-status" class="shrink-0 rounded-full bg-trust-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-trust-700">
+          Certificado activo
+        </span>
+      <% elsif @issuer.arca_key_generated? %>
+        <span data-testid="arca-cert-status" class="shrink-0 rounded-full bg-loyalty-50 border border-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-900">
+          Falta subir .crt
+        </span>
+      <% else %>
+        <span data-testid="arca-cert-status" class="shrink-0 rounded-full bg-surface-muted border border-border px-2.5 py-1 text-[11px] font-semibold text-ink-600">
+          Modo Simulación
+        </span>
+      <% end %>
+    </div>
+
+    <% if @issuer.arca_cert_expires_at.present? %>
+      <p class="text-xs text-trust-700 font-medium">
+        Vencimiento del certificado instalado: <strong class="font-mono"><%= @issuer.arca_cert_expires_at.strftime("%d/%m/%Y") %></strong>
+      </p>
+    <% end %>
+
+    <div class="rounded-xl border border-border bg-surface-muted/60 p-3.5 space-y-2.5">
+      <p class="text-xs font-bold text-ink-900">Paso 1 · Generar solicitud de certificado (CSR)</p>
+      <p class="text-xs text-ink-600">
+        Genera una clave privada RSA-2048 (guardada cifrada en el servidor) y descarga el archivo <code class="font-mono">.csr</code> para subir en ARCA (<em>WSASS</em> o <em>Certificados Digitales</em>).
+      </p>
+      <%= button_to "Generar y descargar CSR (.csr)",
+            fiscal_generate_csr_path,
+            method: :post,
+            form: { data: { turbo: false } },
+            class: "fc-btn fc-btn-secondary min-h-[44px] text-xs font-bold" %>
+    </div>
+
+    <div class="rounded-xl border border-border bg-surface-muted/60 p-3.5 space-y-2.5">
+      <p class="text-xs font-bold text-ink-900">Paso 2 · Subir certificado emitido por ARCA (.crt)</p>
+      <%= form_with url: fiscal_upload_certificate_path, method: :patch, multipart: true, local: true, class: "space-y-2.5" do %>
+        <div>
+          <label for="certificate_file" class="fc-label text-xs">Archivo .crt / .pem</label>
+          <input id="certificate_file"
+                 type="file"
+                 name="certificate_file"
+                 accept=".crt,.pem,.cer,application/x-x509-ca-cert"
+                 class="block w-full text-xs text-ink-600 file:mr-3 file:min-h-[40px] file:rounded-xl file:border-0 file:bg-ink-950 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-800">
+        </div>
+        <button type="submit" class="fc-btn fc-btn-trust min-h-[44px] text-xs font-bold">
+          Instalar certificado ARCA
+        </button>
+      <% end %>
+    </div>
+  </div>
 </section>

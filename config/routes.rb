@@ -35,6 +35,8 @@ Rails.application.routes.draw do
 
   get "fiscal" => "fiscal#index", as: :fiscal
   patch "fiscal/settings" => "fiscal#update_settings", as: :fiscal_settings
+  post "fiscal/generate_csr" => "fiscal#generate_csr", as: :fiscal_generate_csr
+  patch "fiscal/upload_certificate" => "fiscal#upload_certificate", as: :fiscal_upload_certificate
   resources :invoices, only: [ :index, :show, :create ] do
     member do
       post :credit_note
