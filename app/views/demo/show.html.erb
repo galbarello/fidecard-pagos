@@ -1,0 +1,113 @@
+<% title "Guía Demo" %>
+
+<section class="space-y-4">
+  <!-- Hero Banner -->
+  <div class="rounded-2xl bg-gradient-to-br from-ink-950 via-[#12275A] to-brand-600 p-5 text-white shadow-md ring-1 ring-white/10 space-y-3">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-200">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
+          DEMO INTERACTIVA LISTA
+        </span>
+        <h2 class="mt-2 text-xl font-extrabold text-white"><%= @store.name %></h2>
+        <p class="text-xs text-blue-100/90 mt-0.5">
+          Recorrido guiado para mostrar Fidecard Pagos a comercios en 2 minutos (100% offline, sin costos).
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+      <div class="rounded-xl bg-white/10 p-2.5">
+        <p class="fc-money text-lg font-extrabold text-white"><%= @store.products.count %></p>
+        <p class="text-[11px] text-blue-200">Productos</p>
+      </div>
+      <div class="rounded-xl bg-white/10 p-2.5">
+        <p class="fc-money text-lg font-extrabold text-white"><%= @store.customers.count %></p>
+        <p class="text-[11px] text-blue-200">Clientes</p>
+      </div>
+      <div class="rounded-xl bg-white/10 p-2.5">
+        <p class="fc-money text-lg font-extrabold text-amber-300"><%= @monitor.applicable ? "#{@monitor.category_pct}%" : "OK" %></p>
+        <p class="text-[11px] text-blue-200">Cat. <%= @monitor.category || "A" %></p>
+      </div>
+    </div>
+
+    <% if demo_session? %>
+      <div class="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-white/15">
+        <p class="text-[11px] text-blue-100/80">¿Terminaste una demo con un comercio? Restablecé todo en 1 toque:</p>
+        <%= button_to "Reiniciar datos Demo",
+              demo_reset_path,
+              method: :post,
+              data: { testid: "demo-reset-btn" },
+              class: "min-h-[40px] cursor-pointer rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 px-3.5 py-1.5 text-xs font-bold text-white transition" %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Interactive 7-Step Feature Showcase -->
+  <div class="space-y-2.5">
+    <h3 class="text-xs font-bold uppercase tracking-wider text-ink-600 px-1">Guión de demostración (1 toque por paso)</h3>
+
+    <article class="fc-card p-4 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-ink-950">1. Caja Móvil + Fidelidad + Vuelto</p>
+        <p class="text-xs text-ink-600">Agregá productos, buscá a <strong>Sofía Martínez</strong> (4 visitas → próximo 5ta visita +200 pts) y cobrá en Efectivo, QR, Transferencia o Apple/Google Pay.</p>
+      </div>
+      <%= link_to "Abrir Caja", cashier_path, class: "fc-btn fc-btn-primary min-h-[44px] shrink-0 px-3.5 text-xs" %>
+    </article>
+
+    <article class="fc-card p-4 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-ink-950">2. Cobro Rápido (QR · Transferencia · Wallets)</p>
+        <p class="text-xs text-ink-600">Generá un QR Interoperable (MP/MODO/Ualá), mostrale tu Alias <code class="font-mono">palermo.fidecard.mp</code> o enviá link Apple/Google Pay por WhatsApp.</p>
+      </div>
+      <%= link_to "Cobrar", root_path, class: "fc-btn fc-btn-secondary min-h-[44px] shrink-0 px-3.5 text-xs" %>
+    </article>
+
+    <article class="fc-card p-4 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-ink-950">3. Catálogo con Cámara + Scanner EAN</p>
+        <p class="text-xs text-ink-600">8 productos argentinos cargados con códigos EAN, precios y estados de stock (normal, bajo y sin stock).</p>
+      </div>
+      <%= link_to "Productos", products_path, class: "fc-btn fc-btn-secondary min-h-[44px] shrink-0 px-3.5 text-xs" %>
+    </article>
+
+    <article class="fc-card p-4 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-ink-950">4. Control de Stock y Alertas</p>
+        <p class="text-xs text-ink-600">Mirá las alertas de bajo stock (Alfajor, Dulce de Leche), reponé en 1 toque (+5/+10) y revisá el historial de movimientos.</p>
+      </div>
+      <%= link_to "Stock", stock_path, class: "fc-btn fc-btn-secondary min-h-[44px] shrink-0 px-3.5 text-xs" %>
+    </article>
+
+    <article class="fc-card p-4 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-ink-950">5. Ventas del Día + Factura C en 1 toque</p>
+        <p class="text-xs text-ink-600">Desglose por medio de pago, badges <span class="font-mono font-bold text-indigo-700">FC</span> / <span class="font-mono font-bold text-amber-800">NC</span> y ventas listas para emitir Factura Digital C.</p>
+      </div>
+      <div class="flex flex-col gap-1.5 shrink-0">
+        <%= link_to "Ventas", sales_path, class: "fc-btn fc-btn-secondary min-h-[40px] px-3.5 text-xs" %>
+        <% if @unfactured_order %>
+          <%= link_to "Emitir FC", order_path(@unfactured_order), class: "fc-btn fc-btn-trust min-h-[40px] px-3.5 text-xs" %>
+        <% end %>
+      </div>
+    </article>
+
+    <article class="fc-card p-4 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-ink-950">6. Panel Fiscal · Alerta Monotributo &amp; ARCA</p>
+        <p class="text-xs text-ink-600">Mostrá el aviso preventivo al ~83% de Categoría A, generación de CSR sin consola y comprobantes emitidos.</p>
+      </div>
+      <%= link_to "Panel Fiscal", fiscal_path, class: "fc-btn fc-btn-secondary min-h-[44px] shrink-0 px-3.5 text-xs" %>
+    </article>
+
+    <% if @sample_customer %>
+      <article class="fc-card p-4 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-ink-950">7. Tarjeta Digital del Cliente (Vista Comprador)</p>
+          <p class="text-xs text-ink-600">Abrí la tarjeta de <strong><%= @sample_customer.name %></strong> con QR escaneable, saldo en puntos, redes sociales y promos vigentes.</p>
+        </div>
+        <%= link_to "Ver Tarjeta", public_loyalty_card_path(@sample_customer.loyalty_code), class: "fc-btn fc-btn-secondary min-h-[44px] shrink-0 px-3.5 text-xs" %>
+      </article>
+    <% end %>
+  </div>
+</section>
