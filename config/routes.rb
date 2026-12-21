@@ -44,6 +44,9 @@ Rails.application.routes.draw do
     end
   end
 
+  get "hola" => "landing#show", as: :landing
+  get "precios" => "landing#show", as: :pricing
+
   get "demo" => "demo#show", as: :demo
   post "demo/start" => "demo#start", as: :demo_start
   post "demo/reset" => "demo#reset", as: :demo_reset
