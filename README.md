@@ -244,6 +244,7 @@ Detailed guides covering every aspect of the application live in [`docs/`](docs/
 | Document | Description |
 | --- | --- |
 | [Architecture Overview](docs/architecture.md) | System layers, request lifecycle, Propshaft assets, Spanish I18n, and directory layout |
+| [Design System & Brand Guide](docs/design-system.md) | New Fidecard logo, Obsidian & Cobalt color tokens, self-hosted fonts, and `.fc-*` UI primitives |
 | [Domain & Data Model](docs/domain-and-data-model.md) | Detailed schema, Active Record models, validations, virtual attributes, and migrations |
 | [Payment Workflow](docs/payment-workflow.md) | End-to-end POS transaction flows (Mercado Pago QR, Card Brick, Mock & ActiveMerchant) |
 | [Mercado Pago Setup & Mocking](docs/mercado-pago-setup.md) | Account requirements, Store/POS setup, webhooks, and zero-cost offline mock infrastructure |

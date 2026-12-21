@@ -3,7 +3,7 @@
 
 <section class="space-y-4">
   <!-- Digital Loyalty Card -->
-  <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-5 text-white shadow-md space-y-4">
+  <div class="rounded-2xl bg-gradient-to-br from-ink-950 via-[#12275A] to-brand-600 p-5 text-white shadow-md ring-1 ring-white/10 space-y-4">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
         <p class="text-[11px] font-semibold uppercase tracking-widest text-blue-300"><%= @store.name %></p>
@@ -18,9 +18,9 @@
     <div class="rounded-xl bg-white/10 p-4 flex items-center justify-between gap-3">
       <div>
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Puntos disponibles</p>
-        <p data-testid="card-points" class="text-3xl font-extrabold text-amber-300"><%= @customer.points_balance %> pts</p>
+        <p data-testid="card-points" class="fc-money text-3xl font-extrabold text-amber-300"><%= @customer.points_balance %> pts</p>
         <% redeemable_value = (@customer.points_balance * @store.loyalty_point_value.to_d).round(2) %>
-        <p class="text-xs text-slate-200 mt-0.5">Equivale a hasta <strong>$<%= format("%.2f", redeemable_value) %></strong> en descuentos</p>
+        <p class="text-xs text-slate-200 mt-0.5">Equivale a hasta <strong class="fc-money">$<%= format("%.2f", redeemable_value) %></strong> en descuentos</p>
       </div>
     </div>
 
