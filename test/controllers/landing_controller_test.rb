@@ -6,8 +6,11 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Tu caja, tus cobros, tus clientes frecuentes y tu Factura C"
     assert_includes response.body, "Plan Barrio"
+    assert_includes response.body, "Productos ilimitados"
+    assert_includes response.body, "10 Facturas C / mes"
     assert_includes response.body, "$14.900"
-    assert_includes response.body, "Plan Cooperativa"
+    assert_includes response.body, "Exportación CSV mensual"
+    assert_includes response.body, "no apto para dividir una misma unidad económica"
     assert_includes response.body, "Probar Demo Interactiva"
   end
 

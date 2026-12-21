@@ -131,4 +131,40 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
     post credit_note_invoice_url(bar_invoice)
     assert_response :not_found
   end
+
+  test "exports accountant CSV with signed Factura C / Nota de Credito C rows, formula protection, and store isolation" do
+    sign_in_as(@foo_user)
+    issuer = @store.primary_fiscal_issuer
+
+    factura = Fiscal::ArcaMockGateway.new.authorize!(
+      issuer: issuer,
+      total_amount: 3200.00,
+      customer_name: "=SUM(A1:A2)"
+    )
+    nc = Fiscal::ArcaMockGateway.new.authorize!(
+      issuer: issuer,
+      associated_invoice: factura,
+      invoice_type: "nota_credito_c",
+      total_amount: 3200.00,
+      customer_name: "Cliente Normal"
+    )
+    bar_invoice = Fiscal::ArcaMockGateway.new.authorize!(
+      issuer: stores(:bar_store).primary_fiscal_issuer,
+      total_amount: 9999.00,
+      customer_name: "Otra Tienda"
+    )
+
+    get export_invoices_url(format: :csv)
+    assert_response :success
+    assert_equal "text/csv", response.media_type
+
+    csv_body = response.body.force_encoding("UTF-8")
+    assert_includes csv_body, "Fecha,Tipo,Codigo_ARCA,Punto_de_Venta,Numero,CUIT_Emisor"
+    assert_includes csv_body, "3200.00"
+    assert_includes csv_body, "-3200.00"
+    assert_includes csv_body, factura.cae
+    assert_includes csv_body, nc.cae
+    assert_includes csv_body, "'=SUM(A1:A2)"
+    assert_not_includes csv_body, bar_invoice.cae
+  end
 end
