@@ -39,6 +39,9 @@ Rails.application.routes.draw do
   patch "fiscal/upload_certificate" => "fiscal#upload_certificate", as: :fiscal_upload_certificate
   post "fiscal/test_connection" => "fiscal#test_connection", as: :fiscal_test_connection
   resources :invoices, only: [ :index, :show, :create ] do
+    collection do
+      get :export
+    end
     member do
       post :credit_note
     end

@@ -6,6 +6,17 @@ class InvoicesController < ApplicationController
     @invoices, @pagination = paginate(scope)
   end
 
+  def export
+    invoices = current_store.invoices.authorized.includes(:fiscal_issuer, :associated_invoice).order(emitted_at: :asc, id: :asc)
+    csv_data = build_accountant_csv(invoices)
+    filename = "fidecard-comprobantes-#{Time.zone.today.strftime('%Y-%m')}.csv"
+
+    send_data csv_data,
+              filename: filename,
+              type: "text/csv; charset=utf-8",
+              disposition: "attachment"
+  end
+
   def show
     @invoice = current_store.invoices.includes(:customer, :associated_invoice, :credit_notes, order: :order_items).find(params[:id])
     @store = current_store
@@ -88,5 +99,55 @@ class InvoicesController < ApplicationController
     name = params[:customer_name].presence || customer&.name.presence || "Consumidor Final"
     doc_type = dni.present? ? 96 : 99
     [ doc_type, dni, name ]
+  end
+
+  def build_accountant_csv(invoices)
+    headers = %w[
+      Fecha Tipo Codigo_ARCA Punto_de_Venta Numero CUIT_Emisor
+      Cliente Doc_Tipo Doc_Numero Importe_Total Moneda CAE Vto_CAE
+      Comprobante_Asociado Entorno
+    ]
+
+    rows = [ headers ]
+    invoices.each do |inv|
+      signed_amount = inv.credit_note? ? -inv.total_amount.to_d : inv.total_amount.to_d
+      issuer_cuit = inv.fiscal_issuer&.cuit || current_store.cuit
+      env = inv.raw_response.is_a?(Hash) ? inv.raw_response["environment"] : "mock"
+      asoc = inv.associated_invoice&.formatted_number
+
+      rows << [
+        (inv.emitted_at || inv.created_at).strftime("%Y-%m-%d"),
+        inv.display_title,
+        inv.cbte_tipo,
+        format("%04d", inv.punto_de_venta.to_i),
+        inv.formatted_number,
+        issuer_cuit,
+        csv_safe(inv.customer_name),
+        inv.doc_type_label,
+        inv.customer_doc_number,
+        format("%.2f", signed_amount),
+        inv.currency,
+        inv.cae,
+        inv.cae_due_date&.strftime("%Y-%m-%d"),
+        asoc,
+        env
+      ]
+    end
+
+    "\uFEFF" + rows.map { |row| row.map { |cell| csv_cell(cell) }.join(",") }.join("\r\n") + "\r\n"
+  end
+
+  def csv_safe(value)
+    str = value.to_s
+    str.match?(/\A[=+\-@\t\r]/) ? "'#{str}" : str
+  end
+
+  def csv_cell(value)
+    str = value.to_s
+    if str.include?(",") || str.include?("\"") || str.include?("\n") || str.include?("\r")
+      "\"#{str.gsub('"', '""')}\""
+    else
+      str
+    end
   end
 end

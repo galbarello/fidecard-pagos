@@ -1,13 +1,18 @@
 <% title "Facturas Emitidas" %>
 
 <section class="space-y-4">
-  <div class="flex items-center justify-between gap-2">
+  <div class="flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h2 class="text-lg font-bold text-slate-900">Comprobantes Emitidos</h2>
-      <p class="text-xs text-slate-500">Historial de Facturas C y Notas de Crédito C del comercio.</p>
+      <h2 class="text-lg font-extrabold text-ink-950">Comprobantes Emitidos</h2>
+      <p class="text-xs text-ink-600">Historial de Facturas C y Notas de Crédito C del comercio.</p>
     </div>
-    <%= link_to "← Panel Fiscal", fiscal_path,
-          class: "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <%= link_to "Exportar CSV (Contador)", export_invoices_path(format: :csv),
+            data: { turbo: false, testid: "export-invoices-csv" },
+            class: "inline-flex min-h-[44px] items-center rounded-xl border border-emerald-200 bg-trust-50 px-3 py-2 text-xs font-bold text-trust-700 hover:bg-emerald-100 transition" %>
+      <%= link_to "← Panel Fiscal", fiscal_path,
+            class: "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+    </div>
   </div>
 
   <% if @invoices.any? %>
