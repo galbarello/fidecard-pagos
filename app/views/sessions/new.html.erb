@@ -40,4 +40,21 @@
       </button>
     </div>
   <% end %>
+
+  <% if Demo::StoreSeeder.enabled? %>
+    <div class="border-t border-border pt-5 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-ink-600">¿Querés mostrar la app a un comercio?</p>
+        <span class="rounded-full bg-trust-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-trust-700">1 toque</span>
+      </div>
+      <%= button_to "Probar Demo Completa (Almacén Palermo)",
+            demo_start_path,
+            method: :post,
+            data: { testid: "start-demo-btn" },
+            class: "w-full fc-btn fc-btn-trust min-h-[48px] text-sm font-bold" %>
+      <p class="text-[11px] text-ink-600 text-center">
+        Incluye productos, stock, clientes, aceleradores, ventas del día, Factura C y alertas de Monotributo.
+      </p>
+    </div>
+  <% end %>
 </section>

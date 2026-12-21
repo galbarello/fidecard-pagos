@@ -44,6 +44,10 @@ Rails.application.routes.draw do
     end
   end
 
+  get "demo" => "demo#show", as: :demo
+  post "demo/start" => "demo#start", as: :demo_start
+  post "demo/reset" => "demo#reset", as: :demo_reset
+
   get "user/edit" => "users#edit", as: :edit_current_user
   get "signup" => "users#new", as: :signup
   match "logout" => "sessions#destroy", as: :logout, via: [ :get, :delete ]
