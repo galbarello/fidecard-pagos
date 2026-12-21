@@ -11,20 +11,20 @@
   </div>
 
   <% if @invoices.any? %>
-    <div class="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-4 shadow-xs">
+    <div class="fc-card divide-y divide-slate-100 px-4">
       <% @invoices.each do |invoice| %>
         <article class="flex items-center justify-between gap-3 py-3">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="rounded-md bg-slate-900 px-2 py-0.5 text-xs font-bold text-white"><%= invoice.display_title %></span>
-              <span class="font-mono text-sm font-bold text-slate-900"><%= invoice.formatted_number %></span>
+              <span class="rounded-md bg-ink-950 px-2 py-0.5 text-xs font-bold text-white"><%= invoice.display_title %></span>
+              <span class="font-mono text-sm font-bold text-ink-950"><%= invoice.formatted_number %></span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 truncate">
+            <p class="text-xs text-ink-600 mt-0.5 truncate">
               <%= invoice.customer_name %> · CAE <%= invoice.cae %> · <%= (invoice.emitted_at || invoice.created_at).strftime("%d/%m/%Y %H:%M") %>
             </p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="text-sm font-extrabold <%= invoice.credit_note? ? 'text-rose-700' : 'text-slate-900' %>">
+            <span class="fc-money text-sm font-extrabold <%= invoice.credit_note? ? 'text-danger-600' : 'text-ink-950' %>">
               <%= invoice.credit_note? ? "-" : "" %>$<%= format("%.2f", invoice.total_amount.to_d) %>
             </span>
             <%= link_to "Ver", invoice_path(invoice),

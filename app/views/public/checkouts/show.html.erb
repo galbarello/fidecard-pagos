@@ -1,9 +1,9 @@
 <% content_for :title, "Pagar a #{@order.store.name}" %>
 
-<section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-5">
-  <div class="text-center space-y-1 border-b border-slate-100 pb-4">
-    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= @order.store.name %></p>
-    <p class="text-3xl font-extrabold tracking-tight text-slate-900">
+<section class="fc-card p-5 space-y-5">
+  <div class="text-center space-y-1 border-b border-border pb-4">
+    <p class="text-xs font-semibold uppercase tracking-wider text-ink-600"><%= @order.store.name %></p>
+    <p class="fc-money text-3xl font-extrabold tracking-tight text-ink-950">
       $<%= format("%.2f", @order.amount.to_d) %>
     </p>
     <% if @order.description.present? %>
