@@ -38,6 +38,30 @@ class FiscalController < ApplicationController
     redirect_to fiscal_path, alert: e.message
   end
 
+  def test_connection
+    issuer = current_store.primary_fiscal_issuer
+    unless issuer.live_arca?
+      return redirect_to fiscal_path, notice: "Modo Simulación ARCA activo (sin conexión externa). Cambiá el entorno a Homologación o Producción para probar ARCA en vivo."
+    end
+
+    wsfe = Fiscal::WsfeClient.new
+    dummy = wsfe.dummy(environment: issuer.arca_environment)
+    unless dummy[:ok]
+      return redirect_to fiscal_path, alert: "ARCA WSFEv1 respondió estado degradado (App=#{dummy[:app_server]}, DB=#{dummy[:db_server]}, Auth=#{dummy[:auth_server]})."
+    end
+
+    auth = Fiscal::WsaaClient.new.authenticate!(issuer: issuer)
+    last_nro = wsfe.last_authorized_voucher(
+      issuer: issuer,
+      auth: auth,
+      punto_de_venta: issuer.punto_de_venta,
+      cbte_tipo: Invoice::INVOICE_TYPES["factura_c"]
+    )
+    redirect_to fiscal_path, notice: "Conexión ARCA (#{issuer.arca_environment}) exitosa · Última Factura C PV #{issuer.punto_de_venta}: N° #{last_nro}."
+  rescue Fiscal::WsaaClient::Error, Fiscal::WsfeClient::Error => e
+    redirect_to fiscal_path, alert: e.message
+  end
+
   private
 
   def extract_certificate_pem

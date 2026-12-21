@@ -1,6 +1,6 @@
 # RFC-003: Live ARCA (ex-AFIP) `WSAA` + `WSFEv1` Electronic Invoicing
 
-- **Status:** Deferred (Post-PMF / First Live Merchant Onboarding)
+- **Status:** Implemented (PRs #45 & #46 — `FiscalIssuer`, encrypted X.509 credentials, zero-CLI CSR generator, `WsaaClient`, `WsfeClient`, `ArcaLiveGateway`, `GatewayFactory`)
 - **Date:** 2026-12-20
 - **Depends On:** Factura Digital Phase 1 (PRs #39, #40, #41)
 

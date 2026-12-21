@@ -37,6 +37,7 @@ Rails.application.routes.draw do
   patch "fiscal/settings" => "fiscal#update_settings", as: :fiscal_settings
   post "fiscal/generate_csr" => "fiscal#generate_csr", as: :fiscal_generate_csr
   patch "fiscal/upload_certificate" => "fiscal#upload_certificate", as: :fiscal_upload_certificate
+  post "fiscal/test_connection" => "fiscal#test_connection", as: :fiscal_test_connection
   resources :invoices, only: [ :index, :show, :create ] do
     member do
       post :credit_note
