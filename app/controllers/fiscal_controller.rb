@@ -1,9 +1,12 @@
 class FiscalController < ApplicationController
   before_action :login_required
 
+  MAX_CERT_BYTES = 64.kilobytes
+
   def index
     @store = current_store
-    @monitor = Fiscal::MonotributoMonitor.new(store: @store).call
+    @issuer = current_store.primary_fiscal_issuer
+    @monitor = Fiscal::MonotributoMonitor.new(issuer: @issuer).call
     @scales = Fiscal::MonotributoMonitor.scales
   end
 
@@ -15,7 +18,38 @@ class FiscalController < ApplicationController
     end
   end
 
+  def generate_csr
+    issuer = current_store.primary_fiscal_issuer
+    csr_pem = Fiscal::CsrGenerator.generate!(issuer)
+    send_data csr_pem,
+              filename: "fidecard-#{issuer.cuit}.csr",
+              type: "application/pkcs10",
+              disposition: "attachment"
+  rescue Fiscal::CsrGenerator::Error => e
+    redirect_to fiscal_path, alert: e.message
+  end
+
+  def upload_certificate
+    issuer = current_store.primary_fiscal_issuer
+    pem = extract_certificate_pem
+    cert = Fiscal::CsrGenerator.install_certificate!(issuer, pem)
+    redirect_to fiscal_path, notice: "Certificado ARCA instalado correctamente (vence #{cert.not_after.strftime('%d/%m/%Y')})."
+  rescue Fiscal::CsrGenerator::Error => e
+    redirect_to fiscal_path, alert: e.message
+  end
+
   private
+
+  def extract_certificate_pem
+    if params[:certificate_file].respond_to?(:read)
+      uploaded = params[:certificate_file]
+      raise Fiscal::CsrGenerator::Error, "El archivo de certificado es demasiado grande." if uploaded.size > MAX_CERT_BYTES
+
+      uploaded.read.to_s
+    else
+      params[:certificate_pem].to_s
+    end
+  end
 
   def fiscal_settings_params
     params.fetch(:store, {}).permit(

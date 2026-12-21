@@ -37,8 +37,9 @@ module Fiscal
       @scales ||= YAML.load_file(Rails.root.join("config/monotributo_scales.yml"))
     end
 
-    def initialize(store:, pending_amount: 0, max_item_unit_price: 0, at: Time.current)
-      @store = store
+    def initialize(store: nil, issuer: nil, pending_amount: 0, max_item_unit_price: 0, at: Time.current)
+      @issuer = issuer || store&.primary_fiscal_issuer
+      @store = store || @issuer&.store
       @pending_amount = pending_amount.to_d
       @max_item_unit_price = max_item_unit_price.to_d
       @at = at
@@ -52,7 +53,8 @@ module Fiscal
       top_limit = categories.fetch(top_category).to_d
       max_unit_price = scales.fetch("max_unit_price_goods").to_d
 
-      unless @store&.monotributo?
+      subject = @issuer || @store
+      unless subject&.monotributo?
         return Status.new(
           applicable: false,
           effective_label: scales["effective_label"],
@@ -62,13 +64,13 @@ module Fiscal
         )
       end
 
-      category = categories.key?(@store.monotributo_category) ? @store.monotributo_category : category_keys.first
+      category = categories.key?(subject.monotributo_category) ? subject.monotributo_category : category_keys.first
       category_limit = categories.fetch(category).to_d
       next_idx = category_keys.index(category) + 1
       next_category = category_keys[next_idx]
 
       invoiced_12m = compute_invoiced_12m_total
-      external_12m = @store.prior_12m_external_revenue.to_d
+      external_12m = subject.prior_12m_external_revenue.to_d
       rolling_total = (invoiced_12m + external_12m).round(2)
       projected_total = (rolling_total + @pending_amount).round(2)
 
@@ -81,7 +83,7 @@ module Fiscal
       remaining_top = [ (top_limit - projected_total).round(2), 0.to_d ].max
 
       suggested_category = category_keys.find { |k| categories[k].to_d >= projected_total } || "Excluido"
-      unit_price_exceeded = @store.fiscal_activity_type == "goods" && @max_item_unit_price > max_unit_price
+      unit_price_exceeded = subject.fiscal_activity_type == "goods" && @max_item_unit_price > max_unit_price
 
       alert_level, alert_title, alert_message, requires_confirmation = evaluate_alert(
         category: category,
@@ -132,7 +134,17 @@ module Fiscal
       return 0.to_d unless defined?(Invoice)
 
       window = (@at - 365.days)..@at
-      invoices = @store.invoices.authorized.where(emitted_at: window)
+      base_scope = if @issuer
+        if @issuer.primary?
+          @store.invoices.where(fiscal_issuer_id: [ @issuer.id, nil ])
+        else
+          @issuer.invoices
+        end
+      else
+        @store.invoices
+      end
+
+      invoices = base_scope.authorized.where(emitted_at: window)
       facturas = invoices.facturas.sum(:total_amount).to_d
       credits  = invoices.credit_notes.sum(:total_amount).to_d
       [ (facturas - credits).round(2), 0.to_d ].max
@@ -181,7 +193,8 @@ module Fiscal
         ]
       end
 
-      if proj_cat_pct >= @store.monotributo_critical_pct
+      subject = @issuer || @store
+      if proj_cat_pct >= subject.monotributo_critical_pct
         target_msg = next_category ? "antes de pasar a Categoría #{next_category}" : "del tope actual"
         return [
           :critical,
@@ -191,7 +204,7 @@ module Fiscal
         ]
       end
 
-      if proj_cat_pct >= @store.monotributo_warn_pct
+      if proj_cat_pct >= subject.monotributo_warn_pct
         target_msg = next_category ? "antes de pasar a Categoría #{next_category}" : "del tope actual"
         return [
           :warning,

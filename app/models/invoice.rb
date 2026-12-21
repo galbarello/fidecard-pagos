@@ -20,6 +20,7 @@ class Invoice < ApplicationRecord
 
   STATUSES = %w[pending authorized rejected].freeze
 
+  belongs_to :fiscal_issuer, optional: true
   belongs_to :order, optional: true
   belongs_to :customer, optional: true
   belongs_to :associated_invoice, class_name: "Invoice", optional: true
@@ -92,7 +93,7 @@ class Invoice < ApplicationRecord
     payload = {
       ver: 1,
       fecha: (emitted_at || created_at || Time.current).strftime("%Y-%m-%d"),
-      cuit: store.cuit.to_i,
+      cuit: (fiscal_issuer&.cuit || store.cuit).to_i,
       ptoVta: punto_de_venta.to_i,
       tipoCmp: cbte_tipo.to_i,
       nroCmp: cbte_nro.to_i,

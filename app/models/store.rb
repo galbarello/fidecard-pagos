@@ -13,10 +13,12 @@ class Store < ApplicationRecord
   has_many :customers, dependent: :destroy
   has_many :loyalty_transactions, dependent: :destroy
   has_many :loyalty_rules, dependent: :destroy
+  has_many :fiscal_issuers, dependent: :destroy
   has_many :invoices, dependent: :destroy
 
   before_validation :assign_slug, on: :create
   before_validation :normalize_cuit
+  after_save :sync_primary_fiscal_issuer
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true
@@ -53,7 +55,53 @@ class Store < ApplicationRecord
     "#{cuit[0, 2]}-#{cuit[2, 8]}-#{cuit[10]}"
   end
 
+  def primary_fiscal_issuer
+    fiscal_issuers.primary_first.first || fiscal_issuers.create!(
+      name: name,
+      cuit: cuit,
+      tax_condition: tax_condition,
+      monotributo_category: monotributo_category,
+      fiscal_activity_type: fiscal_activity_type,
+      punto_de_venta: punto_de_venta,
+      prior_12m_external_revenue: prior_12m_external_revenue,
+      monotributo_warn_pct: monotributo_warn_pct,
+      monotributo_critical_pct: monotributo_critical_pct,
+      arca_environment: arca_environment,
+      primary: true,
+      active: true
+    )
+  end
+
   private
+
+  FISCAL_SYNC_ATTRIBUTES = %w[
+    name cuit tax_condition monotributo_category fiscal_activity_type
+    punto_de_venta prior_12m_external_revenue monotributo_warn_pct
+    monotributo_critical_pct arca_environment
+  ].freeze
+
+  def sync_primary_fiscal_issuer
+    return unless (saved_changes.keys & FISCAL_SYNC_ATTRIBUTES).any? || fiscal_issuers.none?
+
+    issuer = fiscal_issuers.primary_first.first
+    attrs = {
+      name: name,
+      cuit: cuit,
+      tax_condition: tax_condition,
+      monotributo_category: monotributo_category,
+      fiscal_activity_type: fiscal_activity_type,
+      punto_de_venta: punto_de_venta,
+      prior_12m_external_revenue: prior_12m_external_revenue,
+      monotributo_warn_pct: monotributo_warn_pct,
+      monotributo_critical_pct: monotributo_critical_pct,
+      arca_environment: arca_environment
+    }
+    if issuer
+      issuer.update!(attrs)
+    else
+      fiscal_issuers.create!(attrs.merge(primary: true, active: true))
+    end
+  end
 
   def normalize_cuit
     cleaned = cuit.to_s.gsub(/\D/, "")

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_231000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_110000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -63,6 +63,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_231000) do
     t.index ["store_id"], name: "index_customers_on_store_id"
   end
 
+  create_table "fiscal_issuers", force: :cascade do |t|
+    t.integer "store_id", null: false
+    t.string "name", null: false
+    t.string "cuit"
+    t.string "tax_condition", default: "monotributo", null: false
+    t.string "monotributo_category", default: "A", null: false
+    t.string "fiscal_activity_type", default: "goods", null: false
+    t.integer "punto_de_venta", default: 1, null: false
+    t.decimal "prior_12m_external_revenue", precision: 14, scale: 2, default: "0.0", null: false
+    t.integer "monotributo_warn_pct", default: 80, null: false
+    t.integer "monotributo_critical_pct", default: 95, null: false
+    t.string "arca_environment", default: "mock", null: false
+    t.boolean "active", default: true, null: false
+    t.boolean "primary", default: false, null: false
+    t.text "arca_cert_pem"
+    t.text "arca_private_key_pem"
+    t.text "arca_ta_token"
+    t.text "arca_ta_sign"
+    t.datetime "arca_ta_expires_at"
+    t.datetime "arca_cert_expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["store_id", "cuit"], name: "index_fiscal_issuers_on_store_id_and_cuit", unique: true, where: "cuit IS NOT NULL"
+    t.index ["store_id", "primary"], name: "index_fiscal_issuers_on_store_id_and_primary"
+    t.index ["store_id"], name: "index_fiscal_issuers_on_store_id"
+  end
+
   create_table "invoices", force: :cascade do |t|
     t.integer "store_id", null: false
     t.integer "order_id"
@@ -85,8 +112,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_231000) do
     t.text "raw_response"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "fiscal_issuer_id"
     t.index ["associated_invoice_id"], name: "index_invoices_on_associated_invoice_id"
     t.index ["customer_id"], name: "index_invoices_on_customer_id"
+    t.index ["fiscal_issuer_id"], name: "index_invoices_on_fiscal_issuer_id"
     t.index ["order_id"], name: "index_invoices_on_order_id"
     t.index ["public_token"], name: "index_invoices_on_public_token", unique: true
     t.index ["store_id", "punto_de_venta", "cbte_tipo", "cbte_nro"], name: "index_invoices_on_store_pv_tipo_nro", unique: true
@@ -285,7 +314,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_231000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "customers", "stores"
+  add_foreign_key "fiscal_issuers", "stores"
   add_foreign_key "invoices", "customers"
+  add_foreign_key "invoices", "fiscal_issuers"
   add_foreign_key "invoices", "invoices", column: "associated_invoice_id"
   add_foreign_key "invoices", "orders"
   add_foreign_key "invoices", "stores"
