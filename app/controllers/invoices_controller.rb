@@ -22,9 +22,10 @@ class InvoicesController < ApplicationController
       return redirect_to invoice_path(existing), notice: "Esta venta ya cuenta con #{existing.display_title} #{existing.formatted_number}."
     end
 
+    issuer = current_store.primary_fiscal_issuer
     max_unit_price = order.order_items.map { |i| i.unit_price.to_d }.max || order.amount.to_d
     monitor = Fiscal::MonotributoMonitor.new(
-      store: current_store,
+      issuer: issuer,
       pending_amount: order.amount.to_d,
       max_item_unit_price: max_unit_price
     ).call
@@ -34,8 +35,8 @@ class InvoicesController < ApplicationController
     end
 
     doc_type, doc_number, doc_name = resolve_buyer_details(order)
-    invoice = Fiscal::ArcaMockGateway.new.authorize!(
-      store: current_store,
+    invoice = Fiscal::GatewayFactory.for(issuer).authorize!(
+      issuer: issuer,
       order: order,
       customer: order.customer,
       invoice_type: "factura_c",
@@ -46,6 +47,8 @@ class InvoicesController < ApplicationController
     )
 
     redirect_to invoice_path(invoice), notice: "#{invoice.display_title} #{invoice.formatted_number} emitida (CAE: #{invoice.cae})."
+  rescue Fiscal::ArcaLiveGateway::Error => e
+    redirect_to order_path(order), alert: e.message
   end
 
   def credit_note
@@ -59,8 +62,9 @@ class InvoicesController < ApplicationController
       return redirect_to invoice_path(existing), notice: "Esta factura ya cuenta con Nota de Crédito C #{existing.formatted_number}."
     end
 
-    credit_note = Fiscal::ArcaMockGateway.new.authorize!(
-      store: current_store,
+    issuer = invoice.fiscal_issuer || current_store.primary_fiscal_issuer
+    credit_note = Fiscal::GatewayFactory.for(issuer).authorize!(
+      issuer: issuer,
       order: invoice.order,
       customer: invoice.customer,
       associated_invoice: invoice,
@@ -72,6 +76,8 @@ class InvoicesController < ApplicationController
     )
 
     redirect_to invoice_path(credit_note), notice: "#{credit_note.display_title} #{credit_note.formatted_number} emitida (CAE: #{credit_note.cae})."
+  rescue Fiscal::ArcaLiveGateway::Error => e
+    redirect_to invoice_path(invoice), alert: e.message
   end
 
   private
