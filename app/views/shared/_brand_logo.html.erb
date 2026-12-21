@@ -1,0 +1,21 @@
+<%# Reusable Fidecard Pagos brand lockup. Locals: variant (:mark | :full), theme (:dark | :light), size (:sm | :md | :lg) %>
+<% variant = local_assigns.fetch(:variant, :mark) %>
+<% theme   = local_assigns.fetch(:theme, :dark) %>
+<% size    = local_assigns.fetch(:size, :md) %>
+<% icon_px = { sm: "h-8 w-8", md: "h-9 w-9", lg: "h-12 w-12" }[size] || "h-9 w-9" %>
+<% text_color = theme == :light ? "text-slate-950" : "text-white" %>
+<% sub_color  = theme == :light ? "text-blue-600" : "text-blue-300" %>
+
+<span class="inline-flex items-center gap-2.5 select-none">
+  <img src="/icon.svg" alt="Fidecard Pagos" class="<%= icon_px %> rounded-xl shadow-xs shrink-0">
+  <% if variant == :full %>
+    <span class="flex flex-col leading-none">
+      <span class="font-display text-lg font-extrabold tracking-tight <%= text_color %>">
+        Fidecard <span class="<%= sub_color %>">Pagos</span>
+      </span>
+      <span class="mt-0.5 text-[11px] font-medium <%= theme == :light ? 'text-slate-500' : 'text-slate-300' %>">
+        Caja · Cobros · Fidelidad · ARCA
+      </span>
+    </span>
+  <% end %>
+</span>

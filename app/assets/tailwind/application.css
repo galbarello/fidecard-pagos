@@ -1,6 +1,55 @@
 @import "tailwindcss";
 
-/* Preserved dot-matrix & digital LCD fonts for printed POS receipts */
+/* ============================================================================
+   Self-hosted Brand Typography (100% offline, zero external CDN requests)
+   ============================================================================ */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("plus-jakarta-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Preserved dot-matrix & digital LCD fonts for signature POS receipts */
 @font-face {
   font-family: "LCDDotRegular";
   src: url("font/lcddot-webfont.eot");
@@ -23,24 +72,199 @@
   font-style: normal;
 }
 
+/* ============================================================================
+   Fidecard Pagos Design Tokens (Tailwind CSS v4 @theme)
+   Palette: Obsidian Fintech & Mint Trust
+   ============================================================================ */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Neutrals & Surfaces */
+  --color-ink-950: #090E1A;
+  --color-ink-900: #0F172A;
+  --color-ink-700: #334155;
+  --color-ink-600: #475569;
+  --color-ink-400: #94A3B8;
+  --color-canvas: #F4F6FA;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EEF2F7;
+  --color-border: #DDE3EE;
+
+  /* Brand & Semantic Accents */
+  --color-brand-50: #EEF4FF;
+  --color-brand-100: #DCE8FF;
+  --color-brand-500: #3B82F6;
+  --color-brand-600: #1E5EFF;
+  --color-brand-700: #1547CC;
+
+  --color-trust-50: #ECFDF5;
+  --color-trust-600: #059669;
+  --color-trust-700: #047857;
+
+  --color-loyalty-50: #FFFBEB;
+  --color-loyalty-600: #D97706;
+
+  --color-danger-50: #FFF1F2;
+  --color-danger-600: #E11D48;
+
+  --color-fiscal-50: #EEF2FF;
+  --color-fiscal-600: #4F46E5;
+
+  /* Elevation */
+  --shadow-card: 0 1px 2px rgba(9, 14, 26, 0.04), 0 6px 16px rgba(9, 14, 26, 0.03);
+  --shadow-dock: 0 -4px 20px rgba(9, 14, 26, 0.08);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink-900);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ============================================================================
+   Semantic Component Primitives (.fc-*)
+   ============================================================================ */
+
+@layer components {
+  .fc-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .fc-card-muted {
+    background-color: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    border-radius: 0.875rem;
+  }
+
+  .fc-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink-700);
+    margin-bottom: 0.375rem;
+  }
+
+  .fc-input {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 0.75rem;
+    border: 1px solid #CBD5E1;
+    background-color: #F8FAFC;
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-ink-900);
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .fc-input::placeholder {
+    color: var(--color-ink-400);
+  }
+
+  .fc-input:focus {
+    outline: none;
+    border-color: var(--color-brand-600);
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 3px rgba(30, 94, 255, 0.16);
+  }
+
+  .fc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    border-radius: 0.75rem;
+    padding: 0.625rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 100ms ease, box-shadow 150ms ease;
+  }
+
+  .fc-btn:active {
+    transform: scale(0.985);
+  }
+
+  .fc-btn-primary {
+    background-color: var(--color-brand-600);
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(30, 94, 255, 0.25), 0 4px 10px rgba(30, 94, 255, 0.18);
+  }
+
+  .fc-btn-primary:hover {
+    background-color: var(--color-brand-700);
+  }
+
+  .fc-btn-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-ink-700);
+    border: 1px solid #CBD5E1;
+  }
+
+  .fc-btn-secondary:hover {
+    background-color: #F8FAFC;
+    border-color: #94A3B8;
+  }
+
+  .fc-btn-trust {
+    background-color: var(--color-trust-600);
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(5, 150, 105, 0.25), 0 4px 10px rgba(5, 150, 105, 0.16);
+  }
+
+  .fc-btn-trust:hover {
+    background-color: var(--color-trust-700);
+  }
+
+  .fc-btn-danger {
+    background-color: var(--color-danger-600);
+    color: #FFFFFF;
+  }
+
+  .fc-btn-danger:hover {
+    background-color: #BE123C;
+  }
+
+  .fc-money {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Signature retro POS LCD receipt display with refined modern bezel */
 .lcddisplay {
   width: 100%;
-  padding: 1rem 1.25rem;
-  background: linear-gradient(180deg, #b8d0b8 0%, #9eb99e 100%);
-  box-shadow: inset 1px 1px 6px rgba(0, 0, 0, 0.35);
-  color: #102010;
-  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.35);
-  border-radius: 0.75rem;
-  border: 2px solid #475569;
+  padding: 1.125rem 1.25rem;
+  background: linear-gradient(180deg, #bfd6bf 0%, #a4bfa4 100%);
+  box-shadow: inset 0 2px 8px rgba(9, 14, 26, 0.3), 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: #0e1f0e;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-radius: 0.875rem;
+  border: 2px solid #334155;
   overflow-wrap: anywhere;
 }
 
 .lcddisplay.dotmatrix {
-  font-family: "LCDDotRegular", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "LCDDotRegular", var(--font-mono);
 }
 
 .lcddisplay.lcddigits {
-  font-family: "Digital7", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "Digital7", var(--font-mono);
 }
 
 .safe-top {
@@ -49,4 +273,15 @@
 
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media print {
+  html, body {
+    background: #FFFFFF !important;
+  }
+
+  .fc-card {
+    box-shadow: none !important;
+    border-color: #CBD5E1 !important;
+  }
 }
