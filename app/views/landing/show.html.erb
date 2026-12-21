@@ -1,0 +1,269 @@
+<!-- HERO SECTION -->
+<section class="bg-gradient-to-b from-ink-950 via-[#0E1B3A] to-[#13295E] text-white">
+  <div class="mx-auto max-w-5xl px-4 py-12 sm:py-16 space-y-8">
+    <div class="max-w-3xl space-y-5">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-blue-200">
+        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+        Hecho para comercios de barrio y monotributistas en Argentina
+      </span>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-white">
+        Tu caja, tus cobros, tus clientes frecuentes y tu Factura C —
+        <span class="text-emerald-400">todo desde tu celular.</span>
+      </h1>
+
+      <p class="text-base sm:text-lg text-slate-200 leading-relaxed">
+        Cobrá en <strong>Efectivo</strong>, <strong>Transferencia (0% comisión)</strong>, <strong>QR Interoperable (MP, MODO, Ualá)</strong> y <strong>Apple/Google Pay</strong>. Fidelizá clientes por WhatsApp sin apps extra y recibí <strong>alertas antes de pasarte de tu categoría de Monotributo</strong>.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <% if @demo_enabled %>
+          <%= button_to "Probar Demo Interactiva ahora (1 toque)",
+                demo_start_path,
+                method: :post,
+                data: { testid: "landing-demo-cta" },
+                class: "fc-btn fc-btn-trust min-h-[54px] px-6 text-base font-bold w-full sm:w-auto" %>
+        <% end %>
+        <%= link_to "Crear cuenta gratis", signup_path,
+              class: "fc-btn fc-btn-primary min-h-[54px] px-6 text-base font-bold w-full sm:w-auto" %>
+        <a href="<%= @whatsapp_url %>"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="fc-btn min-h-[54px] px-5 text-sm font-semibold bg-white/10 border border-white/20 text-white hover:bg-white/15 w-full sm:w-auto">
+          Hablar por WhatsApp
+        </a>
+      </div>
+    </div>
+
+    <!-- Trust Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/10 text-xs sm:text-sm">
+      <div class="rounded-xl bg-white/5 border border-white/10 p-3.5">
+        <p class="fc-money text-lg font-extrabold text-emerald-400">0%</p>
+        <p class="text-slate-300 mt-0.5">Comisión extra de Fidecard sobre tus ventas</p>
+      </div>
+      <div class="rounded-xl bg-white/5 border border-white/10 p-3.5">
+        <p class="fc-money text-lg font-extrabold text-white">1 celular</p>
+        <p class="text-slate-300 mt-0.5">Sin comprar lectoras ni PC (iPhone y Android)</p>
+      </div>
+      <div class="rounded-xl bg-white/5 border border-white/10 p-3.5">
+        <p class="fc-money text-lg font-extrabold text-blue-300">ARCA</p>
+        <p class="text-slate-300 mt-0.5">Factura C, Nota de Crédito y QR oficial en 1 toque</p>
+      </div>
+      <div class="rounded-xl bg-white/5 border border-white/10 p-3.5">
+        <p class="fc-money text-lg font-extrabold text-amber-300">12 meses</p>
+        <p class="text-slate-300 mt-0.5">Alertas inteligentes de tope de Monotributo</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN POINTS / FEATURES -->
+<section id="funciones" class="mx-auto max-w-5xl px-4 py-12 sm:py-16 space-y-8">
+  <div class="max-w-2xl space-y-2">
+    <p class="text-xs font-bold uppercase tracking-wider text-brand-600">Todo lo que necesitás en el mostrador</p>
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-ink-950">Pensado para la realidad del comercio argentino</h2>
+    <p class="text-sm sm:text-base text-ink-600">
+      Menos planillas, menos comisiones y menos miedo a la recategorización. Todo integrado en una sola app instalable en tu teléfono.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <article class="fc-card p-6 space-y-2.5">
+      <span class="inline-flex rounded-xl bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">Caja &amp; Stock en el celular</span>
+      <h3 class="text-lg font-extrabold text-ink-950">Escaneá códigos EAN con la cámara y cobrá en segundos</h3>
+      <p class="text-sm text-ink-600 leading-relaxed">
+        Cargá productos con foto desde tu teléfono, armá el carrito escaneando códigos de barras, calculá el <strong>vuelto en efectivo</strong> al instante y recibí alertas automáticas de bajo stock sin frenar nunca una venta.
+      </p>
+    </article>
+
+    <article class="fc-card p-6 space-y-2.5">
+      <span class="inline-flex rounded-xl bg-trust-50 px-3 py-1 text-xs font-bold text-trust-700">Cobros sin intermediarios</span>
+      <h3 class="text-lg font-extrabold text-ink-950">Transferencia, QR Interoperable y Apple/Google Pay</h3>
+      <p class="text-sm text-ink-600 leading-relaxed">
+        Mostrá tu Alias/CVU listo para copiar o compartir por WhatsApp (0% comisión), generá QR dinámicos compatibles con <strong>Mercado Pago, MODO, Ualá y bancos</strong>, o enviá un link de pago rápido. Nunca guardamos datos de tarjetas.
+      </p>
+    </article>
+
+    <article class="fc-card p-6 space-y-2.5">
+      <span class="inline-flex rounded-xl bg-loyalty-50 px-3 py-1 text-xs font-bold text-amber-800">Fidelidad sin apps para el cliente</span>
+      <h3 class="text-lg font-extrabold text-ink-950">Hacé que tus clientes vuelvan solos con aceleradores</h3>
+      <p class="text-sm text-ink-600 leading-relaxed">
+        Premiá pagos en efectivo/transferencia (<strong>2x puntos</strong>), levantá días flojos (<em>Martes y Miércoles 2x</em>), incentivá volumen (<em>3+ unidades 10% OFF</em>) y enviá la <strong>Tarjeta Digital con QR por WhatsApp</strong> con registro de Instagram y TikTok.
+      </p>
+    </article>
+
+    <article id="monotributo" class="fc-card p-6 space-y-2.5 border-indigo-200">
+      <span class="inline-flex rounded-xl bg-fiscal-50 px-3 py-1 text-xs font-bold text-fiscal-600">ARCA &amp; Monotributo</span>
+      <h3 class="text-lg font-extrabold text-ink-950">Factura C en 1 toque y alertas antes de pasarte del tope</h3>
+      <p class="text-sm text-ink-600 leading-relaxed">
+        Emití <strong>Factura Digital C</strong> y <strong>Nota de Crédito C</strong> con CAE y QR oficial de ARCA directo desde el comprobante de venta, y controlá tu facturación móvil de los últimos 12 meses (Cat. A–K) para evitar recategorizaciones sorpresa o exclusión al Régimen General.
+      </p>
+    </article>
+  </div>
+</section>
+
+<!-- SENSIBLE ARGENTINE PRICING -->
+<section id="precios" class="mx-auto max-w-5xl px-4 py-12 sm:py-16 space-y-8">
+  <div class="text-center max-w-2xl mx-auto space-y-2">
+    <p class="text-xs font-bold uppercase tracking-wider text-brand-600">Precios transparentes en pesos</p>
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-ink-950">Planes pensados para la caja real de tu comercio</h2>
+    <p class="text-sm sm:text-base text-ink-600">
+      Menos que dos cafés al mes. Sin comisiones por venta, sin sorpresas en dólares y cancelás cuando quieras.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+    <!-- TIER 1: GRATIS -->
+    <article class="fc-card p-6 flex flex-col justify-between space-y-6">
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-ink-600">Plan Barrio</p>
+          <p class="mt-2 flex items-baseline gap-1">
+            <span class="fc-money text-3xl font-extrabold text-ink-950">$0</span>
+            <span class="text-xs font-medium text-ink-600">/ mes · gratis para siempre</span>
+          </p>
+          <p class="mt-2 text-xs text-ink-600">Ideal para empezar a ordenar la caja y dejar el cuaderno.</p>
+        </div>
+
+        <ul class="space-y-2.5 text-sm text-ink-700 border-t border-border pt-4">
+          <li>✓ Hasta <strong>50 productos</strong> + scanner EAN</li>
+          <li>✓ Caja móvil: Efectivo (vuelto), Transferencia y QR</li>
+          <li>✓ Resumen de ventas del día (<code class="font-mono text-xs">/sales</code>)</li>
+          <li>✓ Control básico de stock</li>
+          <li>✓ <strong>0% comisión</strong> sobre tus cobros</li>
+        </ul>
+      </div>
+
+      <%= link_to "Empezar gratis", signup_path, class: "w-full fc-btn fc-btn-secondary text-sm font-bold" %>
+    </article>
+
+    <!-- TIER 2: COMERCIO (RECOMMENDED) -->
+    <article data-testid="pricing-recommended" class="fc-card border-2 border-brand-600 p-6 flex flex-col justify-between space-y-6 relative shadow-md">
+      <span class="absolute -top-3 left-6 rounded-full bg-brand-600 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+        Más elegido · 30 días gratis
+      </span>
+
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-brand-700">Plan Comercio</p>
+          <p class="mt-2 flex items-baseline gap-1">
+            <span class="fc-money text-3xl font-extrabold text-ink-950">$14.900</span>
+            <span class="text-xs font-medium text-ink-600">ARS / mes</span>
+          </p>
+          <p class="mt-2 text-xs text-ink-600">Para comercios y monotributistas que quieren vender más y facturar sin estrés.</p>
+        </div>
+
+        <ul class="space-y-2.5 text-sm text-ink-900 border-t border-border pt-4">
+          <li>✓ <strong>Productos y ventas ilimitados</strong></li>
+          <li>✓ <strong>Factura Digital C + Nota de Crédito C</strong> (ARCA en vivo)</li>
+          <li>✓ <strong>Alertas de Monotributo</strong> (topes 12 meses Cat. A–K)</li>
+          <li>✓ <strong>Fidelidad completa:</strong> aceleradores + Tarjeta Digital WhatsApp</li>
+          <li>✓ Historial de stock y alertas de reposición</li>
+          <li>✓ Soporte humano por WhatsApp</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2">
+        <%= link_to "Probar 30 días gratis", signup_path, class: "w-full fc-btn fc-btn-primary text-sm font-bold" %>
+        <p class="text-[11px] text-center text-ink-600">Sin tarjeta de crédito para empezar.</p>
+      </div>
+    </article>
+
+    <!-- TIER 3: COOPERATIVA / MULTI-CUIT -->
+    <article class="fc-card p-6 flex flex-col justify-between space-y-6 bg-surface-muted/40">
+      <div class="space-y-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-fiscal-600">Plan Cooperativa · Multi-CUIT</p>
+          <p class="mt-2 flex items-baseline gap-1">
+            <span class="fc-money text-3xl font-extrabold text-ink-950">$29.900</span>
+            <span class="text-xs font-medium text-ink-600">ARS / mes</span>
+          </p>
+          <p class="mt-2 text-xs text-ink-600">Para locales compartidos, peluquerías, ferias, socios y cooperativas de monotributistas.</p>
+        </div>
+
+        <ul class="space-y-2.5 text-sm text-ink-700 border-t border-border pt-4">
+          <li>✓ Todo lo incluido en <strong>Plan Comercio</strong></li>
+          <li>✓ <strong>Múltiples CUITs</strong> operando un mismo catálogo y stock</li>
+          <li>✓ Control de Monotributo <strong>individual por socio</strong></li>
+          <li>✓ Liquidación y división de resultados según acuerdo</li>
+          <li>✓ Acompañamiento en alta de certificados ARCA</li>
+        </ul>
+      </div>
+
+      <a href="<%= @whatsapp_url %>"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="w-full fc-btn bg-ink-950 text-white hover:bg-slate-800 text-sm font-bold">
+        Sumarme al acceso anticipado
+      </a>
+    </article>
+  </div>
+</section>
+
+<!-- FAQ SECTION -->
+<section id="preguntas" class="mx-auto max-w-3xl px-4 py-8 space-y-6">
+  <div class="text-center space-y-1">
+    <h2 class="text-2xl font-extrabold text-ink-950">Preguntas frecuentes</h2>
+    <p class="text-sm text-ink-600">Respuestas directas, sin letra chica.</p>
+  </div>
+
+  <div class="space-y-3">
+    <details class="fc-card p-4 group" open>
+      <summary class="cursor-pointer font-bold text-sm text-ink-950 list-none flex items-center justify-between gap-2">
+        <span>¿Fidecard me cobra comisión por cada venta?</span>
+        <span class="text-ink-400 group-open:rotate-45 transition text-lg leading-none">+</span>
+      </summary>
+      <p class="mt-2 text-sm text-ink-600 leading-relaxed">
+        <strong>No, nunca.</strong> En Efectivo y Transferencia (Alias/CVU) pagás 0% de comisión. En QR Interoperable o tarjetas con Mercado Pago solo aplican las tarifas habituales de tu propia cuenta de Mercado Pago.
+      </p>
+    </details>
+
+    <details class="fc-card p-4 group">
+      <summary class="cursor-pointer font-bold text-sm text-ink-950 list-none flex items-center justify-between gap-2">
+        <span>¿Necesito comprar una lectora de códigos o una computadora?</span>
+        <span class="text-ink-400 group-open:rotate-45 transition text-lg leading-none">+</span>
+      </summary>
+      <p class="mt-2 text-sm text-ink-600 leading-relaxed">
+        No. Fidecard Pagos funciona directamente desde el navegador de tu celular (iPhone o Android) como una app instalable (PWA) y usa la cámara de tu teléfono para escanear códigos de barras EAN y sacar fotos de productos.
+      </p>
+    </details>
+
+    <details class="fc-card p-4 group">
+      <summary class="cursor-pointer font-bold text-sm text-ink-950 list-none flex items-center justify-between gap-2">
+        <span>¿Cómo funciona la conexión con ARCA (ex-AFIP) para Factura C?</span>
+        <span class="text-ink-400 group-open:rotate-45 transition text-lg leading-none">+</span>
+      </summary>
+      <p class="mt-2 text-sm text-ink-600 leading-relaxed">
+        Desde el Panel Fiscal generás tu solicitud de certificado (<code class="font-mono text-xs">.csr</code>) en 1 toque sin usar consola, lo subís en tu cuenta de ARCA y cargás el <code class="font-mono text-xs">.crt</code> devuelto. Tus credenciales se guardan cifradas y podés emitir Factura C y Nota de Crédito C desde cada venta.
+      </p>
+    </details>
+
+    <details class="fc-card p-4 group">
+      <summary class="cursor-pointer font-bold text-sm text-ink-950 list-none flex items-center justify-between gap-2">
+        <span>¿Puedo probar todo antes de crear mi cuenta?</span>
+        <span class="text-ink-400 group-open:rotate-45 transition text-lg leading-none">+</span>
+      </summary>
+      <p class="mt-2 text-sm text-ink-600 leading-relaxed">
+        Sí. Tocá <strong>Probar Demo Interactiva</strong> y en 1 segundo entrás a un almacén de ejemplo precargado con productos, clientes, ventas, alertas de Monotributo y Factura C para recorrer toda la app sin compromiso.
+      </p>
+    </details>
+  </div>
+
+  <!-- Bottom CTA Banner -->
+  <% if @demo_enabled %>
+    <div class="rounded-2xl bg-ink-950 p-6 sm:p-8 text-center text-white space-y-4 shadow-md">
+      <h3 class="text-xl sm:text-2xl font-extrabold">¿Querés verlo funcionando en 2 minutos?</h3>
+      <p class="text-sm text-slate-300 max-w-lg mx-auto">
+        Entrá a la demo en vivo con un almacén ya cargado y probá la caja, los aceleradores de fidelidad y la Factura Digital C desde tu propio celular.
+      </p>
+      <div class="flex flex-col sm:flex-row justify-center gap-3 pt-1">
+        <%= button_to "Probar Demo Interactiva (1 toque)",
+              demo_start_path,
+              method: :post,
+              class: "fc-btn fc-btn-trust min-h-[52px] px-6 text-base font-bold" %>
+        <%= link_to "Crear cuenta gratis", signup_path,
+              class: "fc-btn fc-btn-primary min-h-[52px] px-6 text-base font-bold" %>
+      </div>
+    </div>
+  <% end %>
+</section>
