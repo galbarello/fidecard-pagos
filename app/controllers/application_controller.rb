@@ -4,9 +4,20 @@ class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
 
   before_action :set_current_context
-  helper_method :demo_session?
+  helper_method :demo_session?, :current_entitlements
 
   private
+
+  def current_entitlements
+    @current_entitlements ||= current_store&.entitlements
+  end
+
+  def require_entitlement!(feature_key, redirect_path: billing_path, message: nil)
+    return true if current_entitlements&.allows?(feature_key)
+
+    redirect_to redirect_path, alert: message || "Esta función requiere Plan Comercio o superior."
+    false
+  end
 
   def demo_session?
     logged_in? && Demo::StoreSeeder.enabled? && Demo::StoreSeeder.demo_store?(current_store)

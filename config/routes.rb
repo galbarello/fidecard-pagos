@@ -55,6 +55,7 @@ Rails.application.routes.draw do
   post "demo/reset" => "demo#reset", as: :demo_reset
 
   get "user/edit" => "users#edit", as: :edit_current_user
+  get "billing" => "billing#show", as: :billing
   get "signup" => "users#new", as: :signup
   match "logout" => "sessions#destroy", as: :logout, via: [ :get, :delete ]
   get "login" => "sessions#new", as: :login

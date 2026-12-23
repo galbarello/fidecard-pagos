@@ -1,0 +1,51 @@
+plans:
+  barrio:
+    name: "Plan Barrio"
+    price_ars: 0
+    tagline: "Ideal para empezar a ordenar la caja y dejar el cuaderno."
+    badge: "Gratis para siempre"
+    features:
+      credit_notes: false
+      accountant_csv_export: false
+      monotributo_alerts: false
+      loyalty_program: false
+      stock_alerts: false
+      multi_cuit_coop: false
+    limits:
+      max_products: null
+      monthly_invoices_limit: 10
+      max_fiscal_issuers: 1
+
+  comercio:
+    name: "Plan Comercio"
+    price_ars: 14900
+    tagline: "Para comercios y monotributistas que quieren vender más y facturar sin estrés."
+    badge: "Más elegido · 30 días gratis"
+    features:
+      credit_notes: true
+      accountant_csv_export: true
+      monotributo_alerts: true
+      loyalty_program: true
+      stock_alerts: true
+      multi_cuit_coop: false
+    limits:
+      max_products: null
+      monthly_invoices_limit: null
+      max_fiscal_issuers: 1
+
+  cooperativa:
+    name: "Plan Cooperativa · Multi-CUIT"
+    price_ars: 29900
+    tagline: "Para espacios multimarca, peluquerías con sillones independientes, ferias y cooperativas."
+    badge: "Multi-CUIT"
+    features:
+      credit_notes: true
+      accountant_csv_export: true
+      monotributo_alerts: true
+      loyalty_program: true
+      stock_alerts: true
+      multi_cuit_coop: true
+    limits:
+      max_products: null
+      monthly_invoices_limit: null
+      max_fiscal_issuers: 10

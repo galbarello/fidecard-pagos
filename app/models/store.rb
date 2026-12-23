@@ -5,6 +5,13 @@ class Store < ApplicationRecord
   MONOTRIBUTO_CATEGORIES = %w[A B C D E F G H I J K].freeze
   FISCAL_ACTIVITY_TYPES  = %w[goods services].freeze
   ARCA_ENVIRONMENTS      = %w[mock homologacion produccion].freeze
+  PLAN_CODES             = %w[barrio comercio cooperativa].freeze
+  PLAN_STATUSES          = %w[trialing active past_due cancelled].freeze
+
+  attribute :plan_code, :string, default: "comercio"
+  attribute :plan_status, :string, default: "trialing"
+
+  serialize :plan_overrides, coder: JSON
 
   has_many :users, dependent: :restrict_with_error
   has_many :orders, dependent: :destroy
@@ -17,8 +24,10 @@ class Store < ApplicationRecord
   has_many :invoices, dependent: :destroy
 
   before_validation :assign_slug, on: :create
+  before_validation :assign_default_plan, on: :create
   before_validation :normalize_cuit
   after_save :sync_primary_fiscal_issuer
+  after_save :clear_entitlements_cache
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true
@@ -31,6 +40,8 @@ class Store < ApplicationRecord
   validates :monotributo_category, inclusion: { in: MONOTRIBUTO_CATEGORIES }
   validates :fiscal_activity_type, inclusion: { in: FISCAL_ACTIVITY_TYPES }
   validates :arca_environment, inclusion: { in: ARCA_ENVIRONMENTS }
+  validates :plan_code, inclusion: { in: PLAN_CODES }
+  validates :plan_status, inclusion: { in: PLAN_STATUSES }
   validates :punto_de_venta, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 99_999 }
   validates :prior_12m_external_revenue, numericality: { greater_than_or_equal_to: 0 }
   validates :monotributo_warn_pct, numericality: { only_integer: true, in: 50..99 }
@@ -47,6 +58,15 @@ class Store < ApplicationRecord
 
   def fiscal_configured?
     cuit.present? && punto_de_venta.to_i > 0
+  end
+
+  def entitlements
+    @entitlements ||= Billing::Entitlements.new(self)
+  end
+
+  def reload(*)
+    @entitlements = nil
+    super
   end
 
   def formatted_cuit
@@ -124,6 +144,14 @@ class Store < ApplicationRecord
     else mod
     end
     digits[10].to_i == expected
+  end
+
+  def assign_default_plan
+    self.trial_ends_at ||= 30.days.from_now if plan_status == "trialing"
+  end
+
+  def clear_entitlements_cache
+    @entitlements = nil
   end
 
   def assign_slug
