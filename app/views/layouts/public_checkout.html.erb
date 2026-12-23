@@ -3,12 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#090E1A">
   <title><%= content_for?(:title) ? "#{yield(:title)} · Fidecard Pagos" : "Pago Seguro · Fidecard Pagos" %></title>
 
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
 
+  <% if content_for?(:manifest_url) %>
+    <link rel="manifest" href="<%= yield(:manifest_url) %>">
+  <% end %>
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="icon" href="/icon.png" type="image/png">
   <link rel="apple-touch-icon" href="/icon.png">

@@ -1,0 +1,44 @@
+<section class="mx-auto max-w-3xl px-4 py-10 sm:py-14 space-y-6">
+  <div class="text-center space-y-3">
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+      App Móvil · Android e iPhone
+    </span>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-ink-950">
+      Instalá Fidecard Pagos en tu celular
+    </h1>
+    <p class="text-sm sm:text-base text-ink-600 max-w-xl mx-auto">
+      Sin Play Store, sin App Store y en menos de 10 segundos. Ideal para comerciantes que cobran desde el celular y clientes que guardan su tarjeta de fidelidad.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+    <div class="md:col-span-2 space-y-4">
+      <%= render "shared/pwa_install_card",
+                 heading: "Instalar en este celular",
+                 subtitle: "Se agrega un ícono en tu pantalla de inicio para abrir la app en 1 toque.",
+                 button_label: "Instalar Fidecard ahora" %>
+
+      <div class="fc-card p-4 space-y-2.5">
+        <p class="text-xs font-bold uppercase tracking-wider text-ink-600">¿Querés compartir este link con tu equipo o clientes?</p>
+        <div class="flex flex-wrap gap-2">
+          <a href="<%= @share_whatsapp_url %>"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="fc-btn fc-btn-trust min-h-[44px] px-4 text-xs font-bold">
+            Compartir link de instalación por WhatsApp
+          </a>
+          <%= link_to "Ingresar a mi cuenta", login_path,
+                class: "fc-btn fc-btn-secondary min-h-[44px] px-4 text-xs font-semibold" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-card p-5 text-center space-y-2.5">
+      <p class="text-xs font-bold uppercase tracking-wider text-ink-600">Escanear desde otro celular</p>
+      <div data-testid="install-page-qr" class="mx-auto max-w-[172px] rounded-xl bg-white p-3 border border-border">
+        <%= sanitize(@install_qr_svg, tags: %w[svg path rect g], attributes: %w[version xmlns width height viewBox shape-rendering d fill style]) %>
+      </div>
+      <p class="text-[11px] text-ink-600 font-mono break-all"><%= @install_url %></p>
+    </div>
+  </div>
+</section>

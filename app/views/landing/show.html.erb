@@ -249,6 +249,43 @@
     </details>
   </div>
 
+  <!-- DOWNLOAD / MOBILE PWA INSTALL HUB -->
+  <section id="descargar" data-testid="landing-download-section" class="fc-card p-6 sm:p-8 space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+      <div class="md:col-span-2 space-y-4">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+          Instalación directa · Android e iPhone
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink-950">
+          Instalá Fidecard Pagos en tu celular en 10 segundos
+        </h2>
+        <p class="text-sm text-ink-600 leading-relaxed">
+          No necesitás bajar nada de Play Store ni App Store. Se instala directo desde Chrome o Safari, ocupa menos de 1 MB y funciona con la cámara de tu teléfono para escanear productos y códigos QR.
+        </p>
+
+        <%= render "shared/pwa_install_card",
+                   heading: "Instalar Terminal Fidecard en este dispositivo",
+                   subtitle: "Tocá instalar en Android o seguí los 2 pasos en Safari (iPhone).",
+                   button_label: "Instalar Fidecard en mi celular" %>
+
+        <div class="pt-1">
+          <%= link_to "Abrir página de descarga compartible (/instalar) →", install_path,
+                class: "text-xs font-bold text-brand-700 hover:underline" %>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-border bg-surface-muted p-5 text-center space-y-2.5">
+        <p class="text-xs font-bold uppercase tracking-wider text-ink-600">¿Estás viendo esto en la PC?</p>
+        <div data-testid="landing-install-qr" class="mx-auto max-w-[164px] rounded-xl bg-white p-3 border border-border">
+          <%= sanitize(@install_qr_svg, tags: %w[svg path rect g], attributes: %w[version xmlns width height viewBox shape-rendering d fill style]) %>
+        </div>
+        <p class="text-xs text-ink-600">
+          Escaneá este QR con la cámara de tu celular para abrir <span class="font-mono font-semibold">/instalar</span> e instalar la app al instante.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- Bottom CTA Banner -->
   <% if @demo_enabled %>
     <div class="rounded-2xl bg-ink-950 p-6 sm:p-8 text-center text-white space-y-4 shadow-md">

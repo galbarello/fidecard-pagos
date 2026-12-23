@@ -55,8 +55,10 @@
       <p class="text-[11px] text-ink-600 text-center">
         Incluye productos, stock, clientes, aceleradores, ventas del día, Factura C y alertas de Monotributo.
       </p>
-      <p class="text-center pt-1">
-        <%= link_to "Ver presentación y planes en pesos →", landing_path, class: "text-xs font-semibold text-brand-700 hover:underline" %>
+      <p class="text-center pt-1 space-x-3">
+        <%= link_to "Ver presentación y planes →", landing_path, class: "text-xs font-semibold text-brand-700 hover:underline" %>
+        <span class="text-ink-300">·</span>
+        <%= link_to "Instalar en el celular", install_path, class: "text-xs font-semibold text-ink-700 hover:underline" %>
       </p>
     </div>
   <% end %>

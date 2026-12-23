@@ -29,6 +29,20 @@ class Public::LoyaltyCardsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Efectivo 2x"
     assert_includes response.body, "Instagram · @camila.ok"
     assert_includes response.body, "Compra tienda"
+    assert_includes response.body, public_loyalty_card_manifest_path(customer.loyalty_code)
+  end
+
+  test "returns per-card standalone PWA manifest scoped to the customer card" do
+    customer = Customer.create!(store: stores(:foo_store), name: "Camila PWA", phone: "1144445555")
+    get public_loyalty_card_manifest_url(customer.loyalty_code)
+
+    assert_response :success
+    assert_equal "application/manifest+json", response.media_type
+    json = JSON.parse(response.body)
+    expected_path = public_loyalty_card_path(customer.loyalty_code)
+    assert_equal expected_path, json["start_url"]
+    assert_equal expected_path, json["scope"]
+    assert_equal "standalone", json["display"]
   end
 
   test "returns 404 for unknown or inactive loyalty codes" do
