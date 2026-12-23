@@ -255,4 +255,5 @@ Detailed guides covering every aspect of the application live in [`docs/`](docs/
 | [Docker Deployment Guide](DEPLOYMENT.md) | Production deployment via Docker Compose, Docker CLI, and Kamal |
 | [RFC-001: International Apple/Google Pay (Stripe)](docs/rfcs/001-international-apple-google-pay-stripe.md) | Deferred next-phase RFC for international expansion via Stripe Express Checkout |
 | [RFC-002: Post-PMF Tech Stack & Scaling Upgrades](docs/rfcs/002-post-pmf-tech-stack-and-scaling-upgrades.md) | Deferred post-PMF RFC: keep Rails 8.1 and scale via Solid Cable, Solid Queue, PostgreSQL/Litestream, and Hotwire Native |
-| [RFC-003: Live ARCA WSAA + WSFEv1 Invoicing](docs/rfcs/003-live-arca-wsaa-wsfe-invoicing.md) | Deferred next-phase RFC for live ARCA X.509/SOAP electronic invoicing |
+| [RFC-003: Live ARCA WSAA + WSFEv1 Invoicing](docs/rfcs/003-live-arca-wsaa-wsfe-invoicing.md) | Implemented live ARCA X.509/SOAP electronic invoicing (`FiscalIssuer`, CSR generator, `WsaaClient`, `WsfeClient`) |
+| [RFC-004: Domain Objects & CQRS-Lite Scaling Plan](docs/rfcs/004-domain-objects-cqrs-lite-scaling-plan.md) | 5-phase migration from vanilla Rails callbacks to explicit Commands, SQL Query Objects & `Solid*` stack at \$0 extra ops spend |
