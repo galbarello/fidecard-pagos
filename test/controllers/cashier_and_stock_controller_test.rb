@@ -70,13 +70,15 @@ class CashierAndStockControllerTest < ActionDispatch::IntegrationTest
       request_id: "req-dup-stock",
       secret: MercadoPagoConfig.webhook_secret
     )
-    post webhooks_mercado_pago_url,
-         params: {
-           type: "order",
-           data: { id: order.external_order_id, status: "processed", external_reference: order.external_reference }
-         },
-         as: :json,
-         headers: { "X-Signature" => sig, "X-Request-Id" => "req-dup-stock" }
+    perform_enqueued_jobs do
+      post webhooks_mercado_pago_url,
+           params: {
+             type: "order",
+             data: { id: order.external_order_id, status: "processed", external_reference: order.external_reference }
+           },
+           as: :json,
+           headers: { "X-Signature" => sig, "X-Request-Id" => "req-dup-stock" }
+    end
 
     assert_response :ok
     assert_equal initial_stock - 3, @yerba.reload.stock_quantity

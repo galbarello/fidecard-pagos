@@ -52,13 +52,15 @@ class MultiTenancyIsolationTest < ActionDispatch::IntegrationTest
       secret: MercadoPagoConfig.webhook_secret
     )
 
-    post webhooks_mercado_pago_url,
-         params: {
-           type: "order",
-           data: { id: "ORD-BAR-WH", status: "processed", external_reference: bar_qr.external_reference }
-         },
-         as: :json,
-         headers: { "X-Signature" => sig, "X-Request-Id" => "req-bar-iso" }
+    perform_enqueued_jobs do
+      post webhooks_mercado_pago_url,
+           params: {
+             type: "order",
+             data: { id: "ORD-BAR-WH", status: "processed", external_reference: bar_qr.external_reference }
+           },
+           as: :json,
+           headers: { "X-Signature" => sig, "X-Request-Id" => "req-bar-iso" }
+    end
 
     assert_response :ok
     assert_equal "approved", bar_qr.reload.status

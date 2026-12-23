@@ -33,8 +33,10 @@ gem "kamal", require: false
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
-# Database-backed cache store (zero Redis required)
+# Database-backed cache, job queue, and Action Cable (zero Redis required)
 gem "solid_cache"
+gem "solid_queue"
+gem "solid_cable"
 
 # Password hashing
 gem "bcrypt", "~> 3.1.7"
