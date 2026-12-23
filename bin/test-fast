@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "Running fast CQRS & Rails test loop..."
+bin/rails zeitwerk:check
+bundle exec rubocop
+bin/rails test
