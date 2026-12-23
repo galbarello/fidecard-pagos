@@ -110,17 +110,7 @@ class Invoice < ApplicationRecord
   end
 
   def arca_qr_svg
-    url = arca_qr_url
-    return nil if url.blank?
-
-    RQRCode::QRCode.new(url).as_svg(
-      color: "0f172a",
-      shape_rendering: "crispEdges",
-      module_size: 4,
-      standalone: true,
-      use_path: true,
-      viewbox: true
-    )
+    QrPresenter.svg(arca_qr_url, module_size: 4)
   end
 
   private

@@ -41,7 +41,7 @@ module Webhooks
       return unless result
 
       order = find_order_for_result(result, payment_id: payment_id)
-      order&.apply_payment_result!(result, action: "webhook_payment")
+      Orders::ApplyPaymentResult.call(order, result: result, action: "webhook_payment") if order
     end
 
     def reconcile_order(external_order_id)
@@ -53,7 +53,7 @@ module Webhooks
       return unless result
 
       order = find_order_for_result(result, external_order_id: external_order_id)
-      order&.apply_payment_result!(result, action: "webhook_order")
+      Orders::ApplyPaymentResult.call(order, result: result, action: "webhook_order") if order
     end
 
     def find_order_for_result(result, payment_id: nil, external_order_id: nil)
