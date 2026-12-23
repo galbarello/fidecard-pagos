@@ -37,15 +37,22 @@
   </div>
 
   <% if @invoice.can_emit_credit_note? %>
-    <div class="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 space-y-2">
-      <p class="text-xs font-semibold text-rose-900">¿Necesitás anular este comprobante?</p>
-      <p class="text-xs text-rose-800">La Nota de Crédito C se asocia a esta factura y descuenta el importe de tu facturación acumulada de Monotributo.</p>
-      <%= button_to "Emitir Nota de Crédito C",
-            credit_note_invoice_path(@invoice),
-            method: :post,
-            data: { turbo_confirm: "¿Emitir Nota de Crédito C para anular #{@invoice.display_title} #{@invoice.formatted_number}?" },
-            class: "inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition" %>
-    </div>
+    <% if current_entitlements.allows?(:credit_notes) %>
+      <div class="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 space-y-2">
+        <p class="text-xs font-semibold text-rose-900">¿Necesitás anular este comprobante?</p>
+        <p class="text-xs text-rose-800">La Nota de Crédito C se asocia a esta factura y descuenta el importe de tu facturación acumulada de Monotributo.</p>
+        <%= button_to "Emitir Nota de Crédito C",
+              credit_note_invoice_path(@invoice),
+              method: :post,
+              data: { turbo_confirm: "¿Emitir Nota de Crédito C para anular #{@invoice.display_title} #{@invoice.formatted_number}?" },
+              class: "inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition" %>
+      </div>
+    <% else %>
+      <div data-testid="credit-note-locked" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs font-semibold text-amber-900">Las Notas de Crédito C están disponibles desde Plan Comercio.</p>
+        <%= link_to "Ver planes →", billing_path, class: "text-xs font-bold text-brand-700 hover:underline" %>
+      </div>
+    <% end %>
   <% elsif (nc = @invoice.authorized_credit_note) %>
     <div data-testid="credit-note-banner" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-center justify-between gap-3">
       <p class="text-xs font-semibold text-amber-900">

@@ -56,6 +56,11 @@ Rails.application.routes.draw do
 
   get "user/edit" => "users#edit", as: :edit_current_user
   get "billing" => "billing#show", as: :billing
+  post "billing/checkout" => "billing#checkout", as: :billing_checkout
+  get "billing/success" => "billing#success", as: :billing_success
+  get "billing/failure" => "billing#failure", as: :billing_failure
+  post "billing/mock_approve" => "billing#mock_approve", as: :billing_mock_approve
+  post "billing/downgrade" => "billing#downgrade", as: :billing_downgrade
   get "signup" => "users#new", as: :signup
   match "logout" => "sessions#destroy", as: :logout, via: [ :get, :delete ]
   get "login" => "sessions#new", as: :login

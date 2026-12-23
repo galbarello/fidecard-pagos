@@ -6,6 +6,21 @@ class CashierController < ApplicationController
   end
 
   def loyalty_preview
+    unless current_entitlements.allows?(:loyalty_program)
+      subtotal = params[:subtotal].to_d.to_f.round(2)
+      return render json: {
+        subtotal: subtotal,
+        rule_discount: 0.0,
+        redeem_discount: 0.0,
+        total_discount: 0.0,
+        net_amount: subtotal,
+        points_redeemed: 0,
+        points_earned: 0,
+        applied_rules: [],
+        locked: true
+      }
+    end
+
     customer = current_store.customers.find_by(id: params[:customer_id])
     result = Loyalty::Calculator.new(
       store: current_store,

@@ -25,7 +25,12 @@ module Payments
       return unless result
 
       order = find_order_for_result(result, payment_id: payment_id, mock_params: mock_params)
-      Orders::ApplyPaymentResult.call(order, result: result, action: "webhook_payment") if order
+      if order
+        Orders::ApplyPaymentResult.call(order, result: result, action: "webhook_payment")
+      elsif result.success
+        ext_ref = result.params["external_reference"].presence || mock_params["external_reference"].presence
+        Billing::PlanActivator.activate_from_reference!(ext_ref) if ext_ref&.start_with?("fidecard-plan-")
+      end
     end
 
     def reconcile_order(external_order_id, mock_params)

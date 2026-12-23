@@ -10,6 +10,17 @@
           class: "inline-flex min-h-[44px] shrink-0 items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
   </div>
 
+  <% unless current_entitlements.allows?(:loyalty_program) %>
+    <div data-testid="loyalty-locked-banner" class="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-bold text-amber-950">Fidelidad y Aceleradores requiere Plan Comercio</p>
+        <p class="text-xs text-amber-800">Activá Plan Comercio para sumar puntos, crear aceleradores y enviar tarjetas por WhatsApp.</p>
+      </div>
+      <%= link_to "Mejorar plan →", billing_path,
+            class: "inline-flex min-h-[44px] items-center rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white hover:bg-brand-700 transition" %>
+    </div>
+  <% end %>
+
   <!-- Base Store Loyalty Settings -->
   <div class="fc-card p-5 space-y-4">
     <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">Configuración base</h3>
