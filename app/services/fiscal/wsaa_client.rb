@@ -16,6 +16,9 @@ module Fiscal
       "produccion" => "https://wsaa.afip.gov.ar/ws/services/LoginCms"
     }.freeze
 
+    ISSUER_LOCKS_MUTEX = Mutex.new
+    ISSUER_LOCKS = {}
+
     def initialize(http_post: nil)
       @http_post = http_post || method(:default_http_post)
     end
@@ -26,15 +29,14 @@ module Fiscal
       endpoint = ENDPOINTS[issuer.arca_environment]
       raise Error, "Entorno ARCA no soportado para WSAA: #{issuer.arca_environment}" unless endpoint
 
-      issuer.with_lock do
+      if issuer.arca_ta_valid?
+        return cached_ta(issuer)
+      end
+
+      # Serialize concurrent refreshes per issuer in memory without holding a SQLite write lock across HTTP I/O.
+      mutex_for(issuer.id).synchronize do
         issuer.reload
-        if issuer.arca_ta_valid?
-          return {
-            token: issuer.arca_ta_token,
-            sign: issuer.arca_ta_sign,
-            expires_at: issuer.arca_ta_expires_at
-          }
-        end
+        return cached_ta(issuer) if issuer.arca_ta_valid?
 
         tra_xml = build_tra(service: service)
         cms_b64 = sign_tra(tra_xml: tra_xml, cert_pem: issuer.arca_cert_pem, key_pem: issuer.arca_private_key_pem)
@@ -42,11 +44,14 @@ module Fiscal
         response_xml = @http_post.call(endpoint, soap_body, soap_action: "")
 
         ta = parse_login_response(response_xml)
-        issuer.update!(
-          arca_ta_token: ta[:token],
-          arca_ta_sign: ta[:sign],
-          arca_ta_expires_at: ta[:expires_at]
-        )
+
+        issuer.with_lock do
+          issuer.update!(
+            arca_ta_token: ta[:token],
+            arca_ta_sign: ta[:sign],
+            arca_ta_expires_at: ta[:expires_at]
+          )
+        end
         ta
       end
     end
@@ -78,6 +83,18 @@ module Fiscal
     end
 
     private
+
+    def cached_ta(issuer)
+      {
+        token: issuer.arca_ta_token,
+        sign: issuer.arca_ta_sign,
+        expires_at: issuer.arca_ta_expires_at
+      }
+    end
+
+    def mutex_for(issuer_id)
+      ISSUER_LOCKS_MUTEX.synchronize { ISSUER_LOCKS[issuer_id] ||= Mutex.new }
+    end
 
     def build_login_cms_envelope(cms_b64)
       <<~XML
