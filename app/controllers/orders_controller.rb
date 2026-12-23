@@ -8,13 +8,16 @@ class OrdersController < ApplicationController
   end
 
   def create
-    @order = current_store.orders.new(sanitized_order_params)
-    @order.user = current_user
-    @order.ip_address = request.remote_ip
+    outcome = Orders::CreateAndCharge.new(
+      store: current_store,
+      user: current_user,
+      params: sanitized_order_params,
+      ip_address: request.remote_ip
+    ).call
+    @order = outcome.order
 
     respond_to do |format|
-      if @order.save
-        @order.purchase
+      if outcome.saved
         format.html { render_order_outcome(@order) }
         format.json do
           render json: {
@@ -37,7 +40,7 @@ class OrdersController < ApplicationController
 
   def status
     @order = current_store.orders.find(params[:id])
-    @order.refresh_status!
+    Orders::RefreshStatus.call(@order)
     render json: {
       id: @order.id,
       status: @order.status,
@@ -48,7 +51,7 @@ class OrdersController < ApplicationController
 
   def cancel
     @order = current_store.orders.find(params[:id])
-    if @order.cancel_qr!
+    if Orders::Cancel.call(@order)
       redirect_to root_path, notice: "Orden QR cancelada."
     else
       redirect_to order_path(@order), alert: "No se pudo cancelar la orden QR."
@@ -62,7 +65,7 @@ class OrdersController < ApplicationController
 
     @order = current_store.orders.find(params[:id])
     result = Payments::MercadoPagoMockGateway.new.simulate(@order, outcome: params[:outcome])
-    @order.apply_payment_result!(result, action: "mock_simulate")
+    Orders::ApplyPaymentResult.call(@order, result: result, action: "mock_simulate")
 
     respond_to do |format|
       format.html { redirect_to order_path(@order) }
@@ -72,7 +75,7 @@ class OrdersController < ApplicationController
 
   def confirm_transfer
     @order = current_store.orders.find(params[:id])
-    if @order.confirm_transfer!(reference: params[:reference])
+    if Orders::ConfirmTransfer.call(@order, reference: params[:reference])
       redirect_to order_path(@order), notice: "Transferencia confirmada."
     else
       redirect_to order_path(@order), alert: "No se pudo confirmar la transferencia."

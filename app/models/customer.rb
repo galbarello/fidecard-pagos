@@ -48,16 +48,7 @@ class Customer < ApplicationRecord
   end
 
   def loyalty_qr_svg
-    return nil if loyalty_code.blank?
-
-    RQRCode::QRCode.new(loyalty_code).as_svg(
-      color: "0f172a",
-      shape_rendering: "crispEdges",
-      module_size: 5,
-      standalone: true,
-      use_path: true,
-      viewbox: true
-    )
+    QrPresenter.svg(loyalty_code, module_size: 5)
   end
 
   private

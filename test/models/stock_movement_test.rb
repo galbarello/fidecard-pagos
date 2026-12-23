@@ -21,18 +21,21 @@ class StockMovementTest < ActiveSupport::TestCase
 
   test "allows negative stock on sales and deduct_stock_once! is idempotent" do
     product = products(:cafe_bajo_stock) # stock_quantity = 2
-    order = Order.create!(
+    outcome = Orders::CreateAndCharge.new(
       store: stores(:foo_store),
       user: users(:foo),
-      payment_provider: "cash",
-      cash_received: 20000,
-      order_items_attributes: [
-        { product_id: product.id, quantity: 4 }
-      ]
-    )
+      params: {
+        payment_provider: "cash",
+        cash_received: 20000,
+        order_items_attributes: [
+          { product_id: product.id, quantity: 4 }
+        ]
+      }
+    ).call
+    order = outcome.order
 
     assert_equal 15200.00, order.amount.to_f
-    assert order.purchase
+    assert outcome.success
     assert_equal "approved", order.reload.status
     assert_equal 4800.00, order.cash_change.to_f
     assert_equal(-2, product.reload.stock_quantity)

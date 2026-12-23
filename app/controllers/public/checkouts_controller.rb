@@ -27,7 +27,7 @@ module Public
         wallet_type: params[:wallet_type],
         outcome: params[:outcome].presence || "approved"
       )
-      @order.apply_payment_result!(result, action: "wallet_confirm")
+      Orders::ApplyPaymentResult.call(@order, result: result, action: "wallet_confirm")
 
       redirect_to public_checkout_path(@order.public_token)
     end
