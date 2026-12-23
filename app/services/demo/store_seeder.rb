@@ -26,7 +26,10 @@ module Demo
       prior_12m_external_revenue: 6_500_000.00,
       monotributo_warn_pct: 80,
       monotributo_critical_pct: 95,
-      arca_environment: "mock"
+      arca_environment: "mock",
+      plan_code: "cooperativa",
+      plan_status: "active",
+      trial_ends_at: nil
     }.freeze
 
     def self.enabled?

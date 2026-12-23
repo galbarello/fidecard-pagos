@@ -3,6 +3,8 @@ foo_store:
   slug: "tienda-foo"
   currency: "ARS"
   locale: "es-AR"
+  plan_code: "comercio"
+  plan_status: "active"
   active: true
 
 bar_store:
@@ -11,4 +13,6 @@ bar_store:
   currency: "ARS"
   locale: "es-AR"
   mercado_pago_pos_id: "BAR_POS_01"
+  plan_code: "comercio"
+  plan_status: "active"
   active: true

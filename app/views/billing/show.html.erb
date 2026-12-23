@@ -1,0 +1,111 @@
+<% title "Plan y Facturación" %>
+
+<section class="space-y-4">
+  <!-- Current Plan Status -->
+  <div class="fc-card p-5 space-y-4">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-ink-600">Plan actual de <%= @store.name %></p>
+        <h2 data-testid="current-plan-name" class="text-2xl font-extrabold text-ink-950 mt-0.5"><%= @entitlements.plan_name %></h2>
+        <% if @entitlements.trialing? %>
+          <p data-testid="trial-badge" class="mt-1 text-xs font-semibold text-brand-700">
+            Prueba gratuita activa · Te quedan <strong><%= @entitlements.trial_days_remaining %> días</strong> (luego pasa automáticamente a Plan Barrio $0).
+          </p>
+        <% elsif @entitlements.trial_expired? %>
+          <p class="mt-1 text-xs font-semibold text-amber-800">
+            Tu prueba gratuita finalizó · Estás operando en Plan Barrio ($0/mes).
+          </p>
+        <% else %>
+          <p class="mt-1 text-xs text-ink-600">
+            <% if @entitlements.price_ars == 0 %>
+              Gratis para siempre · 0% comisión de Fidecard.
+            <% else %>
+              <span class="fc-money font-bold">$<%= number_with_delimiter(@entitlements.price_ars, delimiter: ".") %> ARS</span> / mes.
+            <% end %>
+          </p>
+        <% end %>
+      </div>
+
+      <span class="rounded-full px-3 py-1 text-xs font-bold <%= @entitlements.effective_plan_code == 'barrio' ? 'bg-surface-muted text-ink-700' : 'bg-trust-50 text-trust-700 border border-emerald-200' %>">
+        <%= @entitlements.effective_plan_code.upcase %>
+      </span>
+    </div>
+
+    <!-- Monthly Factura C Usage Meter -->
+    <div class="rounded-xl border border-border bg-surface-muted/60 p-3.5 space-y-1.5">
+      <div class="flex items-center justify-between text-xs font-semibold">
+        <span class="text-ink-700">Facturas C emitidas este mes</span>
+        <span data-testid="monthly-invoice-usage" class="fc-money font-bold text-ink-950">
+          <% if @entitlements.monthly_invoices_limit %>
+            <%= @entitlements.monthly_invoices_used %> / <%= @entitlements.monthly_invoices_limit %>
+          <% else %>
+            <%= @entitlements.monthly_invoices_used %> (Ilimitadas)
+          <% end %>
+        </span>
+      </div>
+      <% if @entitlements.monthly_invoices_limit %>
+        <% pct = [ ((@entitlements.monthly_invoices_used.to_f / @entitlements.monthly_invoices_limit) * 100).round, 100 ].min %>
+        <div class="h-2.5 w-full overflow-hidden rounded-full bg-white border border-border">
+          <div class="h-full rounded-full <%= pct >= 100 ? 'bg-danger-600' : 'bg-brand-600' %>" style="width: <%= pct %>%"></div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Feature Entitlements Checklist -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+      <% [
+        [ :loyalty_program, "Fidelidad + Tarjeta WhatsApp" ],
+        [ :monotributo_alerts, "Alertas de Monotributo 12m" ],
+        [ :credit_notes, "Notas de Crédito C (ARCA)" ],
+        [ :accountant_csv_export, "Exportación CSV Contador" ],
+        [ :stock_alerts, "Alertas de stock e historial" ],
+        [ :multi_cuit_coop, "Multi-CUIT Cooperativa" ]
+      ].each do |key, label| %>
+        <% enabled = @entitlements.allows?(key) %>
+        <div class="flex items-center gap-2 rounded-xl border px-3 py-2 <%= enabled ? 'border-emerald-200 bg-trust-50/60 text-emerald-950' : 'border-border bg-surface-muted/40 text-ink-400' %>">
+          <span class="font-bold"><%= enabled ? "✓" : "—" %></span>
+          <span class="font-medium"><%= label %></span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Upgrade / Activation CTA (WhatsApp + Transferencia for Pilots) -->
+  <div class="rounded-2xl bg-ink-950 p-5 text-white shadow-md space-y-3">
+    <h3 class="text-base font-extrabold">¿Querés activar o cambiar tu plan?</h3>
+    <p class="text-xs text-slate-300 leading-relaxed">
+      Activación directa por <strong>WhatsApp o Transferencia</strong> en menos de 5 minutos, sin tarjeta de crédito internacional y en pesos argentinos.
+    </p>
+    <a href="<%= @whatsapp_url %>"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="fc-btn fc-btn-trust w-full text-sm font-bold">
+      Solicitar activación por WhatsApp
+    </a>
+  </div>
+
+  <!-- 3 ARS Tiers Comparison -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <% @plans.each do |plan| %>
+      <% is_current = @entitlements.effective_plan_code == plan["code"] %>
+      <article class="fc-card p-4 flex flex-col justify-between space-y-3 <%= is_current ? 'ring-2 ring-brand-600' : '' %>">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-ink-950"><%= plan["name"] %></h3>
+            <% if is_current %>
+              <span class="rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700">Actual</span>
+            <% end %>
+          </div>
+          <p class="mt-1 fc-money text-xl font-extrabold text-ink-950">
+            $<%= number_with_delimiter(plan["price_ars"], delimiter: ".") %>
+            <span class="font-sans text-xs font-medium text-ink-600">/ mes</span>
+          </p>
+          <p class="mt-1.5 text-xs text-ink-600"><%= plan["tagline"] %></p>
+        </div>
+        <p class="text-[11px] font-semibold text-ink-700 border-t border-border pt-2">
+          Facturas C: <%= plan.dig("limits", "monthly_invoices_limit") || "Ilimitadas" %> · CUITs: <%= plan.dig("limits", "max_fiscal_issuers") %>
+        </p>
+      </article>
+    <% end %>
+  </div>
+</section>
