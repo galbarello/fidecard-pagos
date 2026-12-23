@@ -8,5 +8,10 @@ class QrPresenterTest < ActiveSupport::TestCase
     svg = QrPresenter.svg("https://fidecard.ar/test", module_size: 4)
     assert_includes svg, "<svg"
     assert_includes svg, "viewBox="
+
+    # Second call should return the exact cached SVG string without re-rendering
+    RQRCode::QRCode.expects(:new).never
+    cached_svg = QrPresenter.svg("https://fidecard.ar/test", module_size: 4)
+    assert_equal svg, cached_svg
   end
 end

@@ -45,5 +45,20 @@ module Fiscal
       total = Fiscal::Rolling12mRevenueQuery.new(store: @store, issuer: @issuer).call
       assert_equal 4300.00.to_d, total
     end
+
+    test "caches rolling 12m total and invalidates automatically when a new invoice is committed" do
+      first = Fiscal::Rolling12mRevenueQuery.new(store: @store, issuer: @issuer).call
+      assert_equal 0.to_d, first
+
+      key = Fiscal::Rolling12mRevenueQuery.cache_key(store_id: @store.id, issuer_id: @issuer.id)
+      assert_equal "0.00", Rails.cache.read(key)
+
+      # Emitting a Factura C triggers after_commit invalidation
+      Fiscal::ArcaMockGateway.new.authorize!(issuer: @issuer, total_amount: 1750.00)
+      assert_nil Rails.cache.read(key)
+
+      refreshed = Fiscal::Rolling12mRevenueQuery.new(store: @store, issuer: @issuer).call
+      assert_equal 1750.00.to_d, refreshed
+    end
   end
 end

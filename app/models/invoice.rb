@@ -29,6 +29,7 @@ class Invoice < ApplicationRecord
   serialize :raw_response, coder: JSON
 
   before_validation :assign_defaults, on: :create
+  after_commit :invalidate_rolling_12m_cache
 
   validates :invoice_type, inclusion: { in: INVOICE_TYPES.keys }
   validates :cbte_tipo, presence: true, numericality: { only_integer: true }
@@ -120,5 +121,11 @@ class Invoice < ApplicationRecord
     self.public_token ||= SecureRandom.urlsafe_base64(20)
     self.customer_doc_type = 99 if customer_doc_type.blank?
     self.customer_name = "Consumidor Final" if customer_name.blank?
+  end
+
+  def invalidate_rolling_12m_cache
+    return unless store_id.present?
+
+    Fiscal::Rolling12mRevenueQuery.invalidate!(store_id: store_id, issuer_id: fiscal_issuer_id)
   end
 end

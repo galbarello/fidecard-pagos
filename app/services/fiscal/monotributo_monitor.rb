@@ -37,12 +37,13 @@ module Fiscal
       @scales ||= YAML.load_file(Rails.root.join("config/monotributo_scales.yml"))
     end
 
-    def initialize(store: nil, issuer: nil, pending_amount: 0, max_item_unit_price: 0, at: Time.current)
+    def initialize(store: nil, issuer: nil, pending_amount: 0, max_item_unit_price: 0, at: nil)
       @issuer = issuer || store&.primary_fiscal_issuer
       @store = store || @issuer&.store
       @pending_amount = pending_amount.to_d
       @max_item_unit_price = max_item_unit_price.to_d
-      @at = at
+      @custom_at = at
+      @at = at || Time.current
     end
 
     def call
@@ -131,7 +132,7 @@ module Fiscal
     private
 
     def compute_invoiced_12m_total
-      Fiscal::Rolling12mRevenueQuery.new(store: @store, issuer: @issuer, at: @at).call
+      Fiscal::Rolling12mRevenueQuery.new(store: @store, issuer: @issuer, at: @custom_at).call
     end
 
     def percentage(amount, limit)
