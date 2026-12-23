@@ -276,8 +276,8 @@
 
       <div class="rounded-2xl border border-border bg-surface-muted p-5 text-center space-y-2.5">
         <p class="text-xs font-bold uppercase tracking-wider text-ink-600">¿Estás viendo esto en la PC?</p>
-        <div data-testid="landing-install-qr" class="mx-auto max-w-[164px] rounded-xl bg-white p-3 border border-border">
-          <%= sanitize(@install_qr_svg, tags: %w[svg path rect g], attributes: %w[version xmlns width height viewBox shape-rendering d fill style]) %>
+        <div data-testid="landing-install-qr" class="mx-auto max-w-[180px] rounded-xl bg-white p-3 border border-border [&_svg]:w-full [&_svg]:h-auto">
+          <%= render_qr_svg(@install_qr_svg) %>
         </div>
         <p class="text-xs text-ink-600">
           Escaneá este QR con la cámara de tu celular para abrir <span class="font-mono font-semibold">/instalar</span> e instalar la app al instante.

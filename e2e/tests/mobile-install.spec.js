@@ -8,12 +8,20 @@ test.describe("Mobile PWA Installation (/hola#descargar, /instalar, /fidelidad/:
 
     await page.goto("/hola");
     await expect(page.getByTestId("landing-download-section")).toBeVisible();
-    await expect(page.getByTestId("landing-install-qr").locator("svg")).toBeVisible();
+    const landingQr = page.getByTestId("landing-install-qr").locator("svg");
+    await expect(landingQr).toBeVisible();
+    const landingBox = await landingQr.boundingBox();
+    expect(landingBox.width).toBeGreaterThanOrEqual(120);
+    expect(landingBox.height).toBeGreaterThanOrEqual(120);
     await expectNoHorizontalOverflow(page);
 
     await page.goto("/instalar");
     await expect(page.getByTestId("pwa-install-card")).toBeVisible();
-    await expect(page.getByTestId("install-page-qr").locator("svg")).toBeVisible();
+    const installQr = page.getByTestId("install-page-qr").locator("svg");
+    await expect(installQr).toBeVisible();
+    const installBox = await installQr.boundingBox();
+    expect(installBox.width).toBeGreaterThanOrEqual(120);
+    expect(installBox.height).toBeGreaterThanOrEqual(120);
     await expectNoHorizontalOverflow(page);
 
     expect(errors).toEqual([]);

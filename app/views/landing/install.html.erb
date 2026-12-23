@@ -35,8 +35,8 @@
 
     <div class="fc-card p-5 text-center space-y-2.5">
       <p class="text-xs font-bold uppercase tracking-wider text-ink-600">Escanear desde otro celular</p>
-      <div data-testid="install-page-qr" class="mx-auto max-w-[172px] rounded-xl bg-white p-3 border border-border">
-        <%= sanitize(@install_qr_svg, tags: %w[svg path rect g], attributes: %w[version xmlns width height viewBox shape-rendering d fill style]) %>
+      <div data-testid="install-page-qr" class="mx-auto max-w-[180px] rounded-xl bg-white p-3 border border-border [&_svg]:w-full [&_svg]:h-auto">
+        <%= render_qr_svg(@install_qr_svg) %>
       </div>
       <p class="text-[11px] text-ink-600 font-mono break-all"><%= @install_url %></p>
     </div>
