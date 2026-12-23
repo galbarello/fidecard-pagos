@@ -114,6 +114,32 @@ module Fiscal
       end
     end
 
+    test "WsaaClient and ArcaLiveGateway never hold SQLite write locks or transactions during HTTP/SOAP I/O" do
+      baseline_tx = FiscalIssuer.connection.open_transactions
+      tx_depths_during_http = []
+
+      wsaa = Fiscal::WsaaClient.new(http_post: lambda { |_url, _body, soap_action:|
+        tx_depths_during_http << FiscalIssuer.connection.open_transactions
+        wsaa_response_xml(token: "NOLOCK_TOK", sign: "NOLOCK_SIG", expires_at: 10.hours.from_now)
+      })
+
+      wsfe = Fiscal::WsfeClient.new(http_post: lambda { |_url, _body, soap_action:|
+        tx_depths_during_http << FiscalIssuer.connection.open_transactions
+        if soap_action.end_with?("FECompUltimoAutorizado")
+          last_voucher_xml(9)
+        else
+          cae_response_xml(resultado: "A", cae: "76261223000001", cae_vto: "20270102")
+        end
+      })
+
+      gateway = Fiscal::ArcaLiveGateway.new(wsaa_client: wsaa, wsfe_client: wsfe)
+      invoice = gateway.authorize!(issuer: @issuer, total_amount: 2500.00)
+
+      assert invoice.authorized?
+      assert_equal 3, tx_depths_during_http.size
+      assert_equal [ baseline_tx, baseline_tx, baseline_tx ], tx_depths_during_http
+    end
+
     private
 
     def install_self_signed_cert!(issuer, csr_pem)

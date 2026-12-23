@@ -46,7 +46,7 @@ module Demo
         store = find_or_create_store!
         user  = find_or_create_user!(store)
 
-        if reset || store.products.none?
+        if reset || store.products.none? || store.orders.where(created_at: Time.zone.today.all_day).none?
           clear_store_data!(store)
           store.update!(STORE_ATTRIBUTES)
           populate_showcase_data!(store, user)
