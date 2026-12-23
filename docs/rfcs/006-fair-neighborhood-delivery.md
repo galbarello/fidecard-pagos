@@ -20,8 +20,29 @@
 
 ---
 
-## 2. Commercial Upside & Strategic Moats (Beyond Fair Trade)
-1. **Zero-CAC Street Sales Force:** Riders deliver to 10–20 neighborhood stores daily; keeping 100% of their fee gives them a direct incentive to recruit non-Fidecard stores. Meanwhile, merchants slipping *"Pedí directo sin +30% de recargo"* flyers into PedidosYa/Rappi bags convert incumbent ad spend into Fidecard loyalty users.
+## 2. Unit Economics Reality Check (Before 100 Paying Shops)
+
+A fair-delivery model fails if it relies on goodwill alone: **riders will not wait idle for free**, and **Fidecard cannot subsidize rider liquidity before reaching scale**.
+
+### A. Why Riders Only Care If Density >= 2.5–3 Trips/Hour
+- A Rosario rider needs roughly **\$5.000–\$7.500 ARS/hour** (e.g., 2.5–3 trips/hour at **\$1.800–\$2.500 ARS/trip**) just to match peak hours on incumbents after fuel/maintenance/Monotributo.
+- If a zone only has **5–10 Fidecard stores** doing 1–2 deliveries/day each (10–20 trips/day total), a shared rider pool will starve, riders will go back to PedidosYa/Rappi, and merchants will experience unfulfilled orders.
+- **Minimum Viable Zone Density:** **30+ active delivery stores inside a single 2 km² Rosario zone** (e.g., Centro + Pichincha) × ~4 deliveries/day = **~120 deliveries/day**, enough to sustain 5–8 active local riders *without* idle-time subsidies from Fidecard.
+
+### B. Fidecard Financial Upside Before vs. At 100 Paying Shops
+
+| Milestone | SaaS-Only (`\$0` per delivery) | Transparent Flat Dispatch Fee (`\$200 ARS` flat/order, shown on receipt) |
+| :--- | :--- | :--- |
+| **Pre-100 Shops (e.g. 30 Rosario stores, ~3,100 deliveries/mo)** | `\$447.000 ARS/mo` (`30 × \$14.900`). **Zero direct delivery upside**; cannot fund support or rider ops. | `\$447.000` SaaS + `\$620.000` dispatch (`3,100 × \$200`) = **`\$1.067.000 ARS/mo`** (+139% upside). |
+| **At 100 Paying Shops (~10,400 deliveries/mo @ 4/day)** | `\$1.490.000 ARS/mo` (`100 × \$14.900`). Delivery only helps retention. | `\$1.490.000` SaaS + `\$2.080.000` dispatch = **`\$3.570.000 ARS/mo`** (+140% upside). |
+
+- **Still ~85–90% cheaper than incumbents:** On a `\$10.000` order, PedidosYa/Rappi extract `~\$3.000–\$3.600 ARS` (25–35% + IVA). A transparent `\$200 ARS` flat network fee on the 3-line receipt (`Producto \$10.000 · Repartidor \$2.000 · Red Fidecard \$200`) funds dispatch infrastructure and support while leaving 90%+ of the margin with the merchant and 100% of the delivery fee + tip with the rider.
+- **Pre-100-Shop Rule:** Until Fidecard reaches **>= 100 paying shops overall (or >= 30 dense stores in one Rosario zone)**, do **not** launch a shared rider pool. Only allow stores to dispatch to their **own existing cadetes** (zero idle-rider risk).
+
+---
+
+## 3. Additional Strategic Upsides (At Scale)
+1. **Zero-CAC Street Sales Force:** Riders deliver to 10–20 neighborhood stores daily; higher net pay per trip gives them a direct incentive to recruit non-Fidecard stores. Meanwhile, merchants slipping *"Pedí directo sin +30% de recargo"* flyers into PedidosYa/Rappi bags convert incumbent ad spend into Fidecard loyalty users.
 2. **Higher ARPU & Lower Churn:** Combining **Caja + Fidelidad + ARCA + Despacho** embeds Fidecard into daily fulfillment and drives upgrades from `barrio` (\$0) to `comercio` (\$14.900) and `cooperativa` (\$29.900).
 3. **Higher Ticket Size & Off-Peak Volume:** Delivery increases average ticket size and sustains sales during rain/weekends, routing every order through `/pay/:token` and `/fidelidad/:code`.
 4. **Data Layer for Post-PMF Bets:** Unlocks multi-store neighborhood bundles (*carnicería + verdulería + panadería* in 1 trip) and feeds the local inventory/demand graph needed for **Agentic Shopping** and **Dynamic Pricing**.
