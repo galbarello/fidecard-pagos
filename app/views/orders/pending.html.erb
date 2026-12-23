@@ -1,10 +1,13 @@
 <% title "Pago en Proceso" %>
 
 <%= turbo_frame_tag "pos_terminal" do %>
+<%= turbo_stream_from @order %>
 <section data-controller="order-status"
          data-order-status-url-value="<%= status_order_path(@order) %>"
+         data-order-status-redirect-url-value="<%= order_path(@order) %>"
          data-order-status-initial-status-value="<%= @order.status %>"
          class="rounded-2xl border border-amber-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+  <div id="order_status_signal_<%= @order.id %>" data-order-status-target="signal" data-status="<%= @order.status %>" class="hidden"></div>
 
   <div class="flex items-center gap-3">
     <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">

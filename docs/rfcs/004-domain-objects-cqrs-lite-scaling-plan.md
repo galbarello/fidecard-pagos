@@ -1,6 +1,6 @@
 # RFC-004: Phased Migration to Rails Domain Objects & CQRS-Lite (Zero Extra Ops Spend)
 
-- **Status:** Proposed (Ready for Phased Execution)
+- **Status:** Implemented (Phases 1–5)
 - **Date:** 2026-12-23
 - **Constraint:** **\$0/month additional infrastructure cost** — all improvements must run within the existing single-VPS / Docker Compose / SQLite 3 / Puma (`3` threads) footprint while preparing clean seams for **Multi-Monotributista Coops**, **Dynamic Pricing**, and **Agentic Shopping**.
 

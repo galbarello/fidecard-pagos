@@ -15,6 +15,7 @@ module Orders
     end
 
     def call
+      previous_status = @order.status
       updates = { status: @result.status }
       updates[:external_order_id] = @result.external_order_id if @result.external_order_id.present?
       updates[:qr_data] = @result.qr_data if @result.qr_data.present?
@@ -27,6 +28,8 @@ module Orders
         deduct_stock_once!
         settle_loyalty_once!
       end
+
+      broadcast_status_update! if @result.status != previous_status
 
       @result
     end
@@ -97,6 +100,18 @@ module Orders
     end
 
     private
+
+    def broadcast_status_update!
+      return unless defined?(Turbo::StreamsChannel)
+
+      Turbo::StreamsChannel.broadcast_replace_to(
+        @order,
+        target: "order_status_signal_#{@order.id}",
+        html: %(<div id="order_status_signal_#{@order.id}" data-order-status-target="signal" data-status="#{ERB::Util.html_escape(@order.status)}" class="hidden"></div>)
+      )
+    rescue StandardError => e
+      Rails.logger.warn("[SolidCable] Failed broadcasting order ##{@order.id}: #{e.message}")
+    end
 
     def record_transaction_once!
       already_recorded =

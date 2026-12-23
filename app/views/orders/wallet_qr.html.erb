@@ -5,11 +5,14 @@
 <% whatsapp_url = "https://wa.me/?text=#{ERB::Util.url_encode(whatsapp_text)}" %>
 
 <%= turbo_frame_tag "pos_terminal" do %>
+<%= turbo_stream_from @order %>
 <section data-controller="order-status clipboard"
          data-order-status-url-value="<%= status_order_path(@order) %>"
+         data-order-status-redirect-url-value="<%= order_path(@order) %>"
          data-order-status-initial-status-value="<%= @order.status %>"
          data-clipboard-text-value="<%= pay_url %>"
          class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5 text-center">
+  <div id="order_status_signal_<%= @order.id %>" data-order-status-target="signal" data-status="<%= @order.status %>" class="hidden"></div>
 
   <div class="space-y-1">
     <p class="text-xs font-semibold uppercase tracking-wider text-slate-600">Apple Pay / Google Pay · <%= store_name %></p>

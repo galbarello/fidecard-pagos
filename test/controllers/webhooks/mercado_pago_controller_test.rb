@@ -27,7 +27,7 @@ module Webhooks
         secret: MercadoPagoConfig.webhook_secret
       )
 
-      assert_difference("order.transactions.count", 1) do
+      assert_enqueued_with(job: Payments::ReconcileWebhookJob) do
         post webhooks_mercado_pago_url,
              params: {
                type: "order",
@@ -36,19 +36,24 @@ module Webhooks
              as: :json,
              headers: { "X-Signature" => sig, "X-Request-Id" => "req-qr-1" }
       end
-
       assert_response :ok
+
+      assert_difference("order.transactions.count", 1) do
+        perform_enqueued_jobs
+      end
       assert_equal "approved", order.reload.status
 
       # Re-sending identical webhook should be idempotent (no duplicate transaction)
       assert_no_difference("order.transactions.count") do
-        post webhooks_mercado_pago_url,
-             params: {
-               type: "order",
-               data: { id: "ORD-WH-100", status: "processed", external_reference: order.external_reference }
-             },
-             as: :json,
-             headers: { "X-Signature" => sig, "X-Request-Id" => "req-qr-1" }
+        perform_enqueued_jobs do
+          post webhooks_mercado_pago_url,
+               params: {
+                 type: "order",
+                 data: { id: "ORD-WH-100", status: "processed", external_reference: order.external_reference }
+               },
+               as: :json,
+               headers: { "X-Signature" => sig, "X-Request-Id" => "req-qr-1" }
+        end
       end
       assert_response :ok
     end
@@ -71,13 +76,15 @@ module Webhooks
         secret: MercadoPagoConfig.webhook_secret
       )
 
-      post webhooks_mercado_pago_url,
-           params: {
-             type: "payment",
-             data: { id: payment_id, status: "approved", external_reference: order.external_reference }
-           },
-           as: :json,
-           headers: { "X-Signature" => sig, "X-Request-Id" => "req-pay-1" }
+      perform_enqueued_jobs do
+        post webhooks_mercado_pago_url,
+             params: {
+               type: "payment",
+               data: { id: payment_id, status: "approved", external_reference: order.external_reference }
+             },
+             as: :json,
+             headers: { "X-Signature" => sig, "X-Request-Id" => "req-pay-1" }
+      end
 
       assert_response :ok
       assert_equal "approved", order.reload.status
