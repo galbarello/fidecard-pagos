@@ -49,6 +49,7 @@ Rails.application.routes.draw do
 
   get "hola" => "landing#show", as: :landing
   get "precios" => "landing#show", as: :pricing
+  get "instalar" => "landing#install", as: :install
 
   get "demo" => "demo#show", as: :demo
   post "demo/start" => "demo#start", as: :demo_start
@@ -79,6 +80,7 @@ Rails.application.routes.draw do
   get "pay/:token" => "public/checkouts#show", as: :public_checkout
   post "pay/:token/confirm" => "public/checkouts#confirm", as: :confirm_public_checkout
   get "fidelidad/:code" => "public/loyalty_cards#show", as: :public_loyalty_card
+  get "fidelidad/:code/manifest" => "public/loyalty_cards#manifest", as: :public_loyalty_card_manifest
   get "factura/:token" => "public/invoices#show", as: :public_invoice
 
   namespace :webhooks do

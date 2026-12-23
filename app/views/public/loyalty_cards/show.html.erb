@@ -1,5 +1,6 @@
 <% content_for :title, "Tarjeta Fidelidad · #{@store.name}" %>
 <% content_for :header_kicker, "Tarjeta de Fidelidad" %>
+<% content_for :manifest_url, public_loyalty_card_manifest_path(@customer.loyalty_code) %>
 
 <section class="space-y-4">
   <!-- Digital Loyalty Card -->
@@ -33,6 +34,11 @@
       Mostrá este código en caja para sumar puntos y canjear descuentos.
     </p>
   </div>
+
+  <%= render "shared/pwa_install_card",
+             heading: "Guardá tu tarjeta de #{@store.name} en el celular",
+             subtitle: "Abrí tus puntos y código QR en 1 toque sin buscar el link en WhatsApp.",
+             button_label: "Guardar tarjeta en mi celular" %>
 
   <!-- Active Store Accelerators -->
   <% if @store.loyalty_enabled? && @active_rules.any? %>

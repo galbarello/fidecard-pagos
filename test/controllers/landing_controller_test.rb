@@ -19,4 +19,16 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "$14.900"
   end
+
+  test "GET /hola includes mobile download section and GET /instalar renders shareable install hub" do
+    get landing_url
+    assert_response :success
+    assert_includes response.body, "Instalá Fidecard Pagos en tu celular"
+    assert_includes response.body, "<svg"
+
+    get install_url
+    assert_response :success
+    assert_includes response.body, "Instalá Fidecard Pagos en tu celular"
+    assert_includes response.body, "<svg"
+  end
 end
