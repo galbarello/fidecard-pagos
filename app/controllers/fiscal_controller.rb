@@ -6,7 +6,7 @@ class FiscalController < ApplicationController
   def index
     @store = current_store
     @issuer = current_store.primary_fiscal_issuer
-    @monitor = Fiscal::MonotributoMonitor.new(issuer: @issuer).call
+    @monitor = current_entitlements.allows?(:monotributo_alerts) ? Fiscal::MonotributoMonitor.new(issuer: @issuer).call : nil
     @scales = Fiscal::MonotributoMonitor.scales
   end
 

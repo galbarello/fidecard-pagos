@@ -1,5 +1,7 @@
 class InvoicesController < ApplicationController
   before_action :login_required
+  before_action -> { require_entitlement!(:accountant_csv_export) }, only: :export
+  before_action -> { require_entitlement!(:credit_notes) }, only: :credit_note
 
   def index
     scope = current_store.invoices.includes(:order, :customer).recent
@@ -31,6 +33,11 @@ class InvoicesController < ApplicationController
 
     if (existing = order.authorized_factura)
       return redirect_to invoice_path(existing), notice: "Esta venta ya cuenta con #{existing.display_title} #{existing.formatted_number}."
+    end
+
+    unless current_entitlements.can_emit_invoice?
+      return redirect_to billing_path,
+                         alert: "Alcanzaste el límite de #{current_entitlements.monthly_invoices_limit} Facturas C mensuales del Plan Barrio. Pasate a Plan Comercio para facturación ilimitada."
     end
 
     issuer = current_store.primary_fiscal_issuer

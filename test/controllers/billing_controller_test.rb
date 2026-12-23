@@ -52,4 +52,43 @@ class BillingControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "1 / 10", response.body
   end
+
+  test "mercado pago mock checkout and mock_approve upgrades barrio to comercio" do
+    @store.update!(plan_code: "barrio", plan_status: "active", trial_ends_at: nil)
+    sign_in_as @user
+
+    post billing_checkout_path(plan_code: "comercio")
+    assert_redirected_to billing_path
+    follow_redirect!
+    assert_match "MP-PREF-MOCK-", response.body
+
+    post billing_mock_approve_path(plan_code: "comercio")
+    assert_redirected_to billing_path
+    @store.reload
+    assert_equal "comercio", @store.plan_code
+    assert_equal "active", @store.plan_status
+  end
+
+  test "mercado pago success callback activates plan when external_reference matches store" do
+    @store.update!(plan_code: "barrio", plan_status: "active", trial_ends_at: nil)
+    sign_in_as @user
+
+    get billing_success_path(
+      status: "approved",
+      external_reference: "fidecard-plan-#{@store.id}-cooperativa-abcd1234"
+    )
+    assert_redirected_to billing_path
+    @store.reload
+    assert_equal "cooperativa", @store.plan_code
+    assert_equal "active", @store.plan_status
+  end
+
+  test "downgrade switches store back to barrio" do
+    sign_in_as @user
+    post billing_downgrade_path
+    assert_redirected_to billing_path
+    @store.reload
+    assert_equal "barrio", @store.plan_code
+    assert_equal "active", @store.plan_status
+  end
 end

@@ -1,5 +1,6 @@
 class LoyaltyController < ApplicationController
   before_action :login_required
+  before_action -> { require_entitlement!(:loyalty_program) }, only: %i[update_settings create_rule toggle_rule destroy_rule]
 
   def index
     @store = current_store

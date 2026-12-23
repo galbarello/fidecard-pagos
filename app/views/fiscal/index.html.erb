@@ -14,7 +14,7 @@
     </div>
   </div>
 
-  <% if @monitor.applicable %>
+  <% if @monitor&.applicable %>
     <!-- Sensible Alert Banner (only shown when >= warn_pct or exclusion risk) -->
     <% if @monitor.alert_level != :none %>
       <% banner_classes = case @monitor.alert_level

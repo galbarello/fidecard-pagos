@@ -34,7 +34,7 @@ class SalesController < ApplicationController
     @breakdown          = summary.breakdown
 
     @orders, @pagination = paginate(orders_scope)
-    @monitor = Fiscal::MonotributoMonitor.new(store: current_store).call
+    @monitor = current_entitlements.allows?(:monotributo_alerts) ? Fiscal::MonotributoMonitor.new(store: current_store).call : nil
   end
 
   private
