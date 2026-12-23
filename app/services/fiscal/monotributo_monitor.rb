@@ -131,23 +131,7 @@ module Fiscal
     private
 
     def compute_invoiced_12m_total
-      return 0.to_d unless defined?(Invoice)
-
-      window = (@at - 365.days)..@at
-      base_scope = if @issuer
-        if @issuer.primary?
-          @store.invoices.where(fiscal_issuer_id: [ @issuer.id, nil ])
-        else
-          @issuer.invoices
-        end
-      else
-        @store.invoices
-      end
-
-      invoices = base_scope.authorized.where(emitted_at: window)
-      facturas = invoices.facturas.sum(:total_amount).to_d
-      credits  = invoices.credit_notes.sum(:total_amount).to_d
-      [ (facturas - credits).round(2), 0.to_d ].max
+      Fiscal::Rolling12mRevenueQuery.new(store: @store, issuer: @issuer, at: @at).call
     end
 
     def percentage(amount, limit)

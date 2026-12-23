@@ -20,26 +20,21 @@ class SalesController < ApplicationController
                                 .includes(:order_items, :user, :customer, :invoices)
                                 .order(created_at: :desc)
 
-    all_day_orders = orders_scope.to_a
-    @approved_orders = all_day_orders.select(&:approved?)
-    @total_revenue = @approved_orders.sum { |order| order.amount.to_d }
-    @approved_count = @approved_orders.size
-    @pending_count = all_day_orders.count(&:pending_payment?)
-    @items_sold_count = @approved_orders.sum { |order| order.order_items.sum(&:quantity) }
-    @total_orders_count = all_day_orders.size
+    summary = Sales::DailySummaryQuery.new(
+      store: current_store,
+      range: @range,
+      provider_labels: PROVIDER_LABELS
+    ).call
+
+    @total_revenue      = summary.total_revenue
+    @approved_count     = summary.approved_count
+    @pending_count      = summary.pending_count
+    @items_sold_count   = summary.items_sold_count
+    @total_orders_count = summary.total_orders_count
+    @breakdown          = summary.breakdown
 
     @orders, @pagination = paginate(orders_scope)
     @monitor = Fiscal::MonotributoMonitor.new(store: current_store).call
-
-    @breakdown = PROVIDER_LABELS.map do |provider, label|
-      matching = @approved_orders.select { |order| order.payment_provider == provider }
-      {
-        provider: provider,
-        label: label,
-        count: matching.size,
-        total: matching.sum { |order| order.amount.to_d }
-      }
-    end
   end
 
   private
