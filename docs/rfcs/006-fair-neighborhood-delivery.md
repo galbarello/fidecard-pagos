@@ -24,10 +24,15 @@
 
 ---
 
-## 3. Deferred to a Separate Future PRD & RFC: Fidecard Rider Network (Rosario Pilot)
-Building an open, multi-store **Fidecard Rider Network** (disrupting PedidosYa/Rappi with public fees, zero-penalty declines, and direct payouts) will be scoped in its own **PRD + RFC** only after reaching **>= 100 paying shops** (or >= 30 dense stores in one Rosario zone such as Centro/Pichincha).
+## 3. Deferred to a Separate Future PRD & RFC: Delivery Cooperativas Running Through Fidecard Pagos
+Building a multi-store **Rider Network** (starting in Rosario, disrupting PedidosYa/Rappi with public fees, zero-penalty declines, and direct payouts) will be scoped in its own **PRD + RFC** only after reaching **>= 100 paying shops** (or >= 30 dense stores in one Rosario zone such as Centro/Pichincha).
+
+**Operating Model — Operated as an Additional `cooperativa` Tenant:**
+- Instead of Fidecard employing or directly managing riders, **local rider collectives operate as an additional `cooperativa` store/tenant running through Fidecard Pagos**, reusing Fidecard's `multi_cuit_coop` & `FiscalIssuer` architecture.
+- Each rider (Monotributista) participates under their **own CUIT / Alias / CVU** inside the Delivery Cooperativa, keeping full ownership of their earnings, invoices, and Monotributo tracking (`Fiscal::MonotributoMonitor`).
+- The Delivery Cooperativa connects to nearby Fidecard merchant stores (`barrio`/`comercio`/`cooperativa`) in its zone, governs its own anti-ban & dispatch rules, and pays Fidecard as a `cooperativa` SaaS tenant (plus optional transparent flat dispatch fee).
 
 Key unit-economics constraints that future PRD must satisfy:
 - **Rider Density Threshold:** >= 2.5–3 trips/hour (`\$5.000–\$7.500 ARS/hr` @ `\$1.800–\$2.500/trip`), requiring ~120+ daily orders in one 2 km² zone so riders never sit idle.
-- **Fidecard Unit Economics:** Cannot run at `\$0` per delivery below scale; that future PRD should evaluate a transparent flat network fee (e.g. `\$200 ARS`/order on the 3-line receipt: *Producto \$10.000 · Repartidor \$2.000 · Red Fidecard \$200*), generating ~`\$2.080.000 ARS/mo` in dispatch upside at 100 shops alongside SaaS MRR while still saving merchants ~85–90% vs. PedidosYa/Rappi.
-- **Separate Legal, KYC & Ops Scope:** Rider onboarding, Rosario zone rules, anti-ban governance, and direct Alias/Cash settlement workflows.
+- **Fidecard Unit Economics:** Cannot run at `\$0` per delivery below scale; that future PRD should evaluate a transparent flat network fee (e.g. `\$200 ARS`/order on the 3-line receipt: *Producto \$10.000 · Repartidor \$2.000 · Red Fidecard \$200*), generating ~`\$2.080.000 ARS/mo` in dispatch upside at 100 shops alongside `cooperativa` SaaS MRR while still saving merchants ~85–90% vs. PedidosYa/Rappi.
+- **Separate Legal, KYC & Ops Scope:** Delivery Cooperativa onboarding, Rosario zone rules, anti-ban governance, and direct Alias/Cash settlement workflows.
