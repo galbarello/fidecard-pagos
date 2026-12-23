@@ -10,8 +10,9 @@ Rails.application.configure do
   # Full error reports are disabled.
   config.consider_all_requests_local = false
 
-  # Turn on fragment caching in view templates.
+  # Turn on fragment caching in view templates and use SQLite-backed Solid Cache.
   config.action_controller.perform_caching = true
+  config.cache_store = :solid_cache_store
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local

@@ -85,6 +85,7 @@ module Demo
 
     def clear_store_data!(store)
       store.invoices.delete_all
+      Fiscal::Rolling12mRevenueQuery.invalidate!(store_id: store.id, issuer_id: store.primary_fiscal_issuer.id)
       store.loyalty_transactions.delete_all
       store.stock_movements.delete_all
       store.orders.destroy_all
