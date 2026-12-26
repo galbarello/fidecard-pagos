@@ -57,6 +57,105 @@
   </div>
 </section>
 
+<!-- VER EN ACCION: INTERACTIVE IPHONE VIDEO SHOWCASE -->
+<section id="ver-en-accion"
+         data-controller="video-showcase"
+         data-video-showcase-active-value="caja"
+         data-testid="video-showcase-section"
+         class="mx-auto max-w-5xl px-4 pt-12 sm:pt-16">
+  <div class="fc-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+    <div class="md:col-span-7 space-y-5">
+      <div class="space-y-2">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+          Mirá la app real en 15 segundos
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink-950">
+          Así se ve Fidecard Pagos en tu celular
+        </h2>
+        <p class="text-sm sm:text-base text-ink-600">
+          Elegí un flujo para ver cómo funciona en vivo antes de entrar a la Demo Interactiva.
+        </p>
+      </div>
+
+      <div role="tablist" aria-label="Flujos en video" class="space-y-2.5">
+        <button type="button"
+                role="tab"
+                data-video-showcase-target="tab"
+                data-key="caja"
+                data-action="video-showcase#select"
+                data-testid="showcase-tab-caja"
+                class="w-full min-h-[52px] cursor-pointer rounded-2xl px-4 py-3 text-left transition">
+          <span class="block text-sm font-extrabold">1. Caja móvil, scanner EAN y QR Interoperable</span>
+          <span class="block text-xs opacity-85 mt-0.5">Armá el carrito desde el celular y cobrá con QR, Transferencia o Efectivo.</span>
+        </button>
+
+        <button type="button"
+                role="tab"
+                data-video-showcase-target="tab"
+                data-key="fidelidad"
+                data-action="video-showcase#select"
+                data-testid="showcase-tab-fidelidad"
+                class="w-full min-h-[52px] cursor-pointer rounded-2xl px-4 py-3 text-left transition">
+          <span class="block text-sm font-extrabold">2. Fidelidad y Tarjeta Digital por WhatsApp</span>
+          <span class="block text-xs opacity-85 mt-0.5">Tus clientes ven sus puntos, QR y promos vigentes sin bajar ninguna app.</span>
+        </button>
+
+        <button type="button"
+                role="tab"
+                data-video-showcase-target="tab"
+                data-key="fiscal"
+                data-action="video-showcase#select"
+                data-testid="showcase-tab-fiscal"
+                class="w-full min-h-[52px] cursor-pointer rounded-2xl px-4 py-3 text-left transition">
+          <span class="block text-sm font-extrabold">3. Factura C (ARCA) y Alerta de Monotributo</span>
+          <span class="block text-xs opacity-85 mt-0.5">Controlá tus últimos 12 meses y emití comprobantes con CAE en 1 toque.</span>
+        </button>
+      </div>
+
+      <% if @demo_enabled %>
+        <div class="pt-1">
+          <%= button_to "Probarlo ahora en la Demo (1 toque)",
+                demo_start_path,
+                method: :post,
+                class: "fc-btn fc-btn-trust min-h-[48px] px-5 text-sm font-bold w-full sm:w-auto" %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- iPhone Frame Mockup -->
+    <div class="md:col-span-5 flex justify-center">
+      <div class="w-full max-w-[260px] rounded-[2.25rem] border-[6px] border-ink-950 bg-ink-950 p-1.5 shadow-xl">
+        <div class="mx-auto mb-1.5 h-3 w-20 rounded-full bg-slate-800"></div>
+        <div class="overflow-hidden rounded-[1.6rem] bg-canvas aspect-[390/844]">
+          <% [
+            [ "caja", "/videos/caja-qr.webm", "/videos/caja-qr.png", "Demo Caja móvil y QR Interoperable" ],
+            [ "fidelidad", "/videos/fidelidad-tarjeta.webm", "/videos/fidelidad-tarjeta.png", "Demo Tarjeta Digital de Fidelidad" ],
+            [ "fiscal", "/videos/factura-monotributo.webm", "/videos/factura-monotributo.png", "Demo Factura C y Monotributo" ]
+          ].each_with_index do |(key, video_src, poster_src, label), idx| %>
+            <div data-video-showcase-target="panel"
+                 data-key="<%= key %>"
+                 data-testid="showcase-panel-<%= key %>"
+                 class="<%= 'hidden' unless idx.zero? %> h-full w-full">
+              <video data-video-showcase-target="video"
+                     data-key="<%= key %>"
+                     aria-label="<%= label %>"
+                     autoplay
+                     muted
+                     loop
+                     playsinline
+                     preload="metadata"
+                     poster="<%= poster_src %>"
+                     class="h-full w-full object-cover">
+                <source src="<%= video_src %>" type="video/webm">
+              </video>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- PAIN POINTS / FEATURES -->
 <section id="funciones" class="mx-auto max-w-5xl px-4 py-12 sm:py-16 space-y-8">
   <div class="max-w-2xl space-y-2">
