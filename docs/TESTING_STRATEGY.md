@@ -35,9 +35,9 @@ Runs:
 2. `bundle exec rubocop`
 3. `bin/rails test` (all Minitest commands, queries, services, jobs, models, and controllers)
 
-### Full CI Suite (`bin/ci`)
+### Full CI Suite & PR Gate (`bin/ci`)
 Required before opening or merging a Pull Request (after `docker compose up -d --build` when app/view/asset code changes):
 ```bash
 bin/ci
 ```
-Runs `zeitwerk:check`, `rubocop`, `bundle-audit`, `brakeman`, `bin/rails test`, and `bin/e2e` (Playwright across iPhone, Android, and Desktop).
+Runs `zeitwerk:check`, `rubocop`, `bundle-audit`, `brakeman`, `bin/rails test`, and `bin/e2e` (Playwright across iPhone, Android, and Desktop). When run on a clean commit with `gh` authenticated, `bin/ci` posts the required **`ci/local-bin-ci`** GitHub commit status so `master` branch protection allows the PR to merge.

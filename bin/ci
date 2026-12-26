@@ -4,3 +4,16 @@ require "active_support/continuous_integration"
 
 CI = ActiveSupport::ContinuousIntegration
 require_relative "../config/ci"
+
+# Report local CI pass to GitHub commit status ("ci/local-bin-ci") when tree is clean.
+if system("which gh >/dev/null 2>&1")
+  dirty = `git status --porcelain -- ':!master.zip' 2>/dev/null`.strip
+  if dirty.empty?
+    sha = `git rev-parse HEAD 2>/dev/null`.strip
+    if !sha.empty? && system("gh api repos/galbarello/fidecard-pagos/statuses/#{sha} -f state=success -f context=ci/local-bin-ci -f description='bin/ci passed locally (Minitest + Security + 3-device Playwright)' >/dev/null 2>&1")
+      puts "✅ GitHub gate check 'ci/local-bin-ci' reported for #{sha[0, 7]}"
+    end
+  else
+    puts "ℹ️  Skipped GitHub 'ci/local-bin-ci' status: commit changes first, then re-run bin/ci."
+  end
+end

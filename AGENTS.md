@@ -43,7 +43,7 @@ All coding agents working in this repo must follow these enforced architectural,
 - **Playwright E2E (`e2e/tests/`):** Reserve E2E specs for real browser behavior (Stimulus controllers, camera/EAN modal, QR SVG readability, horizontal overflow across iPhone/Android/Desktop).
 - **Local CI Execution (No Paid GitHub Actions):**
   - Fast loop during development: `bin/test-fast` (`zeitwerk:check` + `rubocop` + `bin/rails test`).
-  - Full pre-PR verification: `docker compose up -d --build && bin/ci` (adds `bundle-audit`, `brakeman`, and 3-device Playwright `bin/e2e`).
+  - Full pre-PR verification: `docker compose up -d --build && bin/ci` (adds `bundle-audit`, `brakeman`, and 3-device Playwright `bin/e2e`, and reports the required `ci/local-bin-ci` GitHub status check on clean `HEAD` commits so `master` PRs can merge).
 
 ## 7. Git & Workspace Conventions
 - Never push directly to `master`; create a feature branch and open a PR.
