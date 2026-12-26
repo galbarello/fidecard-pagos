@@ -19,6 +19,9 @@ test.describe("Commercial Landing Page (/hola & /precios)", () => {
     await expect(page.getByTestId("showcase-panel-caja")).toBeHidden();
     await page.getByTestId("showcase-tab-fiscal").click();
     await expect(page.getByTestId("showcase-panel-fiscal")).toBeVisible();
+    await expect(page.getByTestId("objection-pills")).toBeVisible();
+    await expect(page.getByTestId("three-step-flow")).toBeVisible();
+    await expect(page.getByTestId("gtm-tools-section")).toBeVisible();
 
     // 1-click Demo CTA launches straight into /demo
     await page.locator('[data-testid="landing-demo-cta"]').click();

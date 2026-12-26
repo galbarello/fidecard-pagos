@@ -33,6 +33,14 @@
           Hablar por WhatsApp
         </a>
       </div>
+
+      <!-- Scannable Objection-Buster Pills -->
+      <div data-testid="objection-pills" class="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-slate-200">
+        <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1">✓ Sin entrar a ARCA</span>
+        <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1">✓ Sin lectoras ni PC</span>
+        <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1">✓ 0% comisión Efectivo y Transferencia</span>
+        <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1">✓ Cancelás cuando quieras</span>
+      </div>
     </div>
 
     <!-- Trust Strip -->
@@ -153,6 +161,40 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- COMO EMPEZAS EN 3 PASOS -->
+<section data-testid="three-step-flow" class="mx-auto max-w-5xl px-4 pt-12 sm:pt-14">
+  <div class="text-center max-w-2xl mx-auto space-y-1.5 mb-6">
+    <p class="text-xs font-bold uppercase tracking-wider text-brand-600">Simple desde el primer minuto</p>
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-ink-950">Cómo empezás en 3 pasos</h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <article class="fc-card p-5 space-y-2">
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-sm font-extrabold text-white">1</span>
+      <h3 class="text-base font-extrabold text-ink-950">Creá tu cuenta o probá la Demo</h3>
+      <p class="text-xs sm:text-sm text-ink-600 leading-relaxed">
+        Entrás en 10 segundos desde el navegador de tu celular (sin bajar apps de tiendas ni cargar tarjeta).
+      </p>
+    </article>
+
+    <article class="fc-card p-5 space-y-2">
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-sm font-extrabold text-white">2</span>
+      <h3 class="text-base font-extrabold text-ink-950">Cargá productos con la cámara</h3>
+      <p class="text-xs sm:text-sm text-ink-600 leading-relaxed">
+        Escaneá el código EAN, sacale foto al producto o importá aumentos por porcentaje en 1 toque.
+      </p>
+    </article>
+
+    <article class="fc-card p-5 space-y-2">
+      <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-trust-600 text-sm font-extrabold text-white">3</span>
+      <h3 class="text-base font-extrabold text-ink-950">Cobrá, fidelizá y facturá ARCA</h3>
+      <p class="text-xs sm:text-sm text-ink-600 leading-relaxed">
+        Aceptá Efectivo, Transferencia 0% y QR MP, sumá puntos por WhatsApp y emití Factura C con alerta Monotributo.
+      </p>
+    </article>
   </div>
 </section>
 
@@ -385,6 +427,27 @@
     </div>
   </section>
 
+  <!-- GTM TOOLS & RESOURCES CROSS-LINKS -->
+  <section data-testid="gtm-tools-section" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <%= link_to monotributo_calculator_path, class: "fc-card p-5 hover:border-brand-300 transition space-y-1.5 block" do %>
+      <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Herramienta gratuita</p>
+      <h3 class="text-base font-extrabold text-ink-950">Calculadora Monotributo 12m →</h3>
+      <p class="text-xs text-ink-600">Chequeá tu categoría actual y cuánto margen te queda antes de recategorizar.</p>
+    <% end %>
+
+    <%= link_to facturitas_alternative_path, class: "fc-card p-5 hover:border-brand-300 transition space-y-1.5 block" do %>
+      <p class="text-xs font-bold uppercase tracking-wider text-brand-700">Comparativa transparente</p>
+      <h3 class="text-base font-extrabold text-ink-950">Fidecard vs. Facturitas →</h3>
+      <p class="text-xs text-ink-600">Mirá por qué por $14.900 te llevás caja, stock, fidelidad y Factura C todo en uno.</p>
+    <% end %>
+
+    <%= link_to install_path, class: "fc-card p-5 hover:border-brand-300 transition space-y-1.5 block" do %>
+      <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">iPhone y Android</p>
+      <h3 class="text-base font-extrabold text-ink-950">Instalar App en 10 seg →</h3>
+      <p class="text-xs text-ink-600">Abrí la guía de instalación directa o escaneá el QR desde otro teléfono.</p>
+    <% end %>
+  </section>
+
   <!-- Bottom CTA Banner -->
   <% if @demo_enabled %>
     <div class="rounded-2xl bg-ink-950 p-6 sm:p-8 text-center text-white space-y-4 shadow-md">
@@ -403,3 +466,18 @@
     </div>
   <% end %>
 </section>
+
+<!-- STICKY MOBILE BOTTOM CTA -->
+<div data-testid="sticky-mobile-cta"
+     class="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-white/95 backdrop-blur-md px-4 py-2.5 shadow-dock safe-bottom">
+  <div class="mx-auto max-w-md flex items-center gap-2">
+    <% if @demo_enabled %>
+      <%= button_to "Probar Demo",
+            demo_start_path,
+            method: :post,
+            class: "flex-1 fc-btn fc-btn-trust min-h-[44px] text-xs font-bold" %>
+    <% end %>
+    <%= link_to "Empezar gratis", signup_path,
+          class: "flex-1 fc-btn fc-btn-primary min-h-[44px] text-xs font-bold" %>
+  </div>
+</div>
