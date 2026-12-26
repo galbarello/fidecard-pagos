@@ -10,10 +10,16 @@ class EntitlementsEnforcementTest < ActionDispatch::IntegrationTest
     sign_in_as @user
   end
 
-  test "barrio cannot export accountant CSV" do
+  test "barrio cannot export accountant CSV or access batch CSV import" do
     get export_invoices_path(format: :csv)
     assert_redirected_to billing_path
     assert_match(/Plan Comercio/i, flash[:alert])
+
+    get batch_import_invoices_path
+    assert_redirected_to billing_path
+
+    post batch_import_invoices_path, params: { csv_text: "monto\n1000" }
+    assert_redirected_to billing_path
   end
 
   test "barrio cannot emit credit notes" do

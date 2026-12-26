@@ -37,6 +37,48 @@
       </svg>
       Escanear código EAN con cámara
     </button>
+
+    <details class="rounded-xl border border-border bg-surface-muted/60 p-3">
+      <summary data-testid="bulk-price-toggle" class="cursor-pointer text-xs font-bold text-ink-800 list-none flex items-center justify-between">
+        <span>Ajuste masivo de precios por inflación (%)</span>
+        <span class="text-brand-700">Abrir ▾</span>
+      </summary>
+      <%= form_with url: bulk_adjust_prices_products_path, method: :post, local: true, class: "mt-3 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end" do %>
+        <div>
+          <label for="bulk_percent" class="block text-[11px] font-semibold text-ink-700 mb-1">Porcentaje (%)</label>
+          <input id="bulk_percent"
+                 type="number"
+                 name="percent"
+                 step="0.5"
+                 placeholder="Ej: 10"
+                 required
+                 class="fc-input fc-money">
+        </div>
+        <div>
+          <label for="bulk_category" class="block text-[11px] font-semibold text-ink-700 mb-1">Categoría (opcional)</label>
+          <input id="bulk_category"
+                 type="text"
+                 name="category"
+                 placeholder="Todas"
+                 class="fc-input">
+        </div>
+        <div>
+          <label for="bulk_round_to" class="block text-[11px] font-semibold text-ink-700 mb-1">Redondeo ARS</label>
+          <select id="bulk_round_to" name="round_to" class="fc-input">
+            <option value="1">Exacto</option>
+            <option value="10">Múltiplo de $10</option>
+            <option value="50">Múltiplo de $50</option>
+            <option value="100">Múltiplo de $100</option>
+          </select>
+        </div>
+        <button type="submit"
+                data-testid="bulk-price-submit"
+                data-turbo-confirm="¿Aplicar este ajuste de precios a los productos activos?"
+                class="fc-btn fc-btn-primary min-h-[44px] px-4 text-xs font-bold">
+          Aplicar ajuste
+        </button>
+      <% end %>
+    </details>
   </div>
 
   <% if @products.any? %>

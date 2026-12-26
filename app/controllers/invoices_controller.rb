@@ -1,6 +1,7 @@
 class InvoicesController < ApplicationController
   before_action :login_required
   before_action -> { require_entitlement!(:accountant_csv_export) }, only: :export
+  before_action -> { require_entitlement!(:batch_invoicing) }, only: %i[batch_import create_batch_import]
   before_action -> { require_entitlement!(:credit_notes) }, only: :credit_note
 
   def index
@@ -17,6 +18,28 @@ class InvoicesController < ApplicationController
               filename: filename,
               type: "text/csv; charset=utf-8",
               disposition: "attachment"
+  end
+
+  def batch_import
+  end
+
+  def create_batch_import
+    uploaded = params[:csv_file]
+    csv_content = uploaded.respond_to?(:read) ? uploaded.read : params[:csv_text].to_s
+
+    result = Fiscal::BatchInvoiceImporter.call(
+      store: current_store,
+      csv_content: csv_content,
+      confirm_exclusion_risk: params[:confirm_exclusion_risk] == "1"
+    )
+
+    if result.created_count > 0 && result.errors.empty?
+      redirect_to invoices_path, notice: "Se emitieron #{result.created_count} Facturas C desde el lote CSV."
+    elsif result.created_count > 0
+      redirect_to invoices_path, alert: "Se emitieron #{result.created_count} Facturas C, con errores: #{result.errors.first(3).join(' · ')}"
+    else
+      redirect_to batch_import_invoices_path, alert: result.errors.first || "No se pudo importar el CSV."
+    end
   end
 
   def show

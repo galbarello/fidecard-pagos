@@ -13,6 +13,21 @@ class ProductsController < ApplicationController
     end
   end
 
+  def bulk_adjust_prices
+    result = Products::BulkPriceAdjuster.call(
+      store: current_store,
+      percent: params[:percent],
+      category: params[:category],
+      round_to: params[:round_to]
+    )
+
+    if result.ok
+      redirect_to products_path, notice: "Precios actualizados en #{result.updated_count} productos."
+    else
+      redirect_to products_path, alert: result.error
+    end
+  end
+
   def show
     respond_to do |format|
       format.html
