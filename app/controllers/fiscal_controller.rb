@@ -79,7 +79,8 @@ class FiscalController < ApplicationController
     params.fetch(:store, {}).permit(
       :cuit, :tax_condition, :monotributo_category, :fiscal_activity_type,
       :punto_de_venta, :prior_12m_external_revenue,
-      :monotributo_warn_pct, :monotributo_critical_pct, :arca_environment
+      :monotributo_warn_pct, :monotributo_critical_pct, :arca_environment,
+      :auto_invoice_on_approval
     )
   end
 end
