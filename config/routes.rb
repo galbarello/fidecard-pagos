@@ -50,6 +50,8 @@ Rails.application.routes.draw do
   get "hola" => "landing#show", as: :landing
   get "precios" => "landing#show", as: :pricing
   get "instalar" => "landing#install", as: :install
+  get "calculadora-monotributo" => "landing#monotributo_calculator", as: :monotributo_calculator
+  get "facturitas-alternativa" => "landing#facturitas_alternative", as: :facturitas_alternative
 
   get "demo" => "demo#show", as: :demo
   post "demo/start" => "demo#start", as: :demo_start

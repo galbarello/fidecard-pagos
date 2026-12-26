@@ -31,4 +31,18 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Instalá Fidecard Pagos en tu celular"
     assert_includes response.body, "<svg"
   end
+
+  test "GET /calculadora-monotributo renders public calculator with ARCA scales" do
+    get monotributo_calculator_url
+    assert_response :success
+    assert_includes response.body, "Calculadora de Monotributo 12 meses"
+    assert_includes response.body, "Categoría C"
+  end
+
+  test "GET /facturitas-alternativa renders comparison page and demo CTA" do
+    get facturitas_alternative_url
+    assert_response :success
+    assert_includes response.body, "Fidecard Pagos vs. Facturitas"
+    assert_includes response.body, "$14.900"
+  end
 end

@@ -1,0 +1,117 @@
+<section class="bg-gradient-to-b from-ink-950 via-[#0E1B3A] to-[#13295E] text-white">
+  <div class="mx-auto max-w-5xl px-4 py-12 sm:py-16 space-y-6">
+    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-emerald-300">
+      Comparativa transparente · Comercios y Monotributistas en Argentina
+    </span>
+    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] max-w-3xl">
+      ¿Pagás <span class="text-amber-300">\$15.000+</span> solo para hacer Factura C?
+    </h1>
+    <p class="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+      Con <strong>Fidecard Pagos (\$14.900/mes)</strong> pagás menos que un facturador suelto, pero resolvés toda tu operación: <strong>Caja en el celular, Stock con cámara, Cobros QR/Transferencia 0%, Fidelización de clientes, Factura C y Alerta temprana de Monotributo 12m.</strong>
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-3 pt-2">
+      <% if @demo_enabled %>
+        <%= button_to "Probar Demo Completa (1 toque)",
+              demo_start_path,
+              method: :post,
+              data: { testid: "facturitas-alt-demo-cta" },
+              class: "fc-btn fc-btn-trust min-h-[52px] px-6 text-base font-bold w-full sm:w-auto" %>
+      <% end %>
+      <%= link_to "Empezar gratis (30 días Comercio)", signup_path,
+            class: "fc-btn fc-btn-primary min-h-[52px] px-6 text-base font-bold w-full sm:w-auto" %>
+      <%= link_to "Calculadora Monotributo gratis", monotributo_calculator_path,
+            class: "fc-btn min-h-[52px] px-5 text-sm font-semibold bg-white/10 border border-white/20 text-white hover:bg-white/15 w-full sm:w-auto" %>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-5xl px-4 py-12 space-y-12">
+  <!-- Comparison Table -->
+  <div class="space-y-4">
+    <div class="text-center space-y-1.5">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-ink-950">Fidecard Pagos vs. Facturitas</h2>
+      <p class="text-sm text-ink-600">Todo lo que obtenés por el mismo presupuesto mensual, sin saltar entre 4 apps distintas.</p>
+    </div>
+
+    <div class="fc-card overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead class="bg-surface-muted text-ink-700 border-b border-border">
+          <tr>
+            <th class="px-4 py-3 font-bold">Capacidad</th>
+            <th class="px-4 py-3 font-bold">Facturitas (~$14.999–$34.999)</th>
+            <th class="px-4 py-3 font-bold text-brand-700">Fidecard Comercio ($14.900)</th>
+            <th class="px-4 py-3 font-bold text-emerald-700">Fidecard Barrio ($0)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <tr>
+            <td class="px-4 py-3 font-semibold text-ink-950">Factura C + Nota de Crédito C (ARCA)</td>
+            <td class="px-4 py-3 text-ink-700">✓ Ilimitadas</td>
+            <td class="px-4 py-3 font-bold text-ink-950">✓ Ilimitadas + QR oficial</td>
+            <td class="px-4 py-3 text-ink-700">✓ Hasta 10 / mes</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-semibold text-ink-950">Caja POS móvil + Escáner EAN con cámara</td>
+            <td class="px-4 py-3 text-ink-400">✗ No tiene POS ni stock</td>
+            <td class="px-4 py-3 font-bold text-emerald-700">✓ Incluido (PWA iOS/Android)</td>
+            <td class="px-4 py-3 text-emerald-700">✓ Incluido</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-semibold text-ink-950">Cobros Efectivo, Transferencia 0% y QR MP</td>
+            <td class="px-4 py-3 text-ink-400">✗ Solo sincroniza links/e-commerce</td>
+            <td class="px-4 py-3 font-bold text-emerald-700">✓ Caja unificada + Apple/Google Pay</td>
+            <td class="px-4 py-3 text-emerald-700">✓ Incluido</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-semibold text-ink-950">Fidelidad + Tarjeta Digital WhatsApp</td>
+            <td class="px-4 py-3 text-ink-400">✗ No tiene</td>
+            <td class="px-4 py-3 font-bold text-emerald-700">✓ Puntos + Aceleradores + PWA</td>
+            <td class="px-4 py-3 text-ink-400">Solo en Comercio</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-semibold text-ink-950">Alertas de Monotributo 12 meses (Exclusión)</td>
+            <td class="px-4 py-3 text-ink-600">Panel básico de facturado</td>
+            <td class="px-4 py-3 font-bold text-emerald-700">✓ Semáforo + alerta antes de emitir</td>
+            <td class="px-4 py-3 text-ink-600">Calculadora gratuita</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-semibold text-ink-950">Exportación CSV mensual para Contador</td>
+            <td class="px-4 py-3 text-ink-700">✓ Reportes web</td>
+            <td class="px-4 py-3 font-bold text-emerald-700">✓ CSV 1 clic listo para liquidar</td>
+            <td class="px-4 py-3 text-ink-400">Solo en Comercio</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pain-Point Cards + CPA Channel -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <article class="fc-card p-6 space-y-2.5">
+      <p class="text-xs font-bold uppercase tracking-wider text-brand-700">Para comercios y showrooms</p>
+      <h3 class="text-lg font-extrabold text-ink-950">Dejá de usar 4 apps distintas para una sola venta</h3>
+      <p class="text-sm text-ink-600 leading-relaxed">
+        No más planilla de Google Sheets desactualizada, Mercado Pago por un lado y un bot de facturación por el otro. En Fidecard cobrás, descontás stock, sumás puntos al cliente y emitís la Factura C en el mismo flujo.
+      </p>
+    </article>
+
+    <article class="fc-card p-6 space-y-2.5">
+      <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Para Contadores y Estudios Contables</p>
+      <h3 class="text-lg font-extrabold text-ink-950">Menos clientes excluidos y cierre mensual en 1 clic</h3>
+      <p class="text-sm text-ink-600 leading-relaxed">
+        Tus clientes Monotributistas reciben alertas tempranas antes de superar su categoría o el tope de exclusión (12 meses), y vos descargás el CSV mensual ordenado de Facturas C y Notas de Crédito C sin perseguir comprobantes por WhatsApp.
+      </p>
+    </article>
+  </div>
+
+  <div class="rounded-2xl bg-ink-950 p-6 sm:p-8 text-center text-white space-y-4">
+    <h3 class="text-xl font-extrabold">¿Querés hablar antes de migrar tu comercio o estudio contable?</h3>
+    <div class="flex flex-col sm:flex-row justify-center gap-3">
+      <a href="<%= @whatsapp_url %>" target="_blank" rel="noopener noreferrer" class="fc-btn fc-btn-trust min-h-[48px] px-6 text-sm font-bold">
+        Consultar migración por WhatsApp
+      </a>
+      <%= link_to "Ver todos los planes en /hola", landing_path, class: "fc-btn min-h-[48px] px-6 text-sm font-semibold bg-white/10 border border-white/20 text-white hover:bg-white/15" %>
+    </div>
+  </div>
+</section>
