@@ -10,6 +10,11 @@
       <%= link_to "+ Factura Rápida", new_order_path,
             data: { testid: "quick-invoice-cta" },
             class: "inline-flex min-h-[44px] items-center rounded-xl bg-brand-600 px-3 py-2 text-xs font-bold text-white hover:bg-brand-700 transition" %>
+      <% if current_entitlements.allows?(:batch_invoicing) %>
+        <%= link_to "Importar CSV", batch_import_invoices_path,
+              data: { testid: "batch-import-link" },
+              class: "inline-flex min-h-[44px] items-center rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition" %>
+      <% end %>
       <% if current_entitlements.allows?(:accountant_csv_export) %>
         <%= link_to "Exportar CSV (Contador)", export_invoices_path(format: :csv),
               data: { turbo: false, testid: "export-invoices-csv" },

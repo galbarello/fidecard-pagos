@@ -1,0 +1,53 @@
+<% title "Importar Lote CSV" %>
+
+<section class="space-y-4">
+  <div class="flex items-center justify-between gap-2">
+    <div>
+      <h2 class="text-lg font-extrabold text-ink-950">Facturación Masiva por CSV</h2>
+      <p class="text-xs text-ink-600">Subí tus ventas de la semana (efectivo, planillas o links) para emitir Facturas C en lote (máx. 100 por lote).</p>
+    </div>
+    <%= link_to "← Comprobantes", invoices_path,
+          class: "inline-flex min-h-[44px] shrink-0 items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition" %>
+  </div>
+
+  <div class="fc-card p-5 space-y-4">
+    <div class="rounded-xl border border-border bg-surface-muted/70 p-3.5 text-xs space-y-1.5">
+      <p class="font-bold text-ink-950">Formato esperado (con encabezados):</p>
+      <pre class="overflow-x-auto rounded-lg bg-white p-2.5 font-mono text-[11px] text-ink-800 border border-border">monto,doc_numero,nombre
+12500.00,35111222,Camila Pérez
+8900.00,,Consumidor Final</pre>
+      <p class="text-ink-600">Columnas aceptadas: <code class="font-mono">monto</code> (obligatoria), <code class="font-mono">doc_numero</code> (DNI o CUIT opcional), <code class="font-mono">nombre</code> (opcional).</p>
+    </div>
+
+    <%= form_with url: batch_import_invoices_path, method: :post, multipart: true, local: true, class: "space-y-4" do %>
+      <div>
+        <label for="csv_file" class="fc-label">Archivo CSV</label>
+        <input id="csv_file"
+               type="file"
+               name="csv_file"
+               accept=".csv,text/csv"
+               class="block w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900">
+      </div>
+
+      <div>
+        <label for="csv_text" class="fc-label">O pegá las filas CSV directamente</label>
+        <textarea id="csv_text"
+                  name="csv_text"
+                  rows="5"
+                  placeholder="monto,doc_numero,nombre&#10;15000,,Consumidor Final"
+                  class="fc-input font-mono text-sm"></textarea>
+      </div>
+
+      <label class="flex items-start gap-2.5 text-xs font-semibold text-ink-800 cursor-pointer">
+        <input type="checkbox" name="confirm_exclusion_risk" value="1" class="mt-0.5 h-5 w-5 rounded border-slate-300 text-brand-600">
+        <span>Confirmar emisión incluso si el lote dispara una advertencia de tope de Monotributo.</span>
+      </label>
+
+      <button type="submit"
+              data-testid="batch-import-submit"
+              class="w-full fc-btn fc-btn-primary min-h-[48px] text-sm font-bold">
+        Emitir Facturas C del lote
+      </button>
+    <% end %>
+  </div>
+</section>

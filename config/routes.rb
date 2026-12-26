@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   resources :products do
     collection do
       get :lookup
+      post :bulk_adjust_prices
     end
   end
 
@@ -41,6 +42,8 @@ Rails.application.routes.draw do
   resources :invoices, only: [ :index, :show, :create ] do
     collection do
       get :export
+      get :batch_import
+      post :batch_import, action: :create_batch_import
     end
     member do
       post :credit_note
