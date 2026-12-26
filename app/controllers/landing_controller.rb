@@ -6,6 +6,7 @@ class LandingController < ApplicationController
   def show
     @whatsapp_url = sales_whatsapp_url("Hola! Quiero conocer Fidecard Pagos para mi comercio.")
     @demo_enabled = Demo::StoreSeeder.enabled?
+    @show_sticky_cta = true
     @install_url = install_url
     @install_qr_svg = QrPresenter.svg(@install_url, module_size: 5)
   end
