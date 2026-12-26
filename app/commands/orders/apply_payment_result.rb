@@ -27,6 +27,7 @@ module Orders
       if @result.status == "approved"
         deduct_stock_once!
         settle_loyalty_once!
+        enqueue_auto_invoice!
       end
 
       broadcast_status_update! if @result.status != previous_status
@@ -133,6 +134,14 @@ module Orders
         message: @result.message,
         params: @result.params
       )
+    end
+
+    def enqueue_auto_invoice!
+      store = @order.store
+      return unless store&.auto_invoice_on_approval? && store.fiscal_configured?
+      return if @order.authorized_factura.present?
+
+      Fiscal::AutoAuthorizeInvoiceJob.perform_later(@order.id)
     end
   end
 end

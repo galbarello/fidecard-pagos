@@ -6,7 +6,10 @@
       <h2 class="text-lg font-extrabold text-ink-950">Comprobantes Emitidos</h2>
       <p class="text-xs text-ink-600">Historial de Facturas C y Notas de Crédito C del comercio.</p>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
+    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+      <%= link_to "+ Factura Rápida", new_order_path,
+            data: { testid: "quick-invoice-cta" },
+            class: "inline-flex min-h-[44px] items-center rounded-xl bg-brand-600 px-3 py-2 text-xs font-bold text-white hover:bg-brand-700 transition" %>
       <% if current_entitlements.allows?(:accountant_csv_export) %>
         <%= link_to "Exportar CSV (Contador)", export_invoices_path(format: :csv),
               data: { turbo: false, testid: "export-invoices-csv" },

@@ -27,46 +27,25 @@ class InvoicesController < ApplicationController
   def create
     order = current_store.orders.includes(:order_items, :customer).find(params[:order_id])
 
-    unless order.approved?
-      return redirect_to order_path(order), alert: "Solo se pueden facturar ventas aprobadas."
-    end
-
-    if (existing = order.authorized_factura)
-      return redirect_to invoice_path(existing), notice: "Esta venta ya cuenta con #{existing.display_title} #{existing.formatted_number}."
-    end
-
-    unless current_entitlements.can_emit_invoice?
-      return redirect_to billing_path,
-                         alert: "Alcanzaste el límite de #{current_entitlements.monthly_invoices_limit} Facturas C mensuales del Plan Barrio. Pasate a Plan Comercio para facturación ilimitada."
-    end
-
-    issuer = current_store.primary_fiscal_issuer
-    max_unit_price = order.order_items.map { |i| i.unit_price.to_d }.max || order.amount.to_d
-    monitor = Fiscal::MonotributoMonitor.new(
-      issuer: issuer,
-      pending_amount: order.amount.to_d,
-      max_item_unit_price: max_unit_price
-    ).call
-
-    if monitor.requires_confirmation && params[:confirm_exclusion_risk] != "1"
-      return redirect_to order_path(order), alert: "Confirmá la casilla de advertencia de Monotributo antes de emitir esta factura."
-    end
-
-    doc_type, doc_number, doc_name = resolve_buyer_details(order)
-    invoice = Fiscal::GatewayFactory.for(issuer).authorize!(
-      issuer: issuer,
-      order: order,
-      customer: order.customer,
-      invoice_type: "factura_c",
-      total_amount: order.amount.to_d,
-      customer_doc_type: doc_type,
-      customer_doc_number: doc_number,
-      customer_name: doc_name
+    result = Fiscal::AuthorizeOrderInvoice.call(
+      order,
+      customer_doc_number: params[:customer_doc_number],
+      customer_name: params[:customer_name],
+      confirm_exclusion_risk: params[:confirm_exclusion_risk] == "1"
     )
 
-    redirect_to invoice_path(invoice), notice: "#{invoice.display_title} #{invoice.formatted_number} emitida (CAE: #{invoice.cae})."
-  rescue Fiscal::ArcaLiveGateway::Error => e
-    redirect_to order_path(order), alert: e.message
+    if result.ok
+      notice = if result.already_existed
+        "Esta venta ya cuenta con #{result.invoice.display_title} #{result.invoice.formatted_number}."
+      else
+        "#{result.invoice.display_title} #{result.invoice.formatted_number} emitida (CAE: #{result.invoice.cae})."
+      end
+      redirect_to invoice_path(result.invoice), notice: notice
+    elsif result.redirect_to_billing
+      redirect_to billing_path, alert: result.error
+    else
+      redirect_to order_path(order), alert: result.error
+    end
   end
 
   def credit_note

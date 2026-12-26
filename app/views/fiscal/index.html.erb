@@ -174,6 +174,18 @@
         </div>
       </div>
 
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+        <label class="flex items-start gap-2.5 text-sm font-semibold text-slate-800 cursor-pointer">
+          <%= f.check_box :auto_invoice_on_approval, class: "mt-0.5 h-5 w-5 rounded border-slate-300 text-brand-600" %>
+          <span>
+            Emitir Factura C automáticamente al aprobar cada venta
+            <span class="block text-xs font-normal text-slate-500 mt-0.5">
+              Se pausa automáticamente si alcanzás tu límite mensual o hay riesgo de exclusión de Monotributo.
+            </span>
+          </span>
+        </label>
+      </div>
+
       <div>
         <%= f.label :arca_environment, "Entorno ARCA (Facturación Electrónica)", class: "block text-xs font-semibold text-slate-700 mb-1" %>
         <%= f.select :arca_environment,
