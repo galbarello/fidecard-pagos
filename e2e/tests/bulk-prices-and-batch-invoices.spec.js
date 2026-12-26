@@ -28,6 +28,7 @@ test.describe("Bulk Inflation Price Update & Batch CSV Invoices", () => {
     await page.goto("/fiscal");
     await page.fill("#store_cuit", "20-30123456-3");
     await page.getByRole("button", { name: /Guardar configuración/i }).click();
+    await expect(page.locator("#flash_notice")).toContainText("Configuración fiscal");
 
     await page.goto("/invoices");
     await page.getByTestId("batch-import-link").click();
