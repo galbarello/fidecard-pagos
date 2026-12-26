@@ -11,6 +11,15 @@ test.describe("Commercial Landing Page (/hola & /precios)", () => {
     await expect(page.locator("h1")).toContainText("Tu caja, tus cobros");
     await expect(page.locator('[data-testid="pricing-recommended"]')).toContainText("$14.900");
 
+    // Interactive iPhone Video Showcase tabs
+    await expect(page.getByTestId("video-showcase-section")).toBeVisible();
+    await expect(page.getByTestId("showcase-panel-caja")).toBeVisible();
+    await page.getByTestId("showcase-tab-fidelidad").click();
+    await expect(page.getByTestId("showcase-panel-fidelidad")).toBeVisible();
+    await expect(page.getByTestId("showcase-panel-caja")).toBeHidden();
+    await page.getByTestId("showcase-tab-fiscal").click();
+    await expect(page.getByTestId("showcase-panel-fiscal")).toBeVisible();
+
     // 1-click Demo CTA launches straight into /demo
     await page.locator('[data-testid="landing-demo-cta"]').click();
     await expect(page).toHaveURL(/\/demo$/);
