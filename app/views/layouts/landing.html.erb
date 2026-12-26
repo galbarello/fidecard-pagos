@@ -59,10 +59,12 @@
         <img src="/icon.svg" alt="Fidecard Pagos" class="h-6 w-6 rounded-lg">
         <span><strong class="text-ink-950">Fidecard Pagos</strong> · Hecho para comercios y monotributistas de Argentina.</span>
       </div>
-      <div class="flex items-center gap-4 font-semibold">
-        <a href="#precios" class="hover:text-ink-950 transition">Precios</a>
+      <div class="flex flex-wrap items-center gap-4 font-semibold">
+        <%= link_to "Calculadora Monotributo", monotributo_calculator_path, class: "hover:text-ink-950 transition" %>
+        <%= link_to "vs. Facturitas", facturitas_alternative_path, class: "hover:text-ink-950 transition" %>
+        <%= link_to "Instalar App", install_path, class: "hover:text-ink-950 transition" %>
+        <%= link_to "Precios", "#{landing_path}#precios", class: "hover:text-ink-950 transition" %>
         <%= link_to "Ingresar", login_path, class: "hover:text-ink-950 transition" %>
-        <%= link_to "Crear cuenta", signup_path, class: "hover:text-ink-950 transition" %>
       </div>
     </div>
   </footer>
