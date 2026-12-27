@@ -34,6 +34,28 @@ class UsersController < ApplicationController
     end
   end
 
+  def export_store_data
+    payload = Privacy::ExportStoreData.call(current_store, requested_by: "owner:#{current_user.id}")
+    send_data JSON.pretty_generate(payload),
+              filename: "fidecard-comercio-#{current_store.id}-datos.json",
+              type: "application/json; charset=utf-8",
+              disposition: "attachment"
+  end
+
+  def close_account
+    unless current_user.owner?
+      return redirect_to edit_current_user_path, alert: "Solo el titular del comercio puede cerrar la cuenta."
+    end
+
+    result = Privacy::CloseStoreAccount.call(current_store, requested_by: "owner:#{current_user.id}")
+    if result.ok
+      reset_session
+      redirect_to login_path, notice: "Cuenta cerrada y datos personales anonimizados (Ley 25.326). Los comprobantes ARCA se conservan 10 años por ley."
+    else
+      redirect_to edit_current_user_path, alert: result.error
+    end
+  end
+
   private
 
   def user_params
