@@ -10,9 +10,9 @@
     Conforme a la <strong>Ley N° 25.326 (Derecho al Olvido)</strong>, eliminamos tu nombre, teléfono, correo, DNI, redes sociales y desactivamos el acceso a esta tarjeta digital.
   </p>
 
-  <% if @result.retained_invoices_count > 0 %>
+  <% if @retained_invoices_count.to_i > 0 %>
     <div class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-left text-xs text-amber-900">
-      <strong>Nota legal (ARCA):</strong> Tenés <%= @result.retained_invoices_count %> comprobante(s) fiscal(es) emitido(s) ante ARCA que deben conservarse por 10 años según el Art. 328 del Código Civil y Comercial y la Ley 11.683.
+      <strong>Nota legal (ARCA):</strong> Tenés <%= @retained_invoices_count %> comprobante(s) fiscal(es) emitido(s) ante ARCA que deben conservarse por 10 años según el Art. 328 del Código Civil y Comercial y la Ley 11.683.
     </div>
   <% end %>
 

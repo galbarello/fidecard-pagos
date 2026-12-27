@@ -90,6 +90,7 @@ Rails.application.routes.draw do
   get "fidelidad/:code" => "public/loyalty_cards#show", as: :public_loyalty_card
   get "fidelidad/:code/manifest" => "public/loyalty_cards#manifest", as: :public_loyalty_card_manifest
   post "fidelidad/:code/forget" => "public/loyalty_cards#forget", as: :forget_public_loyalty_card
+  get "fidelidad-anonimizada" => "public/loyalty_cards#forgotten", as: :forgotten_public_loyalty_card
   get "factura/:token" => "public/invoices#show", as: :public_invoice
 
   namespace :webhooks do

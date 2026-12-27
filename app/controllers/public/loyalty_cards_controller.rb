@@ -32,8 +32,12 @@ module Public
     end
 
     def forget
-      @result = Privacy::ForgetCustomer.call(@customer, requested_by: "customer")
-      render :forgotten
+      result = Privacy::ForgetCustomer.call(@customer, requested_by: "customer")
+      redirect_to forgotten_public_loyalty_card_path(retained: result.retained_invoices_count), status: :see_other
+    end
+
+    def forgotten
+      @retained_invoices_count = params[:retained].to_i
     end
 
     private
