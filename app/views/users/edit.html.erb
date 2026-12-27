@@ -15,3 +15,28 @@
   </div>
   <%= render "form" %>
 </section>
+
+<% if current_user.owner? %>
+  <section class="fc-card p-5 sm:p-6 mt-4 space-y-3 border-rose-200">
+    <div>
+      <h2 class="text-base font-extrabold text-ink-950">Privacidad, Portabilidad y Baja (Ley 25.326)</h2>
+      <p class="text-xs text-ink-600 mt-0.5">
+        Descargá tus datos del comercio o cerrá y anonimizá tu cuenta. Los comprobantes emitidos ante ARCA se conservan 10 años por obligación legal (CCyC Art. 328).
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <%= link_to "Exportar datos del comercio (JSON)", export_store_data_path,
+            data: { turbo: false, testid: "export-store-data" },
+            class: "fc-btn fc-btn-secondary min-h-[44px] px-4 text-xs font-bold" %>
+      <%= button_to "Cerrar cuenta y anonimizar datos",
+            close_store_account_path,
+            method: :post,
+            data: {
+              turbo_confirm: "¿Confirmás cerrar tu comercio y anonimizar tu usuario y clientes? No podrás volver a iniciar sesión (los comprobantes ARCA se conservan 10 años por ley).",
+              testid: "close-store-account-btn"
+            },
+            class: "min-h-[44px] cursor-pointer inline-flex items-center rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100 transition" %>
+    </div>
+  </section>
+<% end %>

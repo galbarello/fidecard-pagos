@@ -64,6 +64,8 @@ Rails.application.routes.draw do
   post "demo/reset" => "demo#reset", as: :demo_reset
 
   get "user/edit" => "users#edit", as: :edit_current_user
+  get "user/export_data" => "users#export_store_data", as: :export_store_data
+  post "user/close_account" => "users#close_account", as: :close_store_account
   get "billing" => "billing#show", as: :billing
   post "billing/checkout" => "billing#checkout", as: :billing_checkout
   get "billing/success" => "billing#success", as: :billing_success

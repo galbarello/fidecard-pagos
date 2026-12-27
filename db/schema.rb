@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_213000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_235800) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -313,6 +313,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_213000) do
     t.datetime "plan_expires_at"
     t.text "plan_overrides"
     t.boolean "auto_invoice_on_approval", default: false, null: false
+    t.datetime "archived_at"
     t.index ["plan_code"], name: "index_stores_on_plan_code"
     t.index ["slug"], name: "index_stores_on_slug", unique: true
   end

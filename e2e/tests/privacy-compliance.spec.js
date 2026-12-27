@@ -33,4 +33,21 @@ test.describe("Argentina Compliance: Ley 25.326 & Right to Be Forgotten", () => 
     const response = await page.request.get(cardUrl);
     expect(response.status()).toBe(404);
   });
+
+  test("merchant can close and anonymize store account from /user/edit", async ({ page }) => {
+    const errors = trackErrors(page);
+    await signUpMerchant(page);
+
+    await page.goto("/user/edit");
+    await expect(page.getByTestId("export-store-data")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByTestId("close-store-account-btn").click();
+
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.locator("#flash_notice")).toContainText("Cuenta cerrada");
+
+    expect(errors).toEqual([]);
+  });
 });
