@@ -27,10 +27,10 @@ test.describe("Argentina Compliance: Ley 25.326 & Right to Be Forgotten", () => 
     await page.getByTestId("self-forget-btn").click();
     await expect(page.getByTestId("forgotten-confirmation")).toBeVisible();
 
-    // Old /fidelidad/:code link is revoked (404)
-    const response = await page.goto(cardUrl);
-    expect(response.status()).toBe(404);
-
     expect(errors).toEqual([]);
+
+    // Old /fidelidad/:code link is revoked (404)
+    const response = await page.request.get(cardUrl);
+    expect(response.status()).toBe(404);
   });
 });
