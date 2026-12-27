@@ -117,4 +117,27 @@
       <p class="text-xs text-slate-500">Sin movimientos de puntos todavía.</p>
     <% end %>
   </div>
+
+  <!-- Ley 25.326 ARCO Compliance -->
+  <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+    <div>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Privacidad y Derechos ARCO (Ley 25.326)</h3>
+      <p class="text-xs text-slate-500 mt-0.5">
+        Exportá los datos del cliente (Acceso) o anonimizá su perfil personal (Derecho al Olvido). Los comprobantes ARCA se conservan 10 años por ley.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <%= link_to "Exportar datos (JSON)", export_data_customer_path(@customer),
+            data: { turbo: false, testid: "export-customer-data" },
+            class: "min-h-[44px] inline-flex items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition" %>
+      <%= button_to "Anonimizar cliente (Olvido)",
+            forget_customer_path(@customer),
+            method: :post,
+            data: {
+              turbo_confirm: "¿Anonimizar todos los datos personales y redes sociales de #{@customer.name}? Esta acción no se puede deshacer.",
+              testid: "forget-customer-btn"
+            },
+            class: "min-h-[44px] cursor-pointer inline-flex items-center rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100 transition" %>
+    </div>
+  </div>
 </section>

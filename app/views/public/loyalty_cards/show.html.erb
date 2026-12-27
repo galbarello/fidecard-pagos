@@ -95,4 +95,20 @@
       <p class="text-xs text-slate-500">Todavía no tenés movimientos registrados.</p>
     <% end %>
   </div>
+
+  <!-- Ley 25.326 Privacy & Self-Service Right to Be Forgotten -->
+  <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5 text-center">
+    <p class="text-xs text-slate-600">
+      Tus datos están protegidos por la <strong>Ley N° 25.326</strong>.
+      <%= link_to "Política de Privacidad y AAIP", privacy_path, class: "font-semibold text-brand-700 hover:underline" %>
+    </p>
+    <%= button_to "Darme de baja y anonimizar mis datos (Olvido)",
+          forget_public_loyalty_card_path(@customer.loyalty_code),
+          method: :post,
+          data: {
+            turbo_confirm: "¿Confirmás anonimizar tus datos personales y dar de baja tu tarjeta de puntos? (Los comprobantes fiscales ARCA se conservan 10 años por ley).",
+            testid: "self-forget-btn"
+          },
+          class: "w-full min-h-[44px] cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100 transition" %>
+  </div>
 </section>

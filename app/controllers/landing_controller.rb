@@ -30,6 +30,9 @@ class LandingController < ApplicationController
     @demo_enabled = Demo::StoreSeeder.enabled?
   end
 
+  def privacy
+  end
+
   private
 
   def sales_whatsapp_url(message)

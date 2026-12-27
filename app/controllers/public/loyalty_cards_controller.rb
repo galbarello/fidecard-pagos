@@ -4,7 +4,7 @@ module Public
   class LoyaltyCardsController < ApplicationController
     layout "public_checkout"
 
-    before_action :load_customer_and_store
+    before_action :load_customer_and_store, only: %i[show manifest forget]
 
     def show
       @active_rules = @store.loyalty_rules.active.ordered
@@ -29,6 +29,11 @@ module Public
       }
 
       render json: payload, content_type: "application/manifest+json"
+    end
+
+    def forget
+      @result = Privacy::ForgetCustomer.call(@customer, requested_by: "customer")
+      render :forgotten
     end
 
     private
