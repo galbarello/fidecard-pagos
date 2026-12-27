@@ -1,0 +1,20 @@
+<% content_for :title, "Datos Anonimizados · Ley 25.326" %>
+<% content_for :header_kicker, "Privacidad" %>
+
+<section class="fc-card p-6 space-y-4 text-center">
+  <div class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-trust-50 text-emerald-700 text-xl font-extrabold">
+    ✓
+  </div>
+  <h2 class="text-xl font-extrabold text-ink-950">Tus datos fueron anonimizados</h2>
+  <p data-testid="forgotten-confirmation" class="text-sm text-ink-600 leading-relaxed">
+    Conforme a la <strong>Ley N° 25.326 (Derecho al Olvido)</strong>, eliminamos tu nombre, teléfono, correo, DNI, redes sociales y desactivamos el acceso a esta tarjeta digital.
+  </p>
+
+  <% if @retained_invoices_count.to_i > 0 %>
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-left text-xs text-amber-900">
+      <strong>Nota legal (ARCA):</strong> Tenés <%= @retained_invoices_count %> comprobante(s) fiscal(es) emitido(s) ante ARCA que deben conservarse por 10 años según el Art. 328 del Código Civil y Comercial y la Ley 11.683.
+    </div>
+  <% end %>
+
+  <%= link_to "Ver Política de Privacidad", privacy_path, class: "inline-block text-xs font-semibold text-brand-700 hover:underline" %>
+</section>

@@ -19,6 +19,8 @@ Rails.application.routes.draw do
     end
     member do
       post :adjust_points
+      get :export_data
+      post :forget
     end
   end
 
@@ -55,6 +57,7 @@ Rails.application.routes.draw do
   get "instalar" => "landing#install", as: :install
   get "calculadora-monotributo" => "landing#monotributo_calculator", as: :monotributo_calculator
   get "facturitas-alternativa" => "landing#facturitas_alternative", as: :facturitas_alternative
+  get "privacidad" => "landing#privacy", as: :privacy
 
   get "demo" => "demo#show", as: :demo
   post "demo/start" => "demo#start", as: :demo_start
@@ -86,6 +89,8 @@ Rails.application.routes.draw do
   post "pay/:token/confirm" => "public/checkouts#confirm", as: :confirm_public_checkout
   get "fidelidad/:code" => "public/loyalty_cards#show", as: :public_loyalty_card
   get "fidelidad/:code/manifest" => "public/loyalty_cards#manifest", as: :public_loyalty_card_manifest
+  post "fidelidad/:code/forget" => "public/loyalty_cards#forget", as: :forget_public_loyalty_card
+  get "fidelidad-anonimizada" => "public/loyalty_cards#forgotten", as: :forgotten_public_loyalty_card
   get "factura/:token" => "public/invoices#show", as: :public_invoice
 
   namespace :webhooks do

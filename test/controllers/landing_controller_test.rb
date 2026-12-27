@@ -45,4 +45,12 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Fidecard Pagos vs. Facturitas"
     assert_includes response.body, "$14.900"
   end
+
+  test "GET /privacidad renders Ley 25.326 policy with AAIP and 10-year ARCA disclosure" do
+    get privacy_url
+    assert_response :success
+    assert_includes response.body, "Ley N° 25.326"
+    assert_includes response.body, "AAIP"
+    assert_includes response.body, "10 años"
+  end
 end

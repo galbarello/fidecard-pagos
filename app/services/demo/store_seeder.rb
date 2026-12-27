@@ -49,7 +49,7 @@ module Demo
         store = find_or_create_store!
         user  = find_or_create_user!(store)
 
-        if reset || store.products.none? || store.orders.where(created_at: Time.zone.today.all_day).none?
+        if reset || store.products.none? || store.orders.where(created_at: Time.zone.today.all_day).count < 2
           clear_store_data!(store)
           store.update!(STORE_ATTRIBUTES)
           populate_showcase_data!(store, user)
@@ -60,6 +60,10 @@ module Demo
     end
 
     private
+
+    def today_timestamp(offset)
+      [ Time.zone.today.beginning_of_day + 1.minute, Time.current - offset ].max
+    end
 
     def find_or_create_store!
       store = Store.find_by(slug: DEMO_STORE_SLUG)
@@ -216,7 +220,7 @@ module Demo
         items: [ [ yerba, 1 ], [ medialun, 1 ] ],
         cash_received: 10_000.00,
         points_earned: 168,
-        created_at: Time.current - 3.hours
+        created_at: today_timestamp(3.hours)
       )
       Fiscal::ArcaMockGateway.new.authorize!(
         issuer: store.primary_fiscal_issuer,
@@ -234,7 +238,7 @@ module Demo
         provider: "mercado_pago_qr",
         items: [ [ cafe, 1 ], [ alfajor, 2 ] ],
         points_earned: 139,
-        created_at: Time.current - 2.hours
+        created_at: today_timestamp(2.hours)
       )
       fc_qr = Fiscal::ArcaMockGateway.new.authorize!(
         issuer: store.primary_fiscal_issuer,
@@ -260,7 +264,7 @@ module Demo
         items: [ [ ddl, 1 ], [ yerba, 1 ], [ agua, 2 ] ],
         discount_amount: 1280.00,
         points_earned: 230,
-        created_at: Time.current - 1.hour
+        created_at: today_timestamp(1.hour)
       )
 
       # 4. Apple Pay Express Wallet order (approved, ready for Factura C)
@@ -269,7 +273,7 @@ module Demo
         provider: "apple_pay",
         items: [ [ cafe, 1 ] ],
         points_earned: 95,
-        created_at: Time.current - 30.minutes
+        created_at: today_timestamp(30.minutes)
       )
 
       # 5. Restock movement in ledger so /stock history looks rich

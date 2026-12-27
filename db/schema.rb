@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_213000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -57,6 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
     t.boolean "active", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "anonymized_at"
     t.index ["loyalty_code"], name: "index_customers_on_loyalty_code", unique: true
     t.index ["store_id", "name"], name: "index_customers_on_store_id_and_name"
     t.index ["store_id", "phone"], name: "index_customers_on_store_id_and_phone", unique: true
@@ -233,6 +234,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
     t.index ["user_id"], name: "index_orders_on_user_id"
   end
 
+  create_table "privacy_audit_logs", force: :cascade do |t|
+    t.integer "store_id", null: false
+    t.string "subject_type", null: false
+    t.integer "subject_id", null: false
+    t.string "action", null: false
+    t.string "requested_by", null: false
+    t.text "retention_note"
+    t.datetime "created_at", null: false
+    t.index ["store_id", "subject_type", "subject_id"], name: "index_privacy_logs_on_store_and_subject"
+    t.index ["store_id"], name: "index_privacy_audit_logs_on_store_id"
+  end
+
   create_table "products", force: :cascade do |t|
     t.integer "store_id", null: false
     t.string "ean"
@@ -315,6 +328,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
     t.string "nombre"
     t.integer "store_id", null: false
     t.string "role", default: "owner", null: false
+    t.datetime "anonymized_at"
     t.index ["store_id"], name: "index_users_on_store_id"
   end
 
@@ -337,6 +351,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_200000) do
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "stores"
   add_foreign_key "orders", "users"
+  add_foreign_key "privacy_audit_logs", "stores"
   add_foreign_key "products", "stores"
   add_foreign_key "stock_movements", "orders"
   add_foreign_key "stock_movements", "products"

@@ -1,6 +1,6 @@
 class CustomersController < ApplicationController
   before_action :login_required
-  before_action :set_customer, only: [ :show, :edit, :update, :destroy, :adjust_points ]
+  before_action :set_customer, only: [ :show, :edit, :update, :destroy, :adjust_points, :export_data, :forget ]
 
   def index
     @query = params[:q].to_s.strip
@@ -94,6 +94,26 @@ class CustomersController < ApplicationController
     redirect_to @customer, notice: "Puntos actualizados (#{delta > 0 ? "+#{delta}" : delta} → #{@customer.reload.points_balance} pts)."
   rescue ActiveRecord::RecordInvalid, ArgumentError => e
     redirect_to @customer, alert: "No se pudo ajustar los puntos: #{e.message}"
+  end
+
+  # GET /customers/:id/export_data
+  def export_data
+    payload = Privacy::ExportCustomerData.call(@customer, requested_by: "merchant:#{current_user.id}")
+    send_data JSON.pretty_generate(payload),
+              filename: "fidecard-datos-cliente-#{@customer.id}.json",
+              type: "application/json; charset=utf-8",
+              disposition: "attachment"
+  end
+
+  # POST /customers/:id/forget
+  def forget
+    result = Privacy::ForgetCustomer.call(@customer, requested_by: "merchant:#{current_user.id}")
+    msg = if result.retained_invoices_count > 0
+      "Cliente anonimizado (Ley 25.326). Se conservan #{result.retained_invoices_count} factura(s) ARCA por obligación legal de 10 años."
+    else
+      "Cliente anonimizado correctamente conforme a la Ley 25.326."
+    end
+    redirect_to customers_path, notice: msg
   end
 
   private
