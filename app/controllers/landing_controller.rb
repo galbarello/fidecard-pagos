@@ -33,6 +33,9 @@ class LandingController < ApplicationController
   def privacy
   end
 
+  def terms
+  end
+
   private
 
   def sales_whatsapp_url(message)

@@ -53,4 +53,12 @@ class LandingControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "AAIP"
     assert_includes response.body, "10 años"
   end
+
+  test "GET /terminos renders Argentine Terms and Conditions with ARCA disclaimer and jurisdiction" do
+    get terms_url
+    assert_response :success
+    assert_includes response.body, "Términos y Condiciones de Uso"
+    assert_includes response.body, "verificá categorías y topes con tu contador"
+    assert_includes response.body, "República Argentina"
+  end
 end

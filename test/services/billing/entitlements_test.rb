@@ -108,5 +108,34 @@ module Billing
       assert_equal 10, entitlements.limit_for(:max_fiscal_issuers)
       assert entitlements.can_add_fiscal_issuer?
     end
+
+    test "plan_days_remaining and plan_expiring_soon? detect upcoming paid plan expiry" do
+      expiring_store = Store.create!(
+        name: "Comercio Por Vencer",
+        plan_code: "comercio",
+        plan_status: "active",
+        plan_expires_at: 4.days.from_now
+      )
+      assert_equal 4, expiring_store.entitlements.plan_days_remaining
+      assert expiring_store.entitlements.plan_expiring_soon?
+
+      healthy_store = Store.create!(
+        name: "Comercio Al Día",
+        plan_code: "comercio",
+        plan_status: "active",
+        plan_expires_at: 10.days.from_now
+      )
+      assert_equal 10, healthy_store.entitlements.plan_days_remaining
+      assert_not healthy_store.entitlements.plan_expiring_soon?
+
+      barrio_store = Store.create!(
+        name: "Barrio Gratis",
+        plan_code: "barrio",
+        plan_status: "active",
+        plan_expires_at: 2.days.from_now
+      )
+      assert_nil barrio_store.entitlements.plan_days_remaining
+      assert_not barrio_store.entitlements.plan_expiring_soon?
+    end
   end
 end

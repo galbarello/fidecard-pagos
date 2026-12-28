@@ -104,6 +104,24 @@
       </div>
     <% end %>
 
+    <% if logged_in? && current_entitlements&.plan_expiring_soon? %>
+      <div data-testid="plan-expiry-banner" class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-sm">
+        <div class="space-y-0.5">
+          <p class="font-bold">
+            Tu <%= current_entitlements.plan_name %> vence en <%= current_entitlements.plan_days_remaining %> <%= current_entitlements.plan_days_remaining == 1 ? "día" : "días" %>
+          </p>
+          <p class="text-xs text-amber-800">
+            Renová ahora para mantener tus límites y funciones sin interrupciones.
+          </p>
+        </div>
+        <%= button_to "Renovar con Mercado Pago",
+              billing_checkout_path(plan_code: current_entitlements.effective_plan_code),
+              method: :post,
+              data: { turbo: false, testid: "banner-renew-mp" },
+              class: "inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-amber-900 px-4 py-2 text-xs font-bold text-white hover:bg-amber-950 transition" %>
+      </div>
+    <% end %>
+
     <%= yield %>
   </main>
 

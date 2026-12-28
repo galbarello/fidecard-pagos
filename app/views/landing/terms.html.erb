@@ -1,0 +1,81 @@
+<% content_for :title, "Términos y Condiciones — Fidecard Pagos" %>
+<% content_for :meta_description, "Términos y Condiciones de uso de Fidecard Pagos: alcance del servicio SaaS, responsabilidad fiscal ante ARCA, liquidación directa de cobros y jurisdicción en la República Argentina." %>
+
+<div class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="mb-8">
+    <%= link_to "← Volver al inicio", landing_path, class: "inline-flex min-h-[44px] items-center text-sm font-semibold text-brand-700 hover:text-brand-800" %>
+    <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-ink-950 sm:text-4xl">
+      Términos y Condiciones de Uso
+    </h1>
+    <p class="mt-2 text-sm text-ink-600">
+      Última actualización: diciembre de 2026 · Aplicable en la República Argentina
+    </p>
+  </div>
+
+  <div class="fc-card space-y-6 p-6 sm:p-8 text-sm leading-relaxed text-ink-800">
+    <section class="space-y-2">
+      <h2 class="text-lg font-bold text-ink-950">1. Objeto y alcance del servicio</h2>
+      <p>
+        <strong>Fidecard Pagos</strong> provee una plataforma de software como servicio (SaaS) orientada a comercios de cercanía,
+        almacenes, ferias y cooperativas de la República Argentina para gestionar ventas de mostrador, catálogo de productos,
+        programas de fidelización de clientes, seguimiento de cobros y emisión asistida de comprobantes electrónicos.
+      </p>
+      <p>
+        Al crear una cuenta o utilizar la aplicación, el titular del comercio acepta estos Términos y Condiciones y la
+        <%= link_to "Política de Privacidad", privacy_path, class: "font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800" %>.
+      </p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-lg font-bold text-ink-950">2. Responsabilidad fiscal y ARCA (ex AFIP)</h2>
+      <p>
+        Fidecard Pagos facilita herramientas técnicas para emitir Factura C y Nota de Crédito C y mostrar alertas orientativas
+        sobre la facturación acumulada de los últimos 12 meses. <strong>El comercio es el único responsable</strong> por la veracidad
+        de su CUIT, condición tributaria, punto de venta habilitado, certificados digitales y obligaciones impositivas ante ARCA y
+        los organismos provinciales o municipales correspondientes.
+      </p>
+      <p>
+        Las alertas de Monotributo son meramente informativas y no constituyen asesoramiento contable ni impositivo:
+        <strong>verificá categorías y topes con tu contador</strong> antes de tomar decisiones fiscales o recategorizaciones.
+      </p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-lg font-bold text-ink-950">3. Liquidación directa de cobros y medios de pago</h2>
+      <p>
+        Fidecard Pagos <strong>no es una entidad financiera ni actúa como intermediario recaudador</strong> de las ventas del comercio.
+        Los cobros en efectivo, por transferencia bancaria (alias/CBU/CVU) o mediante QR y links de Mercado Pago se acreditan
+        directamente en las cuentas del comercio según los términos y comisiones propios de cada proveedor de pago.
+      </p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-lg font-bold text-ink-950">4. Planes, prueba gratuita y renovaciones</h2>
+      <p>
+        Las cuentas nuevas pueden acceder a un período de prueba del plan Comercio y luego continuar sin costo en el plan Barrio
+        o suscribirse a los planes pagos vigentes mediante Mercado Pago. Cada comercio puede consultar el estado de su plan,
+        vencimientos y comprobantes en la sección de facturación del panel, y solicitar la baja o eliminación de datos conforme
+        a la <%= link_to "Política de Privacidad", privacy_path, class: "font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800" %>.
+      </p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-lg font-bold text-ink-950">5. Uso aceptable y disponibilidad</h2>
+      <p>
+        El comercio se compromete a utilizar la plataforma de forma lícita, resguardar sus credenciales de acceso y no intentar
+        eludir límites técnicos, controles de aislamiento entre comercios ni medidas de seguridad. Fidecard Pagos realiza esfuerzos
+        razonables para mantener la disponibilidad del servicio, sin perjuicio de mantenimientos programados o interrupciones de
+        terceros proveedores (como ARCA o pasarelas de pago).
+      </p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="text-lg font-bold text-ink-950">6. Legislación aplicable y jurisdicción</h2>
+      <p>
+        Estos Términos y Condiciones se rigen por las leyes vigentes de la <strong>República Argentina</strong>. Ante cualquier
+        controversia derivada de su interpretación o ejecución, las partes se someten a la jurisdicción de los tribunales ordinarios
+        competentes de la República Argentina.
+      </p>
+    </section>
+  </div>
+</div>
