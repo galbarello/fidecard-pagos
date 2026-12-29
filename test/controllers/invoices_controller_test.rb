@@ -167,4 +167,28 @@ class InvoicesControllerTest < ActionDispatch::IntegrationTest
     assert_includes csv_body, "'=SUM(A1:A2)"
     assert_not_includes csv_body, bar_invoice.cae
   end
+
+  test "GET /invoices/:id/thermal renders 58mm/80mm ARCA thermal ticket with QR and tenant isolation" do
+    sign_in_as(@foo_user)
+    factura = Fiscal::ArcaMockGateway.new.authorize!(
+      issuer: @store.primary_fiscal_issuer,
+      total_amount: 4500.00,
+      customer_name: "Consumidor Final"
+    )
+
+    get thermal_invoice_url(factura)
+    assert_response :success
+    assert_includes response.body, factura.formatted_number
+    assert_includes response.body, factura.cae
+    assert_includes response.body, "<svg"
+    assert_includes response.body, "rawbt:base64,"
+
+    other_factura = Fiscal::ArcaMockGateway.new.authorize!(
+      issuer: stores(:bar_store).primary_fiscal_issuer,
+      total_amount: 1000.00,
+      customer_name: "Otro"
+    )
+    get thermal_invoice_url(other_factura)
+    assert_response :not_found
+  end
 end
