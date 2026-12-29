@@ -12,7 +12,7 @@ This checklist covers the operational, security, and Argentine compliance verifi
   - [ ] Barcode / EAN camera scanner modal (`getUserMedia`) prompts and scans without insecure-origin errors.
 
 ## 2. Runtime & Secrets Verification
-- [ ] Confirm Ruby `4.0.10+` is running (`ruby -v`) and `bin/ci` passes without Brakeman exclusions.
+- [ ] Confirm Ruby `4.0.10+` with YJIT enabled (`ruby -e 'puts "#{RUBY_VERSION} yjit=#{RubyVM::YJIT.enabled?}"'`) and `bin/ci` passes without Brakeman exclusions.
 - [ ] Generate and store a strong `SECRET_KEY_BASE` (`bin/rails secret`) in `.kamal/secrets` or `.env`.
 - [ ] Confirm `MERCADO_PAGO_MOCK=false` in production.
 
