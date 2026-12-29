@@ -7,15 +7,9 @@ test.describe("58mm / 80mm Thermal Receipt & Comanda", () => {
     const errors = trackErrors(page);
 
     await signUpMerchant(page);
-    await page.goto("/");
-
-    // Complete a quick cash sale
-    await page.locator('[data-testid="amount-input"], input[name="order[amount]"]').first().fill("1250");
-    const cashReceived = page.locator('input[name="order[cash_received]"]');
-    if (await cashReceived.isVisible()) {
-      await cashReceived.fill("2000");
-    }
-    await page.locator('button[type="submit"], input[type="submit"]').first().click();
+    await page.fill("#order_qr_amount", "1250.00");
+    await page.getByRole("button", { name: "Generar Código QR" }).click();
+    await page.getByRole("button", { name: "Simular Aprobado" }).click();
 
     await expect(page.getByTestId("order-thermal-link")).toBeVisible();
     await page.getByTestId("order-thermal-link").click();
@@ -23,6 +17,7 @@ test.describe("58mm / 80mm Thermal Receipt & Comanda", () => {
     await expect(page).toHaveURL(/\/orders\/\d+\/thermal/);
     await expectNoHorizontalOverflow(page);
     await expect(page.getByTestId("thermal-sheet")).toContainText("COMANDA / TICKET");
+    await expect(page.getByTestId("thermal-sheet")).toContainText("$1250.00");
     await expect(page.getByTestId("thermal-rawbt-link")).toHaveAttribute("href", /^rawbt:base64,/);
 
     // Switch to 80mm
@@ -30,6 +25,17 @@ test.describe("58mm / 80mm Thermal Receipt & Comanda", () => {
     await expect(page).toHaveURL(/width=80/);
     await expect(page.getByTestId("thermal-print-btn")).toContainText("80mm");
     await expectNoHorizontalOverflow(page);
+
+    // Go back to order, emit Factura C, and open invoice thermal ticket
+    await page.getByRole("link", { name: "← Volver" }).click();
+    await page.getByRole("button", { name: "Emitir Factura C" }).click();
+    await expect(page.getByTestId("invoice-thermal-link")).toBeVisible();
+    await page.getByTestId("invoice-thermal-link").click();
+
+    await expect(page).toHaveURL(/\/invoices\/\d+\/thermal/);
+    await expectNoHorizontalOverflow(page);
+    await expect(page.getByTestId("thermal-sheet")).toContainText("CAE:");
+    await expect(page.locator("main svg").first()).toBeVisible();
 
     expect(errors).toEqual([]);
   });
