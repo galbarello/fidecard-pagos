@@ -45,6 +45,11 @@ gem "bcrypt", "~> 3.1.7"
 gem "mercadopago-sdk", "~> 3.5"
 gem "rqrcode", "~> 2.2"
 
+# OSS Observability (structured JSON logs + Prometheus /metrics)
+gem "lograge", "~> 0.14"
+gem "yabeda-rails", "~> 0.9"
+gem "yabeda-prometheus", "~> 0.9"
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

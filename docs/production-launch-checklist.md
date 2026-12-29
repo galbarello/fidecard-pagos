@@ -46,3 +46,11 @@ This checklist covers the operational, security, and Argentine compliance verifi
 ## 6. Legal, Privacy & Multi-User Sanity
 - [ ] Verify `/terminos` and `/privacidad` render cleanly and are linked from `/hola`, `/signup`, and `/billing`.
 - [ ] Verify `owner` can create/disable a `cashier` login in `/user/edit` and that `cashier` is blocked from `/fiscal`, `/billing`, and account closure.
+
+## 7. OSS Telemetry & Grafana Observability (Optional)
+- [ ] Start Prometheus, Loki, Promtail, and Grafana locally or via SSH tunnel:
+  ```bash
+  docker compose --profile observability up -d
+  ```
+- [ ] Open Grafana at `http://127.0.0.1:3001` (default user `admin`, override password via `GRAFANA_ADMIN_PASSWORD`) and inspect the **Fidecard Pagos — Rails & Telemetry** dashboard (HTTP rate, 5xx errors, p95 latency, and live JSON logs).
+- [ ] If exposing `/metrics` beyond the Docker network, set `METRICS_TOKEN` in `.env` and configure Prometheus `bearer_token`.
