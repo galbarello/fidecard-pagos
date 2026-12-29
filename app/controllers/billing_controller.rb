@@ -2,6 +2,7 @@
 
 class BillingController < ApplicationController
   before_action :login_required
+  before_action :require_owner!
 
   def show
     @store = current_store

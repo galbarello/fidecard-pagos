@@ -16,6 +16,7 @@ plans:
       max_products: null
       monthly_invoices_limit: 10
       max_fiscal_issuers: 1
+      max_cashiers: 1
 
   comercio:
     name: "Plan Comercio"
@@ -34,6 +35,7 @@ plans:
       max_products: null
       monthly_invoices_limit: null
       max_fiscal_issuers: 1
+      max_cashiers: null
 
   cooperativa:
     name: "Plan Cooperativa · Multi-CUIT"
@@ -52,3 +54,4 @@ plans:
       max_products: null
       monthly_invoices_limit: null
       max_fiscal_issuers: 10
+      max_cashiers: null

@@ -113,6 +113,23 @@ module Billing
       @store.fiscal_issuers.count < limit
     end
 
+    def max_cashiers
+      limit_for(:max_cashiers)
+    end
+
+    def active_cashiers_count
+      return 0 unless @store.present?
+
+      @store.users.where(role: "cashier", anonymized_at: nil).count
+    end
+
+    def can_add_cashier?
+      limit = max_cashiers
+      return true if limit.nil?
+
+      active_cashiers_count < limit
+    end
+
     private
 
     def overrides_hash

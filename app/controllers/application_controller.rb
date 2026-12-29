@@ -19,6 +19,13 @@ class ApplicationController < ActionController::Base
     false
   end
 
+  def require_owner!
+    return true if current_user&.owner?
+
+    redirect_to root_path, alert: "Solo el titular del comercio puede acceder a esta sección."
+    false
+  end
+
   def demo_session?
     logged_in? && Demo::StoreSeeder.enabled? && Demo::StoreSeeder.demo_store?(current_store)
   end

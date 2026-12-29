@@ -79,6 +79,11 @@ Rails.application.routes.draw do
 
   resources :sessions, only: [ :new, :create, :destroy ]
   resources :users, only: [ :new, :create, :edit, :update ]
+  resources :cashiers, path: "cajeros", as: :store_cashiers, only: [ :create, :destroy ] do
+    member do
+      patch :reset_password
+    end
+  end
   resources :orders, only: [ :new, :create, :show ] do
     member do
       get :status

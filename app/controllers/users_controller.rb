@@ -1,5 +1,6 @@
 class UsersController < ApplicationController
   before_action :login_required, except: [ :new, :create ]
+  before_action :require_owner!, only: [ :export_store_data, :close_account ]
   rate_limit to: 10, within: 3.minutes, only: :create,
              unless: -> { MercadoPagoConfig.mock_mode? },
              with: -> { redirect_to signup_url, alert: "Demasiados intentos de registro. Intentá nuevamente en unos minutos." }
@@ -59,9 +60,9 @@ class UsersController < ApplicationController
   private
 
   def user_params
-    params.fetch(:user, {}).permit(
-      :comercio, :nombre, :username, :email, :password, :password_confirmation
-    )
+    permitted = [ :nombre, :username, :email, :password, :password_confirmation ]
+    permitted << :comercio if current_user.nil? || current_user.owner?
+    params.fetch(:user, {}).permit(permitted)
   end
 
   def store_transfer_params
