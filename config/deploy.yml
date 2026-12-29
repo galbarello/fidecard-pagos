@@ -35,6 +35,7 @@ env:
   clear:
     RAILS_LOG_LEVEL: info
     WEB_CONCURRENCY: auto
+    RUBY_YJIT_ENABLE: "1"
     MERCADO_PAGO_MOCK: "false"
     MERCADO_PAGO_LOCALE: es-AR
     # Set these to your Mercado Pago public key, POS external_id, and public webhook URL:

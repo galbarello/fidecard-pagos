@@ -24,6 +24,7 @@ ENV RAILS_ENV="production" \
     BUNDLE_PATH="/usr/local/bundle" \
     BUNDLE_WITHOUT="development:test" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so" \
+    RUBY_YJIT_ENABLE="1" \
     SOLID_QUEUE_IN_PUMA="1"
 
 # Throw-away build stage to reduce size of final image

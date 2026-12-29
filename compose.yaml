@@ -10,6 +10,7 @@ services:
     environment:
       RAILS_ENV: production
       RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
+      RUBY_YJIT_ENABLE: ${RUBY_YJIT_ENABLE:-1}
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE (e.g. bin/rails secret)}
       MERCADO_PAGO_MOCK: ${MERCADO_PAGO_MOCK:-false}
       MERCADO_PAGO_PUBLIC_KEY: ${MERCADO_PAGO_PUBLIC_KEY:-}
