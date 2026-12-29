@@ -49,6 +49,18 @@ module Billing
       ((@store.trial_ends_at - @at) / 1.day).ceil.clamp(0, 365)
     end
 
+    def plan_days_remaining
+      return nil unless @store.plan_status == "active" && effective_plan_code != "barrio" && @store.plan_expires_at.present?
+      return 0 if @store.plan_expires_at <= @at
+
+      ((@store.plan_expires_at - @at) / 1.day).ceil.clamp(0, 365)
+    end
+
+    def plan_expiring_soon?(days: 5)
+      remaining = plan_days_remaining
+      remaining.present? && remaining <= days
+    end
+
     def allows?(feature_key)
       key = feature_key.to_s
       overrides = overrides_hash

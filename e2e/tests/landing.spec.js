@@ -30,4 +30,16 @@ test.describe("Commercial Landing Page (/hola & /precios)", () => {
 
     expect(errors).toEqual([]);
   });
+
+  test("renders /terminos publicly with zero horizontal overflow", async ({ page }) => {
+    const errors = trackErrors(page);
+
+    await page.goto("/terminos");
+    await expectNoHorizontalOverflow(page);
+    await expect(page.locator("h1")).toContainText("Términos y Condiciones de Uso");
+    await expect(page.locator("body")).toContainText("verificá categorías y topes con tu contador");
+    await expect(page.locator("body")).toContainText("República Argentina");
+
+    expect(errors).toEqual([]);
+  });
 });

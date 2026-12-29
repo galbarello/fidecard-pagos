@@ -58,6 +58,7 @@ Rails.application.routes.draw do
   get "calculadora-monotributo" => "landing#monotributo_calculator", as: :monotributo_calculator
   get "facturitas-alternativa" => "landing#facturitas_alternative", as: :facturitas_alternative
   get "privacidad" => "landing#privacy", as: :privacy
+  get "terminos" => "landing#terms", as: :terms
 
   get "demo" => "demo#show", as: :demo
   post "demo/start" => "demo#start", as: :demo_start

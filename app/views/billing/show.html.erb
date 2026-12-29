@@ -15,11 +15,19 @@
           <p class="mt-1 text-xs font-semibold text-amber-800">
             Tu prueba gratuita finalizó · Estás operando en Plan Barrio ($0/mes).
           </p>
+        <% elsif @entitlements.plan_expiring_soon? %>
+          <p data-testid="billing-plan-expiry-notice" class="mt-1 text-xs font-semibold text-amber-800">
+            Tu plan vence en <strong><%= @entitlements.plan_days_remaining %> <%= @entitlements.plan_days_remaining == 1 ? "día" : "días" %></strong> · Renová con Mercado Pago para evitar el pase automático a Plan Barrio.
+          </p>
         <% else %>
           <p class="mt-1 text-xs text-ink-600">
             <% if @entitlements.price_ars == 0 %>
               Gratis para siempre · 0% comisión de Fidecard.
-            <% else %>
+            <% elsif @entitlements.plan_expiring_soon? %>
+          <p data-testid="billing-plan-expiry-notice" class="mt-1 text-xs font-semibold text-amber-800">
+            Tu plan vence en <strong><%= @entitlements.plan_days_remaining %> <%= @entitlements.plan_days_remaining == 1 ? "día" : "días" %></strong> · Renová con Mercado Pago para evitar el pase automático a Plan Barrio.
+          </p>
+        <% else %>
               <span class="fc-money font-bold">$<%= number_with_delimiter(@entitlements.price_ars, delimiter: ".") %> ARS</span> / mes.
             <% end %>
           </p>
@@ -38,7 +46,11 @@
         <span data-testid="monthly-invoice-usage" class="fc-money font-bold text-ink-950">
           <% if @entitlements.monthly_invoices_limit %>
             <%= @entitlements.monthly_invoices_used %> / <%= @entitlements.monthly_invoices_limit %>
-          <% else %>
+          <% elsif @entitlements.plan_expiring_soon? %>
+          <p data-testid="billing-plan-expiry-notice" class="mt-1 text-xs font-semibold text-amber-800">
+            Tu plan vence en <strong><%= @entitlements.plan_days_remaining %> <%= @entitlements.plan_days_remaining == 1 ? "día" : "días" %></strong> · Renová con Mercado Pago para evitar el pase automático a Plan Barrio.
+          </p>
+        <% else %>
             <%= @entitlements.monthly_invoices_used %> (Ilimitadas)
           <% end %>
         </span>
@@ -118,8 +130,8 @@
             Facturas C: <%= plan.dig("limits", "monthly_invoices_limit") || "Ilimitadas" %> · CUITs: <%= plan.dig("limits", "max_fiscal_issuers") %>
           </p>
 
-          <% if paid_plan && (!is_current || @entitlements.trialing?) %>
-            <%= button_to "Pagar con Mercado Pago",
+          <% if paid_plan && (!is_current || @entitlements.trialing? || @entitlements.plan_expiring_soon?) %>
+            <%= button_to (is_current && @entitlements.plan_expiring_soon? ? "Renovar con Mercado Pago" : "Pagar con Mercado Pago"),
                   billing_checkout_path(plan_code: plan["code"]),
                   method: :post,
                   data: { turbo: false, testid: "checkout-#{plan['code']}" },
@@ -148,5 +160,11 @@
        class="fc-btn fc-btn-trust w-full text-sm font-bold">
       Consultar o activar por WhatsApp
     </a>
+    <p class="text-center text-[11px] text-slate-400">
+      Al suscribirte aceptás nuestros
+      <%= link_to "Términos y Condiciones", terms_path, class: "underline hover:text-white" %>
+      y la
+      <%= link_to "Política de Privacidad", privacy_path, class: "underline hover:text-white" %>.
+    </p>
   </div>
 </section>

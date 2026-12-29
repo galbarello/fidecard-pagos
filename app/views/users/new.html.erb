@@ -9,4 +9,10 @@
     </div>
   </div>
   <%= render "form" %>
+  <p class="text-center text-xs text-ink-600 leading-relaxed">
+    Al crear tu cuenta aceptás los
+    <%= link_to "Términos y Condiciones", terms_path, class: "font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800" %>
+    y la
+    <%= link_to "Política de Privacidad", privacy_path, class: "font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800" %>.
+  </p>
 </section>
