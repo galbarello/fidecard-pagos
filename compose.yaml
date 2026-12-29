@@ -20,9 +20,7 @@ services:
       MERCADO_PAGO_LOCALE: ${MERCADO_PAGO_LOCALE:-es-AR}
       MERCADO_PAGO_NOTIFICATION_URL: ${MERCADO_PAGO_NOTIFICATION_URL:-}
       DEFAULT_PAYMENT_PROVIDER: ${DEFAULT_PAYMENT_PROVIDER:-}
-      paypal_login: ${paypal_login:-}
-      paypal_pass: ${paypal_pass:-}
-      paypal_signature: ${paypal_signature:-}
+      FORCE_SSL: ${FORCE_SSL:-false}
     volumes:
       - fidecard_storage:/rails/storage
     healthcheck:

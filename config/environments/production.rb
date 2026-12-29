@@ -40,6 +40,13 @@ Rails.application.configure do
   # Do not dump schema after migrations.
   config.active_record.dump_schema_after_migration = false
 
+  # Enable SSL/HSTS behind TLS proxy when FORCE_SSL=true (keeps local HTTP Docker E2E working).
+  if ENV["FORCE_SSL"] == "true"
+    config.assume_ssl = true
+    config.force_ssl = true
+    config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  end
+
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 end
