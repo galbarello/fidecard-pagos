@@ -1,5 +1,6 @@
 class FiscalController < ApplicationController
   before_action :login_required
+  before_action :require_owner!
 
   MAX_CERT_BYTES = 64.kilobytes
 

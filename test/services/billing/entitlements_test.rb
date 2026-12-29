@@ -137,5 +137,27 @@ module Billing
       assert_nil barrio_store.entitlements.plan_days_remaining
       assert_not barrio_store.entitlements.plan_expiring_soon?
     end
+
+    test "barrio limits active cashiers to 1 while comercio allows unlimited cashiers" do
+      barrio_store = Store.create!(name: "Barrio Cajeros", plan_code: "barrio", plan_status: "active")
+      assert_equal 1, barrio_store.entitlements.max_cashiers
+      assert barrio_store.entitlements.can_add_cashier?
+
+      barrio_store.users.create!(
+        comercio: barrio_store.name,
+        nombre: "Cajero 1",
+        username: "cajero_barrio_1",
+        email: "cajero1@barrio.test",
+        password: "secret",
+        password_confirmation: "secret",
+        role: "cashier"
+      )
+      assert_equal 1, barrio_store.entitlements.active_cashiers_count
+      assert_not barrio_store.entitlements.can_add_cashier?
+
+      comercio_store = Store.create!(name: "Comercio Cajeros", plan_code: "comercio", plan_status: "active")
+      assert_nil comercio_store.entitlements.max_cashiers
+      assert comercio_store.entitlements.can_add_cashier?
+    end
   end
 end
