@@ -23,6 +23,8 @@ class MetricsControllerTest < ActionDispatch::IntegrationTest
 
     get metrics_url, headers: { "Authorization" => "Bearer secret-scrape-token" }
     assert_response :success
+    assert_includes response.body, "fidecard_orders_approved_total"
+    assert_includes response.body, "fidecard_invoices_authorized_total"
   ensure
     ENV["METRICS_TOKEN"] = original
   end

@@ -61,9 +61,13 @@ module Fiscal
         customer_doc_number: doc_number,
         customer_name: doc_name
       )
+      Yabeda.fidecard_invoices_authorized_total.increment(
+        { invoice_type: invoice.invoice_type, arca_environment: issuer.arca_environment }
+      )
 
       Result.new(ok: true, invoice: invoice, already_existed: false, error: nil, redirect_to_billing: false)
     rescue Fiscal::ArcaLiveGateway::Error => e
+      Yabeda.fidecard_invoices_failed_total.increment({ arca_environment: issuer&.arca_environment || "unknown" })
       fail_result(e.message)
     end
 
