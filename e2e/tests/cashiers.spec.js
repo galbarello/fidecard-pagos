@@ -1,14 +1,13 @@
 // @ts-check
 const { test, expect } = require("@playwright/test");
-const { trackErrors, expectNoHorizontalOverflow, loginAs } = require("./helpers");
+const { trackErrors, expectNoHorizontalOverflow, signUpMerchant, uniqueId } = require("./helpers");
 
 test.describe("Multi-User Cashier Management", () => {
   test("owner creates a cashier, cashier logs in with restricted access, and owner disables them", async ({ page }) => {
     const errors = trackErrors(page);
-    const suffix = Date.now();
-    const cashierUsername = `cajero_${suffix}`;
+    const cashierUsername = `cajero_${uniqueId()}`;
 
-    await loginAs(page);
+    const owner = await signUpMerchant(page);
     await page.goto("/user/edit");
     await expectNoHorizontalOverflow(page);
 
@@ -42,7 +41,11 @@ test.describe("Multi-User Cashier Management", () => {
 
     // Log back in as owner and disable the cashier
     await page.goto("/logout");
-    await loginAs(page);
+    await page.goto("/login");
+    await page.locator('input[name="login"]').fill(owner.username);
+    await page.locator('input[name="password"]').fill(owner.password);
+    await page.locator('input[type="submit"], button[type="submit"]').first().click();
+    await expect(page).toHaveURL(/\/$/);
     await page.goto("/user/edit");
     const disableBtn = page.locator('[data-testid^="disable-cashier-"]').first();
     page.once("dialog", (dialog) => dialog.accept());
