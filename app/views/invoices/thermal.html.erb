@@ -1,0 +1,55 @@
+<% content_for :title, "#{@invoice.display_title} #{@invoice.formatted_number} (#{@width})" %>
+<% content_for :thermal_back_path, invoice_path(@invoice) %>
+<% content_for :thermal_rawbt_url, rawbt_intent_url(thermal_invoice_text(@invoice, @store)) %>
+
+<div class="space-y-2.5">
+  <div class="text-center border-b border-dashed border-black pb-2 space-y-0.5">
+    <p class="text-sm font-bold uppercase tracking-wide"><%= @store.name %></p>
+    <p class="text-[11px]">CUIT: <%= @store.formatted_cuit || "20-00000000-0 (Simulación)" %></p>
+    <p class="text-[11px]"><%= @store.tax_condition.humanize %></p>
+    <div class="inline-block border border-black px-2 py-0.5 mt-1">
+      <span class="text-sm font-black"><%= @invoice.letter %></span>
+      <span class="text-[10px] font-bold">COD. <%= format("%03d", @invoice.cbte_tipo) %></span>
+    </div>
+    <p class="text-[11px] font-bold uppercase pt-1"><%= @invoice.display_title %></p>
+    <p class="text-[12px] font-bold"><%= @invoice.formatted_number %></p>
+    <p class="text-[11px]">Fecha: <%= (@invoice.emitted_at || @invoice.created_at).strftime("%d/%m/%Y %H:%M") %></p>
+  </div>
+
+  <div class="border-b border-dashed border-black pb-2 text-[11px] space-y-0.5">
+    <p class="font-bold"><%= @invoice.customer_name %></p>
+    <p><%= @invoice.doc_type_label %><%= " · #{@invoice.customer_doc_number}" if @invoice.customer_doc_number.present? %></p>
+    <% if @invoice.associated_invoice.present? %>
+      <p>Asoc.: <%= @invoice.associated_invoice.formatted_number %></p>
+    <% end %>
+  </div>
+
+  <% if @invoice.order&.order_items&.any? %>
+    <div class="border-b border-dashed border-black pb-2 space-y-1">
+      <% @invoice.order.order_items.each do |item| %>
+        <div class="flex justify-between gap-2 text-[11px]">
+          <span class="break-words"><%= item.quantity %>x <%= item.product_name %></span>
+          <span class="shrink-0 tabular-nums">$<%= format("%.2f", item.subtotal.to_d) %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="flex justify-between text-sm font-bold border-b border-dashed border-black pb-2">
+    <span>TOTAL</span>
+    <span class="tabular-nums">$<%= format("%.2f", @invoice.total_amount.to_d) %></span>
+  </div>
+
+  <div class="flex flex-col items-center text-center space-y-1.5 pt-1">
+    <div class="w-28 h-28 bg-white p-1 border border-black">
+      <%= render_qr_svg(@invoice.arca_qr_svg) %>
+    </div>
+    <div class="text-[11px] space-y-0.5">
+      <p><strong>CAE:</strong> <%= @invoice.cae %></p>
+      <p><strong>Vto. CAE:</strong> <%= @invoice.cae_due_date&.strftime("%d/%m/%Y") %></p>
+      <% if @invoice.raw_response.is_a?(Hash) && @invoice.raw_response["mock"] %>
+        <p class="text-[10px] font-bold">MODO SIMULACIÓN ARCA</p>
+      <% end %>
+    </div>
+  </div>
+</div>

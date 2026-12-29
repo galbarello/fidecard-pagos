@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= content_for?(:title) ? yield(:title) : "Ticket Térmico" %></title>
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <style>
+    @page {
+      margin: 0;
+      size: <%= @width == "80mm" ? "80mm auto" : "58mm auto" %>;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .thermal-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        width: <%= @width == "80mm" ? "80mm" : "58mm" %> !important;
+        max-width: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-950 font-mono antialiased p-4 print:p-0 print:bg-white">
+  <div class="mx-auto max-w-md space-y-4 print:max-w-none print:space-y-0">
+    <!-- Print Toolbar (hidden when printing) -->
+    <div data-testid="thermal-toolbar" class="print:hidden rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm space-y-3 font-sans">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <%= link_to "← Volver", (content_for?(:thermal_back_path) ? yield(:thermal_back_path) : root_path),
+              class: "inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition" %>
+
+        <div class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-bold">
+          <%= link_to "58mm", url_for(width: "58"),
+                data: { testid: "thermal-width-58" },
+                class: "min-h-[36px] inline-flex items-center rounded-lg px-3 py-1 transition #{@width == '58mm' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-900'}" %>
+          <%= link_to "80mm", url_for(width: "80"),
+                data: { testid: "thermal-width-80" },
+                class: "min-h-[36px] inline-flex items-center rounded-lg px-3 py-1 transition #{@width == '80mm' ? 'bg-white text-slate-950 shadow-xs' : 'text-slate-600 hover:text-slate-900'}" %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button"
+                onclick="window.print()"
+                data-testid="thermal-print-btn"
+                class="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition">
+          Imprimir Ticket (<%= @width %>)
+        </button>
+
+        <% if content_for?(:thermal_rawbt_url) %>
+          <a href="<%= yield(:thermal_rawbt_url) %>"
+             data-testid="thermal-rawbt-link"
+             class="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-100 transition">
+            Bluetooth Android (RawBT)
+          </a>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Thermal Ticket Sheet -->
+    <main data-testid="thermal-sheet"
+          class="thermal-sheet mx-auto bg-white text-black border border-slate-200 shadow-sm p-4 text-[12px] leading-snug <%= @width == '80mm' ? 'max-w-[360px]' : 'max-w-[300px]' %>">
+      <%= yield %>
+    </main>
+  </div>
+</body>
+</html>

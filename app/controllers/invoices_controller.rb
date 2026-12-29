@@ -47,6 +47,13 @@ class InvoicesController < ApplicationController
     @store = current_store
   end
 
+  def thermal
+    @invoice = current_store.invoices.includes(:customer, :associated_invoice, :fiscal_issuer, order: :order_items).find(params[:id])
+    @store = current_store
+    @width = params[:width] == "80" ? "80mm" : "58mm"
+    render layout: "thermal"
+  end
+
   def create
     order = current_store.orders.includes(:order_items, :customer).find(params[:order_id])
 

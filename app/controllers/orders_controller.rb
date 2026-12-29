@@ -38,6 +38,13 @@ class OrdersController < ApplicationController
     render_order_outcome(@order, allow_redirect: false)
   end
 
+  def thermal
+    @order = current_store.orders.includes(:order_items, :customer, :transactions).find(params[:id])
+    @store = current_store
+    @width = params[:width] == "80" ? "80mm" : "58mm"
+    render layout: "thermal"
+  end
+
   def status
     @order = current_store.orders.find(params[:id])
     Orders::RefreshStatus.call(@order)

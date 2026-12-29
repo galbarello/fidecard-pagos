@@ -1,0 +1,68 @@
+<% content_for :title, "Ticket ##{@order.id} (#{@width})" %>
+<% content_for :thermal_back_path, order_path(@order) %>
+<% content_for :thermal_rawbt_url, rawbt_intent_url(thermal_order_text(@order, @store)) %>
+
+<div class="space-y-2.5">
+  <div class="text-center border-b border-dashed border-black pb-2 space-y-0.5">
+    <p class="text-sm font-bold uppercase tracking-wide"><%= @store&.name || "Fidecard Pagos" %></p>
+    <p class="text-[11px] font-bold">COMANDA / TICKET #<%= @order.id %></p>
+    <p class="text-[11px]"><%= @order.created_at.strftime("%d/%m/%Y %H:%M") %></p>
+    <p class="text-[11px] uppercase">Medio: <%= @order.payment_provider %></p>
+  </div>
+
+  <% if @order.order_items.any? %>
+    <div class="border-b border-dashed border-black pb-2 space-y-1">
+      <div class="flex justify-between text-[10px] font-bold uppercase border-b border-dotted border-slate-400 pb-0.5">
+        <span>Detalle</span>
+        <span>Importe</span>
+      </div>
+      <% @order.order_items.each do |item| %>
+        <div class="flex justify-between gap-2 text-[11px]">
+          <span class="break-words"><%= item.quantity %>x <%= item.product_name %></span>
+          <span class="shrink-0 tabular-nums">$<%= format("%.2f", item.subtotal.to_d) %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="space-y-1 text-[11px]">
+    <% if @order.discount_amount.to_d > 0 %>
+      <div class="flex justify-between">
+        <span>Subtotal</span>
+        <span class="tabular-nums">$<%= format("%.2f", (@order.subtotal_amount || (@order.amount.to_d + @order.discount_amount.to_d)).to_d) %></span>
+      </div>
+      <div class="flex justify-between">
+        <span>Descuento Fidelidad</span>
+        <span class="tabular-nums">-$<%= format("%.2f", @order.discount_amount.to_d) %></span>
+      </div>
+    <% end %>
+
+    <div class="flex justify-between text-sm font-bold border-y border-dashed border-black py-1.5">
+      <span>TOTAL</span>
+      <span class="tabular-nums">$<%= format("%.2f", @order.amount.to_d) %></span>
+    </div>
+
+    <% if @order.cash? && @order.cash_received.present? %>
+      <div class="flex justify-between">
+        <span>Efectivo recibido</span>
+        <span class="tabular-nums">$<%= format("%.2f", @order.cash_received.to_d) %></span>
+      </div>
+      <div class="flex justify-between font-bold">
+        <span>Vuelto</span>
+        <span class="tabular-nums">$<%= format("%.2f", @order.cash_change.to_d) %></span>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @order.customer.present? %>
+    <div class="border-t border-dashed border-black pt-2 text-[11px] space-y-0.5">
+      <p>Cliente: <strong><%= @order.customer.name %></strong></p>
+      <p>Puntos ganados: +<%= @order.points_earned %> pts (Saldo: <%= @order.customer.points_balance %>)</p>
+    </div>
+  <% end %>
+
+  <div class="border-t border-dashed border-black pt-2 text-center text-[10px] space-y-0.5">
+    <p class="font-bold uppercase">Documento no válido como factura</p>
+    <p>Fidecard Pagos</p>
+  </div>
+</div>

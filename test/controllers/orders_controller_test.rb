@@ -113,4 +113,35 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Pago en proceso"
   end
+
+  test "GET /orders/:id/thermal renders 58mm/80mm ticket with rawbt link and tenant isolation" do
+    sign_in_as(users(:foo))
+    order = stores(:foo_store).orders.create!(
+      user: users(:foo),
+      payment_provider: "cash",
+      amount: 1500.00,
+      cash_received: 2000.00,
+      cash_change: 500.00,
+      status: "approved"
+    )
+
+    get thermal_order_url(order)
+    assert_response :success
+    assert_includes response.body, "COMANDA / TICKET ##{order.id}"
+    assert_includes response.body, "58mm"
+    assert_includes response.body, "rawbt:base64,"
+
+    get thermal_order_url(order, width: "80")
+    assert_response :success
+    assert_includes response.body, "Imprimir Ticket (80mm)"
+
+    other_order = stores(:bar_store).orders.create!(
+      user: users(:bar),
+      payment_provider: "cash",
+      amount: 500.00,
+      status: "approved"
+    )
+    get thermal_order_url(other_order)
+    assert_response :not_found
+  end
 end

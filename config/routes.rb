@@ -48,6 +48,7 @@ Rails.application.routes.draw do
       post :batch_import, action: :create_batch_import
     end
     member do
+      get :thermal
       post :credit_note
     end
   end
@@ -87,6 +88,7 @@ Rails.application.routes.draw do
   resources :orders, only: [ :new, :create, :show ] do
     member do
       get :status
+      get :thermal
       post :cancel
       post :simulate
       post :confirm_transfer

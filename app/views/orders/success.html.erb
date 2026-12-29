@@ -150,8 +150,14 @@
     </div>
   <% end %>
 
-  <%= button_to "Nueva Compra", root_path, method: :get,
-        form: { data: { turbo_frame: "_top" } },
-        class: "w-full fc-btn fc-btn-primary min-h-[52px] text-base" %>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <%= link_to "Imprimir Ticket 58mm / Comanda", thermal_order_path(@order),
+          data: { turbo_frame: "_top", testid: "order-thermal-link" },
+          class: "w-full fc-btn fc-btn-secondary min-h-[52px] text-sm font-bold" %>
+
+    <%= button_to "Nueva Compra", root_path, method: :get,
+          form: { data: { turbo_frame: "_top" } },
+          class: "w-full fc-btn fc-btn-primary min-h-[52px] text-base" %>
+  </div>
 </section>
 <% end %>
