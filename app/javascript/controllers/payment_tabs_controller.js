@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Switches between POS payment modes (mercado_pago_qr, mercado_pago, paypal).
+// Switches between POS payment modes (mercado_pago_qr, transfer, express_wallet, cash).
 export default class extends Controller {
   static targets = ["tab", "panel"]
   static values = { active: String }

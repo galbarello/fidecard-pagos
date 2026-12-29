@@ -6,7 +6,7 @@ This checklist covers the operational, security, and Argentine compliance verifi
 
 ## 1. Domain, TLS & PWA / Camera Readiness
 - [ ] Point production DNS (`pagos.<dominio>.com.ar`) to the server IP and enable SSL/TLS (Let's Encrypt via Kamal proxy or Caddy/Nginx).
-- [ ] Set `config.assume_ssl = true` and `config.force_ssl = true` in `config/environments/production.rb`.
+- [ ] Set `FORCE_SSL=true` in production (enables `assume_ssl`, `force_ssl`, and excludes `/up` healthchecks).
 - [ ] Verify HTTPS on iPhone Safari and Android Chrome:
   - [ ] PWA installation banner and `/instalar` QR code open over `https://`.
   - [ ] Barcode / EAN camera scanner modal (`getUserMedia`) prompts and scans without insecure-origin errors.

@@ -29,13 +29,11 @@ env:
     - SECRET_KEY_BASE
     - MERCADO_PAGO_ACCESS_TOKEN
     - MERCADO_PAGO_WEBHOOK_SECRET
-    - paypal_login
-    - paypal_pass
-    - paypal_signature
   clear:
     RAILS_LOG_LEVEL: info
     WEB_CONCURRENCY: auto
     RUBY_YJIT_ENABLE: "1"
+    FORCE_SSL: "true"
     MERCADO_PAGO_MOCK: "false"
     MERCADO_PAGO_LOCALE: es-AR
     # Set these to your Mercado Pago public key, POS external_id, and public webhook URL:
