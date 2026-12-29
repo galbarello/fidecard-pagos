@@ -25,6 +25,11 @@ module Orders
       record_transaction_once!
 
       if @result.status == "approved"
+        if previous_status != "approved"
+          provider_tag = @order.payment_provider.presence || "unknown"
+          Yabeda.fidecard_orders_approved_total.increment({ payment_provider: provider_tag })
+          Yabeda.fidecard_orders_approved_ars_total.increment({ payment_provider: provider_tag }, by: @order.amount.to_f)
+        end
         deduct_stock_once!
         settle_loyalty_once!
         enqueue_auto_invoice!

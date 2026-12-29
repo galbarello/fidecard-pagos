@@ -1,48 +1,92 @@
 {
-  "title": "Fidecard Pagos — Rails & Telemetry",
+  "title": "Fidecard Pagos — Negocio, Cobros y ARCA",
   "uid": "fidecard-pagos-overview",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "15s",
   "panels": [
     {
       "id": 1,
       "type": "stat",
-      "title": "HTTP Requests / sec",
-      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 5 },
+      "title": "Ventas Aprobadas (24h)",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "sum(rate(rails_requests_total[5m]))", "refId": "A" }
+        { "expr": "sum(increase(fidecard_orders_approved_total[24h])) or vector(0)", "refId": "A" }
       ]
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "5xx Error Rate / sec",
-      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 5 },
+      "title": "Volumen Cobrado ARS (24h)",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyARS",
+          "decimals": 0
+        }
+      },
       "targets": [
-        { "expr": "sum(rate(rails_requests_total{status=~\"5..\"}[5m])) or vector(0)", "refId": "A" }
+        { "expr": "sum(increase(fidecard_orders_approved_ars_total[24h])) or vector(0)", "refId": "A" }
       ]
     },
     {
       "id": 3,
-      "type": "timeseries",
-      "title": "p95 Request Duration (s)",
-      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 5 },
+      "type": "stat",
+      "title": "Facturas C Autorizadas (24h)",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "histogram_quantile(0.95, sum(rate(rails_request_duration_seconds_bucket[5m])) by (le))", "refId": "A" }
+        { "expr": "sum(increase(fidecard_invoices_authorized_total[24h])) or vector(0)", "refId": "A" }
       ]
     },
     {
       "id": 4,
+      "type": "stat",
+      "title": "Errores ARCA (24h)",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(increase(fidecard_invoices_failed_total[24h])) or vector(0)", "refId": "A" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Cobros Aprobados por Medio de Pago (req/min)",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (payment_provider) (rate(fidecard_orders_approved_total[5m])) * 60",
+          "legendFormat": "{{payment_provider}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Comprobantes ARCA por Tipo y Entorno",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (invoice_type, arca_environment) (increase(fidecard_invoices_authorized_total[1h]))",
+          "legendFormat": "{{invoice_type}} ({{arca_environment}})",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
       "type": "logs",
-      "title": "Live Rails JSON Logs (Loki)",
-      "gridPos": { "x": 0, "y": 5, "w": 24, "h": 10 },
+      "title": "Logs de Cobros, ARCA, Billing y Webhooks (Loki)",
+      "gridPos": { "x": 0, "y": 11, "w": 24, "h": 9 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [
-        { "expr": "{service=\"web\"}", "refId": "A" }
+        { "expr": "{service=\"web\"} | json | path =~ \"/(orders|invoices|webhooks|billing).*\"", "refId": "A" }
       ]
     }
   ]
