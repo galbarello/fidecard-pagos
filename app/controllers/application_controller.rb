@@ -33,4 +33,12 @@ class ApplicationController < ActionController::Base
   def set_current_context
     Current.user = current_user
   end
+
+  def append_info_to_payload(payload)
+    super
+    payload[:request_id] = request.request_id
+    payload[:remote_ip] = request.remote_ip
+    payload[:user_id] = current_user&.id
+    payload[:store_id] = current_store&.id
+  end
 end

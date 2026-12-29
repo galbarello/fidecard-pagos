@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   get "up" => "rails/health#show", as: :rails_health_check
+  get "metrics" => "metrics#show", as: :metrics
 
   # Progressive Web App manifest and service worker for device installation
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest, defaults: { format: :json }

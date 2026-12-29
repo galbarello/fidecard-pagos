@@ -27,6 +27,19 @@ Rails.application.configure do
   config.logger   = ActiveSupport::TaggedLogging.logger(STDOUT)
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
 
+  # Structured JSON request logs for Promtail -> Loki -> Grafana.
+  config.lograge.enabled = true
+  config.lograge.formatter = Lograge::Formatters::Json.new
+  config.lograge.ignore_actions = [ "Rails::HealthController#show", "MetricsController#show" ]
+  config.lograge.custom_options = lambda do |event|
+    {
+      request_id: event.payload[:request_id],
+      store_id: event.payload[:store_id],
+      user_id: event.payload[:user_id],
+      remote_ip: event.payload[:remote_ip]
+    }.compact
+  end
+
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/up"
 
